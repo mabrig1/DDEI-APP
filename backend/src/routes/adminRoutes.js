@@ -1,4 +1,3 @@
-const express = require('express');
 const {
   listApplications,
   updateApplicationStatus,
@@ -24,13 +23,13 @@ const {
   learnerBoard,
 } = require('../controllers/analyticsController');
 const { requireAdmin } = require('../middleware/adminAuth');
-const { asyncHandler } = require('../middleware/asyncHandler');
+const { asyncHandler, asyncRouter } = require('../middleware/asyncHandler');
 const { listInquiries, updateInquiry } = require('../controllers/partnerController');
 const { adminRateLimit } = require('../middleware/adminRateLimit');
 const { listAdminTickets, replyToTicket, changeTicketStatus } = require('../controllers/supportController');
 
 const { runSwarm, swarmStatus } = require('../utils/managementSwarm');
-const router = express.Router();
+const router = asyncRouter();
 router.get('/swarm', requireAdmin, asyncHandler(async (req, res) => res.json(await swarmStatus())));
 router.post('/swarm/run', requireAdmin, adminRateLimit('swarm-run', 5), asyncHandler(async (req, res) => res.json(await runSwarm('admin'))));
 

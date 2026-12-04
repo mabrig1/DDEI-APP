@@ -1190,6 +1190,13 @@
             }
 
             const data = await response.json().catch(() => ({}));
+            // A 401 on a request that carried a token means the saved session has
+            // expired or been revoked. Clear it so the page stops showing the
+            // learner as signed in and the next action asks them to log in again.
+            if (response.status === 401 && token && !/^\/api\/auth\/(login|register|reset-password)\b/.test(path)
+                && authToken() === token) {
+                clearSession();
+            }
             if (!response.ok) {
                 const err = new Error(data.message || 'Request failed');
                 err.status = response.status;
@@ -1387,6 +1394,10 @@
             const isRegister = authMode === 'register';
             document.getElementById('authTitle').textContent = isRegister ? 'Create Your Account' : 'Log In';
             document.getElementById('authNameField').classList.toggle('hidden', !isRegister);
+            // The name is mandatory for new accounts: validate it in the browser
+            // instead of letting the server reject the form with a generic error.
+            document.getElementById('authName').required = isRegister;
+            document.getElementById('authPassword').setAttribute('autocomplete', isRegister ? 'new-password' : 'current-password');
             document.getElementById('authSwitchPrompt').textContent = isRegister ? 'Already have an account?' : 'New here?';
             document.getElementById('authSwitchBtn').textContent = isRegister ? 'Log in' : 'Create an account';
             document.getElementById('forgotPasswordLink').classList.toggle('hidden', isRegister);
@@ -3014,6 +3025,20 @@
                 clearSession();
             }
         }
+
+        // Revalidate a saved session once per visit: an expired token is cleared
+        // by apiRequest's 401 handling, and a valid one picks up account changes
+        // made elsewhere (Premium activated by a payment, a granted scholarship).
+        (function revalidateSavedSession() {
+            const token = authToken();
+            if (!token || new URLSearchParams(window.location.search).get('adminAccess')) return;
+            apiRequest('/api/auth/me').then((data) => {
+                if (data && data.user && authToken() === token) {
+                    setSession(token, data.user);
+                    renderCoursesSection();
+                }
+            }).catch(() => { /* offline or already cleared — keep the page usable */ });
+        })();
 
         refreshNavAuth();
         hydratePaymentReturn();

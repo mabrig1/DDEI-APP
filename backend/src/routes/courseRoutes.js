@@ -1,4 +1,4 @@
-const express = require('express');
+const { asyncRouter } = require('../middleware/asyncHandler');
 const {
   listCourses,
   getCourse,
@@ -15,7 +15,7 @@ const { requireAuth } = require('../middleware/auth');
 const { requireActiveAccess } = require('../middleware/access');
 const { rateLimit } = require('../middleware/security');
 
-const router = express.Router();
+const router = asyncRouter();
 const coachRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, namespace: 'course-coach' });
 
 router.get('/', listCourses);
