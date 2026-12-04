@@ -198,8 +198,277 @@
         @keyframes ddeiFloatOne { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(-22px,18px,0); } }
         @keyframes ddeiFloatTwo { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(18px,-20px,0); } }
         @keyframes ddeiFloatThree { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(-12px,-14px,0); } }
+        /* ── Holographic glass layer (Dec 2026) ─────────────────────────────
+           Rainbow-foil + liquid-glass language inspired by Aceternity UI,
+           Magic UI and simeydotme's holo-card technique, written from scratch
+           in plain CSS so the static Tailwind-CDN site stays light. */
+        @property --holo-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+        :root {
+            --holo-spectrum: #7DD3FC, #A5B4FC, #C4B5FD, #F9A8D4, #FDE68A, #86EFAC, #7DD3FC;
+        }
+        .ddei-holo-nav { position: sticky; }
+        .ddei-holo-nav::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: -1px;
+            height: 2px;
+            pointer-events: none;
+            background: linear-gradient(90deg, transparent, var(--holo-spectrum), transparent);
+            background-size: 200% 100%;
+            opacity: .75;
+            animation: ddeiHoloSlide 9s linear infinite;
+        }
+        .ddei-holo-word {
+            background: linear-gradient(100deg, #0A66C2 0%, #38BDF8 30%, #8B5CF6 60%, #0A66C2 100%);
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: ddeiHoloSlide 7s ease-in-out infinite alternate;
+        }
+        .ddei-menu-link {
+            display: inline-flex; align-items: center; gap: .4rem;
+            padding: .55rem .85rem;
+            border-radius: 999px;
+            color: #475569;
+            transition: background .2s ease, color .2s ease;
+        }
+        .ddei-menu-link i { font-size: .65rem; transition: transform .2s ease; }
+        .ddei-menu-link:hover, .ddei-dd.open > .ddei-menu-link, .ddei-dd:focus-within > .ddei-menu-link {
+            color: #0f172a;
+            background: rgba(10,102,194,.07);
+        }
+        .ddei-dd.open > .ddei-menu-link i { transform: rotate(180deg); }
+        .ddei-menu-featured {
+            display: inline-flex; align-items: center; gap: .45rem;
+            margin-right: .35rem;
+            padding: .5rem .95rem;
+            border-radius: 999px;
+            font-weight: 800;
+            color: #07408a;
+            background: linear-gradient(120deg, rgba(125,211,252,.28), rgba(196,181,253,.28), rgba(253,230,138,.28));
+            box-shadow: inset 0 0 0 1px rgba(10,102,194,.18);
+        }
+        .ddei-menu-featured:hover { box-shadow: inset 0 0 0 1px rgba(10,102,194,.42), 0 6px 18px rgba(56,189,248,.25); }
+        .ddei-dd { position: relative; }
+        .ddei-dd-panel {
+            position: absolute;
+            top: calc(100% + .65rem);
+            left: 50%;
+            width: 300px;
+            padding: .5rem;
+            border-radius: 1.35rem;
+            background: linear-gradient(160deg, rgba(255,255,255,.97), rgba(248,250,252,.94));
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            backdrop-filter: blur(28px) saturate(180%);
+            border: 1px solid rgba(255,255,255,.9);
+            box-shadow: 0 24px 60px rgba(15,23,42,.16), inset 0 1px 0 rgba(255,255,255,.9);
+            opacity: 0;
+            visibility: hidden;
+            transform: translate(-50%, 6px) scale(.98);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s;
+        }
+        .ddei-dd-panel::before { content: ''; position: absolute; left: 0; right: 0; top: -.8rem; height: .8rem; }
+        .ddei-dd-panel-right { left: auto; right: 0; transform: translate(0, 6px) scale(.98); }
+        .ddei-dd.open > .ddei-dd-panel { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
+        .ddei-dd.open > .ddei-dd-panel-right { transform: translate(0, 0) scale(1); }
+        @media (hover: hover) {
+            .ddei-dd:hover > .ddei-dd-panel { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
+            .ddei-dd:hover > .ddei-dd-panel-right { transform: translate(0, 0) scale(1); }
+        }
+        .ddei-dd-item {
+            display: flex; gap: .8rem; align-items: center;
+            padding: .7rem .75rem;
+            border-radius: 1rem;
+            transition: background .18s ease;
+        }
+        .ddei-dd-item:hover, .ddei-dd-item:focus-visible { background: rgba(10,102,194,.07); outline: none; }
+        .ddei-dd-item strong { display: block; color: #0f172a; font-weight: 700; }
+        .ddei-dd-item small { display: block; color: #64748b; font-size: .78rem; margin-top: .1rem; }
+        .ddei-dd-icon {
+            flex: none;
+            width: 2.35rem; height: 2.35rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: .85rem;
+            color: #0A66C2;
+            background: linear-gradient(135deg, rgba(125,211,252,.35), rgba(196,181,253,.35) 55%, rgba(253,230,138,.35));
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.8);
+        }
+        .ddei-holo-btn { position: relative; overflow: hidden; isolation: isolate; }
+        .ddei-holo-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.45) 48%, rgba(196,181,253,.35) 52%, transparent 70%);
+            transform: translateX(-110%);
+            animation: ddeiBtnSheen 5.5s ease-in-out infinite;
+        }
+        .ddei-mobile-menu {
+            border-top: 1px solid rgba(148,163,184,.2);
+            background: rgba(255,255,255,.9);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            backdrop-filter: blur(22px) saturate(160%);
+            max-height: calc(100vh - 70px);
+            overflow-y: auto;
+        }
+        .ddei-mobile-menu a { display: block; padding: .5rem 0; font-weight: 600; color: #334155; }
+        .ddei-mobile-menu a:hover { color: #0A66C2; }
+        .ddei-mobile-heading { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; color: #94a3b8; margin-bottom: .25rem; }
+        a.ddei-mobile-featured {
+            display: flex; align-items: center; gap: .6rem;
+            padding: .9rem 1rem;
+            border-radius: 1.1rem;
+            color: #07408a;
+            font-weight: 800;
+            background: linear-gradient(120deg, rgba(125,211,252,.32), rgba(196,181,253,.32), rgba(253,230,138,.32));
+            box-shadow: inset 0 0 0 1px rgba(10,102,194,.18);
+        }
+        .ddei-mobile-featured span { margin-left: auto; white-space: nowrap; flex: none; font-size: .68rem; padding: .25rem .55rem; border-radius: 999px; background: #0f172a; color: #fff; }
+
+        /* Hero: animated holographic headline + skill passport card */
+        .visual-hero h1 span {
+            background: linear-gradient(105deg, #7DD3FC 0%, #A5B4FC 22%, #C4B5FD 40%, #F9A8D4 58%, #FDE68A 76%, #7DD3FC 100%);
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: ddeiHoloSlide 8s ease-in-out infinite alternate;
+        }
+        .holo-card {
+            --ddei-rx: 0deg; --ddei-ry: 0deg; --ddei-mx: 50%; --ddei-my: 30%;
+            position: relative;
+            isolation: isolate;
+            padding: 1.75rem;
+            border-radius: 1.75rem;
+            color: #fff;
+            background: linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 55%, rgba(255,255,255,.1));
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            backdrop-filter: blur(22px) saturate(160%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 40px 90px rgba(2,6,23,.45);
+            transform: perspective(1100px) rotateX(var(--ddei-rx)) rotateY(var(--ddei-ry));
+            transition: transform .25s cubic-bezier(.2,.8,.2,1);
+            overflow: hidden;
+        }
+        .holo-card::before, .holo-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.5px;
+            background: conic-gradient(from var(--holo-angle), var(--holo-spectrum));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            animation: ddeiHoloSpin 7s linear infinite;
+            z-index: 2;
+        }
+        .holo-border { position: relative; }
+        .ddei-glass-panel {
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            backdrop-filter: blur(18px) saturate(150%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 30px 70px rgba(2,6,23,.35) !important;
+        }
+        .holo-card-foil {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            opacity: .38;
+            mix-blend-mode: color-dodge;
+            background:
+                repeating-linear-gradient(115deg, #7DD3FC 0%, #C4B5FD 7%, #F9A8D4 14%, #FDE68A 21%, #86EFAC 28%, #7DD3FC 35%);
+            background-size: 300% 300%;
+            background-position: var(--ddei-mx) var(--ddei-my);
+            -webkit-mask-image: linear-gradient(160deg, rgba(0,0,0,.9), rgba(0,0,0,.25) 60%, rgba(0,0,0,.7));
+            mask-image: linear-gradient(160deg, rgba(0,0,0,.9), rgba(0,0,0,.25) 60%, rgba(0,0,0,.7));
+            transition: background-position .3s ease;
+        }
+        .holo-card-glare {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--ddei-mx) var(--ddei-my), rgba(255,255,255,.32), transparent 45%);
+        }
+        .holo-chip {
+            font-size: .7rem;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            font-weight: 800;
+            padding: .4rem .75rem;
+            border-radius: 999px;
+            color: #0f172a;
+            background: linear-gradient(110deg, #BAE6FD, #DDD6FE, #FBCFE8, #FEF3C7);
+        }
+        .holo-steps { list-style: none; padding: 0; display: grid; gap: .75rem; }
+        .holo-steps li {
+            display: flex; gap: .85rem; align-items: center;
+            padding: .75rem .85rem;
+            border-radius: 1.1rem;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.12);
+        }
+        .holo-steps li > span {
+            flex: none;
+            width: 2.4rem; height: 2.4rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: .85rem;
+            color: #0f172a;
+            background: linear-gradient(135deg, #BAE6FD, #DDD6FE 50%, #FEF3C7);
+        }
+        .holo-steps strong { display: block; font-weight: 700; }
+        .holo-steps small { display: block; color: #cbd5e1; font-size: .8rem; }
+        .holo-card-footer { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.14); font-size: .82rem; color: #bae6fd; }
+
+        /* Rainbow-foil sheen that follows the pointer on every skill/course card */
+        .skill-card { isolation: isolate; --ddei-mx: 50%; --ddei-my: 50%; }
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .3s ease;
+            background:
+                radial-gradient(circle at var(--ddei-mx) var(--ddei-my), rgba(255,255,255,.6), transparent 42%),
+                repeating-linear-gradient(115deg, rgba(125,211,252,.0) 0%, rgba(125,211,252,.20) 6%, rgba(196,181,253,.20) 12%, rgba(249,168,212,.18) 18%, rgba(253,230,138,.20) 24%, rgba(134,239,172,.16) 30%, rgba(125,211,252,0) 36%);
+            background-size: 100% 100%, 260% 260%;
+            background-position: center, var(--ddei-mx) var(--ddei-my);
+        }
+        .skill-card:hover::before { opacity: 1; }
+
+        /* How It Works — glass step tiles */
+        .ddei-step {
+            position: relative;
+            padding: 1.75rem 1.25rem;
+            border-radius: 1.5rem;
+            background: linear-gradient(160deg, rgba(248,250,252,.9), rgba(241,245,249,.6));
+            border: 1px solid rgba(148,163,184,.22);
+            box-shadow: 0 10px 30px rgba(15,23,42,.05), inset 0 1px 0 #fff;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .ddei-step:hover { transform: translateY(-4px); box-shadow: 0 22px 45px rgba(15,23,42,.1), inset 0 1px 0 #fff; }
+        .ddei-step-num {
+            background: linear-gradient(110deg, #0A66C2, #38BDF8 40%, #8B5CF6 75%, #F472B6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+        }
+
+        @keyframes ddeiHoloSlide { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+        @keyframes ddeiHoloSpin { to { --holo-angle: 360deg; } }
+        @keyframes ddeiBtnSheen { 0%, 60% { transform: translateX(-110%); } 85%, 100% { transform: translateX(110%); } }
+        @media (prefers-reduced-motion: reduce) {
+            .ddei-holo-nav::after, .ddei-holo-word, .visual-hero h1 span, .holo-card::before, .holo-border::before, .ddei-holo-btn::after { animation: none !important; }
+            .holo-card { transform: none !important; }
+        }
+
         @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
             .ddei-glass-nav { background: rgba(255,255,255,.97) !important; }
+            .ddei-dd-panel, .ddei-mobile-menu { background: #fff; }
+            .holo-card { background: rgba(15,23,42,.85); }
             #impactMetrics > div { background: rgba(255,255,255,.14) !important; }
         }
         @media (max-width: 899px) {
@@ -218,40 +487,95 @@
 </head>
 <body class="bg-slate-50 text-slate-900">
 
-    <!-- Navbar -->
-    <nav class="ddei-glass-nav bg-white border-b sticky top-0 z-50">
-        <div class="max-w-screen-xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-x-3">
+    <!-- Navbar — holographic glass, grouped menus + mobile drawer -->
+    <nav id="siteNav" class="ddei-glass-nav ddei-holo-nav bg-white border-b sticky top-0 z-50" aria-label="Main navigation">
+        <div class="max-w-screen-xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
+            <a href="#" class="flex items-center gap-x-3 shrink-0" aria-label="Destiny Skills Bridge — back to top">
                 <div class="liquid-logo-mark w-10 h-10 bg-[#0A66C2] rounded-2xl flex items-center justify-center">
                     <span class="text-white font-bold text-2xl">DS</span>
                 </div>
-                <div>
-                    <span class="font-display text-2xl font-semibold tracking-tighter">Destiny Skills</span>
-                    <span class="font-display text-2xl font-semibold tracking-tighter text-[#0A66C2]">Bridge</span>
+                <div class="leading-none">
+                    <span class="font-display text-xl sm:text-2xl font-semibold tracking-tighter">Destiny Skills</span>
+                    <span class="font-display text-xl sm:text-2xl font-semibold tracking-tighter ddei-holo-word">Bridge</span>
+                </div>
+            </a>
+
+            <div class="ddei-menu hidden lg:flex items-center gap-1 text-sm font-medium">
+                <a href="#cybersecurity-featured" class="ddei-menu-featured"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Cybersecurity</a>
+
+                <div class="ddei-dd">
+                    <button type="button" class="ddei-menu-link" aria-expanded="false" aria-controls="ddLearn">Learn <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                    <div id="ddLearn" class="ddei-dd-panel">
+                        <a href="#skills" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span><span><strong>Skills</strong><small>Tier 1 &amp; Tier 2 skill tracks</small></span></a>
+                        <a href="#courses" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><span><strong>Courses</strong><small>Interactive lessons and projects</small></span></a>
+                        <a href="#demo" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-circle-play" aria-hidden="true"></i></span><span><strong>See Demo</strong><small>Try the classroom — no sign-up</small></span></a>
+                        <a href="#ai" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-robot" aria-hidden="true"></i></span><span><strong>AI Advisor</strong><small>Career and skills guidance</small></span></a>
+                    </div>
+                </div>
+
+                <div class="ddei-dd">
+                    <button type="button" class="ddei-menu-link" aria-expanded="false" aria-controls="ddEarn">Earn <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                    <div id="ddEarn" class="ddei-dd-panel">
+                        <a href="earn-online.html" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i></span><span><strong>Earn Now</strong><small>Ways to start earning online</small></span></a>
+                        <a href="#opportunities" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-globe" aria-hidden="true"></i></span><span><strong>Opportunities</strong><small>Freelance gigs &amp; remote jobs</small></span></a>
+                        <a href="#work-with-us" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-handshake" aria-hidden="true"></i></span><span><strong>Work With Us</strong><small>Earn While You Learn roles</small></span></a>
+                    </div>
+                </div>
+
+                <a href="#premium" class="ddei-menu-link">Premium</a>
+
+                <div class="ddei-dd">
+                    <button type="button" class="ddei-menu-link" aria-expanded="false" aria-controls="ddMore">More <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                    <div id="ddMore" class="ddei-dd-panel ddei-dd-panel-right">
+                        <a href="#blog" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-newspaper" aria-hidden="true"></i></span><span><strong>Blog</strong><small>Guides and updates</small></span></a>
+                        <a href="#partners" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></span><span><strong>Fund Impact</strong><small>Sponsor a learner or cohort</small></span></a>
+                        <a href="partners.html" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-earth-africa" aria-hidden="true"></i></span><span><strong>Partnerships</strong><small>International grants &amp; partners</small></span></a>
+                    </div>
                 </div>
             </div>
-            <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
-                <a href="#cybersecurity-featured" class="text-[#0A66C2] hover:text-[#07408a] font-extrabold"><i class="fa-solid fa-shield-halved mr-1" aria-hidden="true"></i>Cybersecurity</a>
-                <a href="#skills" class="text-slate-600 hover:text-slate-900">Skills</a>
-                <a href="#demo" class="text-[#0A66C2] hover:text-slate-900 font-bold">See Demo</a>
-                <a href="#courses" class="text-slate-600 hover:text-slate-900">Courses</a>
-                <a href="earn-online.html" class="text-slate-600 hover:text-slate-900">Earn Now</a>
-                <a href="#opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
-                <a href="#work-with-us" class="text-slate-600 hover:text-slate-900">Work With Us</a>
-                <a href="#blog" class="text-slate-600 hover:text-slate-900">Blog</a>
-                <a href="#premium" class="text-slate-600 hover:text-slate-900">Premium</a>
-                <a href="#partners" class="text-slate-600 hover:text-slate-900">Fund Impact</a>
-                <a href="#ai" class="text-slate-600 hover:text-slate-900">AI Advisor</a>
-            </div>
-            <div class="flex items-center gap-x-3">
+
+            <div class="flex items-center gap-x-2 sm:gap-x-3 shrink-0">
                 <button id="navAuthBtn" onclick="openAuthModal('login')"
-                        class="px-5 py-2.5 text-sm font-semibold border border-slate-300 rounded-2xl hover:bg-slate-50">
+                        class="px-4 sm:px-5 py-2.5 text-sm font-semibold border border-slate-300 rounded-2xl bg-white/60 hover:bg-white">
                     Log In
                 </button>
-                <button onclick="openApplicationModal()"
-                        class="px-6 py-2.5 text-sm font-semibold bg-[#0A66C2] text-white rounded-2xl hover:bg-[#0954a0]">
+                <button id="navApplyBtn" onclick="openApplicationModal()"
+                        class="ddei-holo-btn hidden sm:inline-flex px-6 py-2.5 text-sm font-semibold bg-[#0A66C2] text-white rounded-2xl hover:bg-[#0954a0]">
                     Apply Now
                 </button>
+                <button id="navMenuToggle" type="button" class="lg:hidden w-11 h-11 inline-flex items-center justify-center rounded-2xl border border-slate-300 bg-white/60 text-slate-800"
+                        aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+                    <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobileMenu" class="ddei-mobile-menu lg:hidden" hidden>
+            <div class="max-w-screen-xl mx-auto px-5 pb-6 pt-2">
+                <a href="#cybersecurity-featured" class="ddei-mobile-featured"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Cyber Security of the Future <span>#1 Featured</span></a>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-4 mt-5">
+                    <div>
+                        <p class="ddei-mobile-heading">Learn</p>
+                        <a href="#skills">Skills</a>
+                        <a href="#courses">Courses</a>
+                        <a href="#demo">See Demo</a>
+                        <a href="#ai">AI Advisor</a>
+                    </div>
+                    <div>
+                        <p class="ddei-mobile-heading">Earn</p>
+                        <a href="earn-online.html">Earn Now</a>
+                        <a href="#opportunities">Opportunities</a>
+                        <a href="#work-with-us">Work With Us</a>
+                        <a href="#premium">Premium</a>
+                    </div>
+                    <div>
+                        <p class="ddei-mobile-heading">More</p>
+                        <a href="#blog">Blog</a>
+                        <a href="#partners">Fund Impact</a>
+                        <a href="partners.html">Partnerships</a>
+                    </div>
+                </div>
+                <button type="button" onclick="openApplicationModal()" class="ddei-holo-btn mt-6 w-full py-3.5 rounded-2xl bg-[#0A66C2] text-white font-bold">Apply Now</button>
             </div>
         </div>
     </nav>
@@ -302,7 +626,7 @@
                         </a>
                     </div>
                 </div>
-                <aside class="w-full lg:w-80 shrink-0 rounded-3xl border border-cyan-200/30 bg-white/10 p-6 shadow-2xl" aria-label="Standalone course pricing and access">
+                <aside class="holo-border ddei-glass-panel w-full lg:w-80 shrink-0 rounded-3xl border border-cyan-200/30 bg-white/10 p-6 shadow-2xl" aria-label="Standalone course pricing and access">
                     <p class="text-xs uppercase tracking-widest font-bold text-cyan-200">Standalone course at AI University</p>
                     <p class="font-display text-5xl font-extrabold tracking-tight mt-3">₦30,000</p>
                     <p class="text-slate-200 mt-1 text-sm">One-time payment · No recurring subscription</p>
@@ -348,6 +672,7 @@
         <div class="hero-orb hero-orb-two" aria-hidden="true"></div>
         <div class="hero-orb hero-orb-three" aria-hidden="true"></div>
         <div class="max-w-screen-xl visual-hero-content mx-auto px-6 pt-20 pb-24">
+          <div class="grid lg:grid-cols-[1.2fr_.8fr] gap-12 items-center">
             <div class="max-w-3xl">
                 <div class="inline-block px-4 py-1.5 bg-white/10 rounded-3xl text-sm mb-6">
                     Global Platform • Built for African Youth
@@ -377,6 +702,30 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Holographic skill passport (decorative journey summary, desktop only) -->
+            <aside class="holo-card hidden lg:block" aria-label="Your learning journey at Destiny Skills Bridge">
+                <div class="holo-card-foil" aria-hidden="true"></div>
+                <div class="holo-card-glare" aria-hidden="true"></div>
+                <div class="relative">
+                    <div class="flex items-center justify-between">
+                        <span class="holo-chip">DDEI Skill Passport</span>
+                        <span class="liquid-logo-mark w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-sm" aria-hidden="true">DS</span>
+                    </div>
+                    <p class="font-display text-2xl tracking-tight mt-6">Your journey</p>
+                    <p class="text-sm text-slate-300 mt-1">From first lesson to real opportunity.</p>
+                    <ol class="holo-steps mt-6">
+                        <li><span><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span><div><strong>Learn a skill</strong><small>Beginner-friendly, at your pace</small></div></li>
+                        <li><span><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></span><div><strong>Build real projects</strong><small>Practical work, not just theory</small></div></li>
+                        <li><span><i class="fa-solid fa-id-badge" aria-hidden="true"></i></span><div><strong>Grow your portfolio</strong><small>Show what you can do</small></div></li>
+                        <li><span><i class="fa-solid fa-earth-africa" aria-hidden="true"></i></span><div><strong>Reach opportunities</strong><small>Freelance, remote work &amp; business</small></div></li>
+                    </ol>
+                    <div class="holo-card-footer">
+                        <span><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Progress tracked lesson by lesson</span>
+                    </div>
+                </div>
+            </aside>
+          </div>
         </div>
     </div>
 
@@ -407,23 +756,23 @@
         <div class="max-w-screen-xl mx-auto px-6">
             <h2 class="text-center text-3xl font-semibold mb-12">How It Works</h2>
             <div class="grid md:grid-cols-4 gap-8">
-                <div class="text-center">
-                    <div class="text-4xl font-bold text-[#0A66C2] mb-3">01</div>
+                <div class="ddei-step text-center">
+                    <div class="ddei-step-num text-4xl font-bold text-[#0A66C2] mb-3">01</div>
                     <h4 class="font-semibold">Learn Global Skills</h4>
                     <p class="text-sm text-slate-600 mt-2">Practical training designed for international opportunities</p>
                 </div>
-                <div class="text-center">
-                    <div class="text-4xl font-bold text-[#0A66C2] mb-3">02</div>
+                <div class="ddei-step text-center">
+                    <div class="ddei-step-num text-4xl font-bold text-[#0A66C2] mb-3">02</div>
                     <h4 class="font-semibold">AI Builds Your Portfolio</h4>
                     <p class="text-sm text-slate-600 mt-2">Professional international portfolio generated automatically</p>
                 </div>
-                <div class="text-center">
-                    <div class="text-4xl font-bold text-[#0A66C2] mb-3">03</div>
+                <div class="ddei-step text-center">
+                    <div class="ddei-step-num text-4xl font-bold text-[#0A66C2] mb-3">03</div>
                     <h4 class="font-semibold">Get Matched Globally</h4>
                     <p class="text-sm text-slate-600 mt-2">Access to Upwork, Fiverr, remote jobs &amp; global clients</p>
                 </div>
-                <div class="text-center">
-                    <div class="text-4xl font-bold text-[#0A66C2] mb-3">04</div>
+                <div class="ddei-step text-center">
+                    <div class="ddei-step-num text-4xl font-bold text-[#0A66C2] mb-3">04</div>
                     <h4 class="font-semibold">Earn in Dollars</h4>
                     <p class="text-sm text-slate-600 mt-2">Get paid through Payoneer while learning &amp; working</p>
                 </div>
@@ -3093,6 +3442,62 @@
         })();
     </script>
     <script>
+        (function initDdeiNavigation() {
+            var nav = document.getElementById('siteNav');
+            if (!nav) return;
+            var dropdowns = Array.prototype.slice.call(nav.querySelectorAll('.ddei-dd'));
+            var toggle = document.getElementById('navMenuToggle');
+            var drawer = document.getElementById('mobileMenu');
+
+            function closeDropdowns(except) {
+                dropdowns.forEach(function (dd) {
+                    if (dd === except) return;
+                    dd.classList.remove('open');
+                    var btn = dd.querySelector('button');
+                    if (btn) btn.setAttribute('aria-expanded', 'false');
+                });
+            }
+            dropdowns.forEach(function (dd) {
+                var btn = dd.querySelector('button');
+                btn.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                    var willOpen = !dd.classList.contains('open');
+                    closeDropdowns(dd);
+                    dd.classList.toggle('open', willOpen);
+                    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                });
+                dd.addEventListener('mouseleave', function () {
+                    if (dd.classList.contains('open')) { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+                });
+            });
+
+            function setDrawer(open) {
+                if (!drawer || !toggle) return;
+                drawer.hidden = !open;
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+                var icon = toggle.querySelector('i');
+                if (icon) icon.className = 'fa-solid ' + (open ? 'fa-xmark' : 'fa-bars') + ' text-lg';
+            }
+            if (toggle) toggle.addEventListener('click', function () { setDrawer(drawer.hidden); });
+
+            nav.addEventListener('click', function (event) {
+                if (event.target.closest('a, #mobileMenu button')) { closeDropdowns(); setDrawer(false); }
+            });
+            document.addEventListener('click', function (event) {
+                if (!nav.contains(event.target)) { closeDropdowns(); setDrawer(false); }
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key !== 'Escape') return;
+                var openDd = nav.querySelector('.ddei-dd.open > button');
+                var drawerWasOpen = drawer && !drawer.hidden;
+                closeDropdowns(); setDrawer(false);
+                if (openDd) openDd.focus(); else if (drawerWasOpen && toggle) toggle.focus();
+            });
+            window.addEventListener('resize', function () { if (window.innerWidth >= 1024) setDrawer(false); });
+        })();
+    </script>
+    <script>
         (function initDdeiVisualSystem() {
             var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             var saveData = !!(navigator.connection && navigator.connection.saveData);
@@ -3122,7 +3527,7 @@
             var frame = 0;
             var activeCard = null;
             document.addEventListener('pointermove', function (event) {
-                var card = event.target.closest && event.target.closest('.skill-card');
+                var card = event.target.closest && event.target.closest('.skill-card, .holo-card');
                 if (!card) return;
                 activeCard = card;
                 if (frame) cancelAnimationFrame(frame);
@@ -3132,11 +3537,13 @@
                     var y = (event.clientY - rect.top) / rect.height - 0.5;
                     card.style.setProperty('--ddei-rx', (-y * 5.5).toFixed(2) + 'deg');
                     card.style.setProperty('--ddei-ry', (x * 7).toFixed(2) + 'deg');
+                    card.style.setProperty('--ddei-mx', ((x + 0.5) * 100).toFixed(1) + '%');
+                    card.style.setProperty('--ddei-my', ((y + 0.5) * 100).toFixed(1) + '%');
                 });
             }, { passive: true });
 
             document.addEventListener('pointerout', function (event) {
-                var card = event.target.closest && event.target.closest('.skill-card');
+                var card = event.target.closest && event.target.closest('.skill-card, .holo-card');
                 if (!card || (event.relatedTarget && card.contains(event.relatedTarget))) return;
                 card.style.setProperty('--ddei-rx', '0deg');
                 card.style.setProperty('--ddei-ry', '0deg');
