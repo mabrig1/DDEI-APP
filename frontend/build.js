@@ -113,5 +113,46 @@ let courseLinkCount = 0;
   }
 }
 
+// ── Compiled Tailwind ─────────────────────────────────────────────────────
+// The pages were authored against the Tailwind Play CDN, which ships a ~400 KB
+// in-browser compiler that blocks rendering, flashes unstyled content on slow
+// mobile networks and is documented as not for production. Compile the exact
+// utilities the pages use into one minified, cache-busted stylesheet instead.
+// If Tailwind is not installed (e.g. a plain `node build.js` without npm
+// install), keep the CDN tag so the site still renders.
+const TAILWIND_CDN_TAG = '<script src="https://cdn.tailwindcss.com"></script>';
+let tailwindStatus = 'CDN (tailwindcss not installed)';
+try {
+  const { execFileSync } = require('child_process');
+  const crypto = require('crypto');
+  const cli = require.resolve('tailwindcss/lib/cli.js', { paths: [__dirname] });
+  const assetsDir = path.join(outDir, 'assets');
+  fs.mkdirSync(assetsDir, { recursive: true });
+  const cssOut = path.join(assetsDir, 'tailwind.css');
+  execFileSync(process.execPath, [
+    cli,
+    '-c', path.join(__dirname, 'tailwind.config.js'),
+    '-i', path.join(__dirname, 'tailwind.input.css'),
+    '-o', cssOut,
+    '--minify',
+  ], { cwd: __dirname, stdio: ['ignore', 'ignore', 'pipe'] });
+  const css = fs.readFileSync(cssOut);
+  if (css.length < 2000) throw new Error(`compiled stylesheet looks empty (${css.length} bytes)`);
+  const version = crypto.createHash('sha256').update(css).digest('hex').slice(0, 10);
+  const linkTag = `<link rel="stylesheet" href="/assets/tailwind.css?v=${version}">`;
+  let swapped = 0;
+  for (const page of pages) {
+    const file = path.join(outDir, page);
+    const html = fs.readFileSync(file, 'utf8');
+    if (!html.includes(TAILWIND_CDN_TAG)) continue;
+    fs.writeFileSync(file, html.replace(TAILWIND_CDN_TAG, linkTag));
+    swapped += 1;
+  }
+  tailwindStatus = `compiled (${Math.round(css.length / 1024)} KB, ${swapped} pages, v=${version})`;
+} catch (err) {
+  console.warn('Tailwind build step skipped, pages keep the Play CDN:', err.message.split('\n')[0]);
+}
+
+console.log(`Tailwind: ${tailwindStatus}`);
 console.log(`Built frontend/dist (${pages.join(', ')} + dsb-backup.js + promoter-referral.js + demo.js + demo.css + ${courseLinkCount} course links) with API_BASE_URL=${apiBaseUrl || '(unset — built-in production fallback)'}`);
 console.log(`Appwrite backup failover: ${appwriteConfig.enabled ? 'enabled' : 'disabled'} (project ${appwriteConfig.projectId}, ${appwriteConfig.endpoint})`);
