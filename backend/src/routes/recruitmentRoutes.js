@@ -1,13 +1,12 @@
-const express = require('express');
 const {
   createRecruitmentApplication,
   listMyRecruitmentApplications,
 } = require('../controllers/recruitmentController');
 const { optionalAuth, requireAuth } = require('../middleware/auth');
 const { rateLimit } = require('../middleware/security');
-const { asyncHandler } = require('../middleware/asyncHandler');
+const { asyncHandler, asyncRouter } = require('../middleware/asyncHandler');
 
-const router = express.Router();
+const router = asyncRouter();
 const applicationLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, namespace: 'recruitment' });
 
 router.post('/', applicationLimit, optionalAuth, createRecruitmentApplication);

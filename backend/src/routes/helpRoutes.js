@@ -1,11 +1,10 @@
-const express = require('express');
 const { chat } = require('../controllers/helpController');
 const { createTicket, listMyTickets, replyAsLearner } = require('../controllers/supportController');
 const { requireAuth } = require('../middleware/auth');
-const { asyncHandler } = require('../middleware/asyncHandler');
+const { asyncHandler, asyncRouter } = require('../middleware/asyncHandler');
 const { rateLimit } = require('../middleware/security');
 
-const router = express.Router();
+const router = asyncRouter();
 
 router.post('/chat', rateLimit({ windowMs: 15 * 60 * 1000, max: 40, namespace: 'help-chat' }), chat);
 router.post('/tickets', requireAuth,

@@ -1,4 +1,4 @@
-const express = require('express');
+const { asyncRouter } = require('../middleware/asyncHandler');
 const {
   listPublic,
   getPublicBySlug,
@@ -10,7 +10,7 @@ const {
 } = require('../controllers/contentController');
 const { requireContentWriteAccess } = require('../middleware/contentAccess');
 
-const router = express.Router();
+const router = asyncRouter();
 
 router.get('/admin/all', requireContentWriteAccess, listAdmin);
 router.get('/admin/:id', requireContentWriteAccess, getAdminById);

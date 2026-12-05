@@ -1080,6 +1080,10 @@
                 statCardHTML('Revenue', `₦${t.revenueNGN.toLocaleString()}`, `${t.successfulPayments} successful payments`, 'text-emerald-700'),
             ].join('');
 
+            // Charts are progressive enhancement: if the Chart.js CDN is blocked or
+            // slow, keep the stat cards and the live activity refresh working.
+            const chartsAvailable = typeof Chart !== 'undefined';
+            if (chartsAvailable) {
             const labels = data.signupTrend.map((d) => d.day.slice(5));
             if (trendChart) trendChart.destroy();
             trendChart = new Chart(document.getElementById('trendChart'), {
@@ -1107,8 +1111,9 @@
                 },
                 options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } },
             });
+            }
 
-            try {
+            if (chartsAvailable) try {
                 const cdata = await adminRequest('/api/admin/analytics/courses');
                 const top = (cdata.courses || []).filter((c) => c.enrolled > 0).slice(0, 8);
                 if (courseChart) courseChart.destroy();

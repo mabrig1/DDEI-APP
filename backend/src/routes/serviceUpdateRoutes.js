@@ -1,7 +1,7 @@
-const express = require('express');
+const { asyncRouter } = require('../middleware/asyncHandler');
 const { getPublic } = require('../controllers/serviceUpdateController');
 
-const router = express.Router();
+const router = asyncRouter();
 
 router.get('/', getPublic);
 

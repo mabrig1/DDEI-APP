@@ -1,8 +1,7 @@
-const express = require('express');
 const { getVault } = require('../controllers/vaultController');
-const { asyncHandler } = require('../middleware/asyncHandler');
+const { asyncHandler, asyncRouter } = require('../middleware/asyncHandler');
 
-const router = express.Router();
+const router = asyncRouter();
 
 router.get('/', asyncHandler(getVault));
 

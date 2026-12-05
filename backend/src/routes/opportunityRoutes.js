@@ -1,7 +1,7 @@
-const express = require('express');
+const { asyncRouter } = require('../middleware/asyncHandler');
 const { listOpportunities } = require('../controllers/skillsController');
 
-const router = express.Router();
+const router = asyncRouter();
 
 router.get('/', listOpportunities);
 
