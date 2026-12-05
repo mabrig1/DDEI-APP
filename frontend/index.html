@@ -457,11 +457,145 @@
             color: transparent !important;
         }
 
+        /* ── Round 2: section eyebrows, Premium plans, footer, loading states ── */
+        .ddei-eyebrow {
+            display: inline-flex; align-items: center; gap: .5rem;
+            padding: .35rem .85rem;
+            border-radius: 999px;
+            font-size: .72rem; font-weight: 800; letter-spacing: .18em;
+            color: #07408a;
+            background: linear-gradient(120deg, rgba(125,211,252,.22), rgba(196,181,253,.22), rgba(253,230,138,.22));
+            box-shadow: inset 0 0 0 1px rgba(10,102,194,.14);
+        }
+        .ddei-eyebrow-dark {
+            color: #e0f2fe;
+            background: linear-gradient(120deg, rgba(125,211,252,.16), rgba(196,181,253,.16), rgba(253,230,138,.12));
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+        }
+        .ddei-glass-card {
+            background: linear-gradient(160deg, rgba(255,255,255,.92), rgba(248,250,252,.78));
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            backdrop-filter: blur(16px) saturate(150%);
+            border: 1px solid rgba(148,163,184,.22);
+            box-shadow: 0 18px 50px rgba(15,23,42,.07), inset 0 1px 0 #fff;
+        }
+        .ddei-premium-aurora {
+            position: absolute; inset: -20% -10%;
+            pointer-events: none;
+            background:
+                radial-gradient(40% 50% at 20% 30%, rgba(56,189,248,.22), transparent 70%),
+                radial-gradient(35% 45% at 80% 25%, rgba(139,92,246,.22), transparent 70%),
+                radial-gradient(40% 40% at 55% 95%, rgba(244,114,182,.14), transparent 70%);
+            filter: blur(10px);
+        }
+        .ddei-plan {
+            position: relative;
+            display: flex; flex-direction: column; gap: .9rem;
+            padding: 2rem;
+            border-radius: 1.75rem;
+            background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid rgba(255,255,255,.14);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 30px 70px rgba(2,6,23,.35);
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+        .ddei-plan:hover { transform: translateY(-6px); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 40px 90px rgba(2,6,23,.5); }
+        .ddei-plan-featured {
+            background: linear-gradient(160deg, rgba(56,189,248,.16), rgba(139,92,246,.12) 55%, rgba(255,255,255,.05));
+            border-color: transparent;
+        }
+        .ddei-plan-tag {
+            font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+            padding: .3rem .65rem; border-radius: 999px;
+            color: #cbd5e1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+        }
+        .ddei-plan-tag-holo { color: #0f172a; border: 0; background: linear-gradient(110deg, #BAE6FD, #DDD6FE, #FBCFE8, #FEF3C7); }
+        .ddei-plan-price { font-size: 2.6rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin-top: .25rem; }
+        .ddei-plan-price span { font-size: 1rem; font-weight: 500; color: #94a3b8; margin-left: .2rem; letter-spacing: 0; }
+        .ddei-plan-list { list-style: none; padding: 0; margin: .25rem 0 .5rem; display: grid; gap: .6rem; font-size: .92rem; color: #e2e8f0; }
+        .ddei-plan-list li { display: flex; gap: .6rem; align-items: flex-start; }
+        .ddei-plan-list i { color: #7DD3FC; margin-top: .2rem; }
+        .ddei-plan-btn {
+            margin-top: auto;
+            width: 100%;
+            padding: .9rem 1rem;
+            border-radius: 1rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(110deg, #0A66C2, #2563eb 50%, #7c3aed);
+            box-shadow: 0 14px 30px rgba(37,99,235,.35);
+        }
+        .ddei-plan-btn-ghost { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+        .ddei-plan-btn-ghost:hover { background: rgba(255,255,255,.14); }
+
+        .ddei-footer {
+            position: relative;
+            color: #cbd5e1;
+            background:
+                radial-gradient(60% 80% at 10% 0%, rgba(56,189,248,.12), transparent 60%),
+                radial-gradient(50% 70% at 95% 10%, rgba(139,92,246,.12), transparent 60%),
+                #020617;
+        }
+        .ddei-footer::before {
+            content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--holo-spectrum), transparent);
+            background-size: 200% 100%;
+            animation: ddeiHoloSlide 9s linear infinite;
+            opacity: .7;
+        }
+        .ddei-footer nav a { display: block; padding: .35rem 0; font-size: .92rem; color: #94a3b8; transition: color .2s ease; }
+        .ddei-footer nav a:hover { color: #fff; }
+        .ddei-footer-heading { font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #e2e8f0; margin-bottom: .6rem; }
+        .ddei-footer-social {
+            width: 2.6rem; height: 2.6rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: .9rem;
+            color: #e2e8f0;
+            background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.12);
+            transition: transform .2s ease, background .2s ease;
+        }
+        .ddei-footer-social:hover { transform: translateY(-2px); background: rgba(255,255,255,.12); }
+        .ddei-footer-base {
+            margin-top: 1.75rem; padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,.08);
+            display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between;
+            font-size: .8rem; color: #64748b;
+        }
+
+        .ddei-skeleton {
+            border-radius: 1.5rem;
+            background: linear-gradient(100deg, rgba(226,232,240,.7) 20%, rgba(248,250,252,.95) 40%, rgba(226,232,240,.7) 60%);
+            background-size: 220% 100%;
+            border: 1px solid rgba(148,163,184,.18);
+            animation: ddeiShimmer 1.4s ease-in-out infinite;
+        }
+        .ddei-load-error {
+            display: flex; flex-direction: column; align-items: center; gap: .6rem;
+            padding: 2rem 1.5rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            color: #475569; font-size: .9rem;
+            background: rgba(248,250,252,.8);
+            border: 1px dashed rgba(148,163,184,.5);
+        }
+        .ddei-load-error i { font-size: 1.5rem; color: #94a3b8; }
+        .ddei-load-error button {
+            padding: .55rem 1.2rem; border-radius: 999px;
+            font-weight: 700; font-size: .85rem;
+            color: #0A66C2; background: #fff;
+            box-shadow: inset 0 0 0 1px rgba(10,102,194,.35);
+        }
+        .ddei-load-error button:hover { background: rgba(10,102,194,.06); }
+        @keyframes ddeiShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
         @keyframes ddeiHoloSlide { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
         @keyframes ddeiHoloSpin { to { --holo-angle: 360deg; } }
         @keyframes ddeiBtnSheen { 0%, 60% { transform: translateX(-110%); } 85%, 100% { transform: translateX(110%); } }
         @media (prefers-reduced-motion: reduce) {
-            .ddei-holo-nav::after, .ddei-holo-word, .visual-hero h1 span, .holo-card::before, .holo-border::before, .ddei-holo-btn::after { animation: none !important; }
+            .ddei-holo-nav::after, .ddei-holo-word, .visual-hero h1 span, .holo-card::before, .holo-border::before, .ddei-holo-btn::after, .ddei-footer::before, .ddei-skeleton { animation: none !important; }
+            .ddei-plan:hover { transform: none; }
             .holo-card { transform: none !important; }
         }
 
@@ -732,7 +866,7 @@
     <!-- Skills Section -->
     <div id="skills" class="max-w-screen-xl mx-auto px-6 py-16">
         <div class="text-center mb-10">
-            <span class="text-[#0A66C2] font-semibold text-sm tracking-widest">SKILLS THAT PAY IN DOLLARS</span>
+            <span class="ddei-eyebrow">SKILLS THAT PAY IN DOLLARS</span>
             <h2 class="text-4xl font-semibold tracking-tight mt-2">Choose Your Global Path</h2>
         </div>
 
@@ -754,7 +888,10 @@
     <!-- How it Works -->
     <div id="how" class="bg-white py-16 border-y">
         <div class="max-w-screen-xl mx-auto px-6">
-            <h2 class="text-center text-3xl font-semibold mb-12">How It Works</h2>
+            <div class="text-center mb-12">
+                <span class="ddei-eyebrow">YOUR PATH</span>
+                <h2 class="text-4xl font-semibold tracking-tight mt-3">How It Works</h2>
+            </div>
             <div class="grid md:grid-cols-4 gap-8">
                 <div class="ddei-step text-center">
                     <div class="ddei-step-num text-4xl font-bold text-[#0A66C2] mb-3">01</div>
@@ -881,14 +1018,14 @@
     <div id="courses" class="max-w-screen-xl mx-auto px-6 py-16">
         <div id="courseCatalogView">
             <div class="text-center mb-10">
-                <span class="text-[#0A66C2] font-semibold text-sm tracking-widest">SKILLS INTERACTIVE COURSES</span>
+                <span class="ddei-eyebrow">SKILLS INTERACTIVE COURSES</span>
                 <h2 class="text-4xl font-semibold tracking-tight mt-2">Learn by Doing — Lessons, Quizzes & Progress</h2>
                 <p class="text-slate-600 mt-3 max-w-xl mx-auto">Self-paced courses with real lessons and graded quizzes. Progress saves automatically — log in to sync it across devices.</p>
                 <button onclick="openChooseCourseModal()" class="mt-4 inline-flex items-center gap-x-2 text-sm font-semibold text-[#0A66C2] hover:underline">
                     <i class="fa-solid fa-list"></i> Browse the Complete Course Catalog
                 </button>
             </div>
-            <div id="courseCatalogGrid" class="grid md:grid-cols-2 gap-6"></div>
+            <div id="courseCatalogGrid" class="grid md:grid-cols-2 gap-6" aria-busy="true"><div class="ddei-skeleton h-48" aria-hidden="true"></div><div class="ddei-skeleton h-48" aria-hidden="true"></div></div>
         </div>
 
         <div id="courseDetailView" class="hidden">
@@ -933,22 +1070,22 @@
     <!-- Opportunity Matching -->
     <div id="opportunities" class="max-w-screen-xl mx-auto px-6 py-16">
         <div class="text-center mb-10">
-            <span class="text-[#0A66C2] font-semibold text-sm tracking-widest">OPPORTUNITY MATCHING</span>
+            <span class="ddei-eyebrow">OPPORTUNITY MATCHING</span>
             <h2 class="text-4xl font-semibold tracking-tight mt-2">Real Global Gigs &amp; Remote Jobs</h2>
             <p class="text-slate-600 mt-3 max-w-xl mx-auto">Sample opportunities matched to each skill track — a preview of what graduates get connected to.</p>
         </div>
-        <div id="opportunityList" class="grid md:grid-cols-3 gap-6"></div>
+        <div id="opportunityList" class="grid md:grid-cols-3 gap-6" aria-busy="true"><div class="ddei-skeleton h-40" aria-hidden="true"></div><div class="ddei-skeleton h-40" aria-hidden="true"></div><div class="ddei-skeleton h-40" aria-hidden="true"></div></div>
     </div>
 
     <!-- Blog -->
     <div id="blog" class="max-w-screen-xl mx-auto px-6 py-16">
         <div id="blogListView">
             <div class="text-center mb-10">
-                <span class="text-[#0A66C2] font-semibold text-sm tracking-widest">FROM THE BLOG</span>
+                <span class="ddei-eyebrow">FROM THE BLOG</span>
                 <h2 class="text-4xl font-semibold tracking-tight mt-2">Tips, Guides &amp; Updates</h2>
                 <p class="text-slate-600 mt-3 max-w-xl mx-auto">Fresh advice on skills, freelancing, and earning online — no account needed to read.</p>
             </div>
-            <div id="blogList" class="grid md:grid-cols-3 gap-6"></div>
+            <div id="blogList" class="grid md:grid-cols-3 gap-6" aria-busy="true"><div class="ddei-skeleton h-44" aria-hidden="true"></div><div class="ddei-skeleton h-44" aria-hidden="true"></div><div class="ddei-skeleton h-44" aria-hidden="true"></div></div>
         </div>
 
         <div id="contentView" class="hidden max-w-2xl mx-auto">
@@ -963,37 +1100,58 @@
     </div>
 
     <!-- Premium / Payments -->
-    <div id="premium" class="bg-slate-900 text-white py-16">
-        <div class="max-w-screen-xl mx-auto px-6">
-            <div class="text-center mb-10">
-                <span class="text-[#60A5FA] font-semibold text-sm tracking-widest">PREMIUM</span>
-                <h2 class="text-4xl font-semibold tracking-tight mt-2">Unlock the Full Bridge</h2>
+    <div id="premium" class="ddei-premium relative overflow-hidden bg-slate-950 text-white py-20">
+        <div class="ddei-premium-aurora" aria-hidden="true"></div>
+        <div class="relative max-w-screen-xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <span class="ddei-eyebrow ddei-eyebrow-dark">PREMIUM</span>
+                <h2 class="text-4xl md:text-5xl font-semibold tracking-tight mt-3">Unlock the Full Bridge</h2>
                 <p class="text-slate-300 mt-3 max-w-xl mx-auto">AI Portfolio Builder, priority opportunity matching, and 1:1 AI Advisor sessions.</p>
             </div>
-            <div id="premiumPlans" class="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-                <div class="bg-white text-slate-900 rounded-3xl p-8">
-                    <h3 class="font-semibold text-xl mb-1">Premium Monthly</h3>
-                    <p class="text-3xl font-bold mb-4">₦2,000<span class="text-base font-normal text-slate-500">/mo</span></p>
-                    <button onclick="startUpgrade('premium-monthly')" class="w-full py-3 bg-[#0A66C2] text-white font-semibold rounded-2xl">Upgrade Monthly</button>
-                </div>
-                <div class="bg-white text-slate-900 rounded-3xl p-8 border-2 border-[#60A5FA]">
-                    <h3 class="font-semibold text-xl mb-1">Premium Yearly</h3>
-                    <p class="text-3xl font-bold mb-4">₦24,000<span class="text-base font-normal text-slate-500">/yr</span></p>
-                    <button onclick="startUpgrade('premium-yearly')" class="w-full py-3 bg-[#0A66C2] text-white font-semibold rounded-2xl">Upgrade Yearly</button>
-                </div>
+            <div id="premiumPlans" class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch">
+                <article class="ddei-plan">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-semibold text-xl">Premium Monthly</h3>
+                        <span class="ddei-plan-tag">Flexible</span>
+                    </div>
+                    <p class="ddei-plan-price">₦2,000<span>/mo</span></p>
+                    <p class="text-sm text-slate-400">1 month of access per payment. Renew whenever you're ready — no automatic charges.</p>
+                    <ul class="ddei-plan-list">
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Standard skill courses: lessons, quizzes &amp; progress</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 1:1 AI Career Advisor</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> AI Portfolio Builder</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Priority opportunity matching</li>
+                    </ul>
+                    <button onclick="startUpgrade('premium-monthly')" class="ddei-plan-btn ddei-plan-btn-ghost">Upgrade Monthly</button>
+                </article>
+                <article class="ddei-plan ddei-plan-featured holo-border">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-semibold text-xl">Premium Yearly</h3>
+                        <span class="ddei-plan-tag ddei-plan-tag-holo">Annual</span>
+                    </div>
+                    <p class="ddei-plan-price">₦24,000<span>/yr</span></p>
+                    <p class="text-sm text-slate-300">12 months of access from a single payment — no monthly renewals to remember.</p>
+                    <ul class="ddei-plan-list">
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Everything in Monthly</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Uninterrupted access for a full year</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> One receipt, one renewal date</li>
+                    </ul>
+                    <button onclick="startUpgrade('premium-yearly')" class="ddei-plan-btn ddei-holo-btn">Upgrade Yearly</button>
+                </article>
             </div>
+            <p class="text-center text-xs text-slate-400 mt-8 max-w-2xl mx-auto"><i class="fa-solid fa-lock mr-1" aria-hidden="true"></i> Secure Paystack checkout. Standalone courses (such as Cyber Security of the Future) and certificate fees are purchased separately.</p>
         </div>
     </div>
 
     <!-- Portfolio Builder -->
     <div id="portfolio" class="max-w-screen-xl mx-auto px-6 py-16">
         <div class="text-center mb-10">
-            <span class="text-[#0A66C2] font-semibold text-sm tracking-widest">PREMIUM FEATURE</span>
+            <span class="ddei-eyebrow">PREMIUM FEATURE</span>
             <h2 class="text-4xl font-semibold tracking-tight mt-2">AI-Powered Portfolio Builder</h2>
             <p class="text-slate-600 mt-3 max-w-xl mx-auto">Tell us about your work — our AI turns it into an internationally-ready portfolio summary.</p>
         </div>
         <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <div class="bg-white border rounded-3xl p-6">
+            <div class="ddei-glass-card rounded-3xl p-6">
                 <label class="block text-sm font-medium mb-1">Full Name</label>
                 <input id="pfName" type="text" class="w-full border rounded-xl px-4 py-2 mb-4" placeholder="Ada Okafor">
                 <label class="block text-sm font-medium mb-1">Skill Track</label>
@@ -1004,7 +1162,7 @@
                     <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Generate Portfolio
                 </button>
             </div>
-            <div id="portfolioResult" class="bg-white border rounded-3xl p-6 text-slate-500 flex items-center justify-center text-sm">
+            <div id="portfolioResult" class="ddei-glass-card rounded-3xl p-6 text-slate-500 flex items-center justify-center text-sm">
                 Your AI-generated portfolio will appear here.
             </div>
         </div>
@@ -1075,10 +1233,11 @@
     <div id="ai" class="max-w-screen-xl mx-auto px-6 py-16">
         <div class="max-w-2xl mx-auto">
             <div class="text-center mb-8">
-                <h2 class="text-3xl font-semibold">Ask Our Global AI Advisor</h2>
+                <span class="ddei-eyebrow">AI GUIDANCE</span>
+                <h2 class="text-4xl font-semibold tracking-tight mt-3">Ask Our Global AI Advisor</h2>
                 <p class="text-slate-600 mt-2">Get instant guidance on skills, earnings, timelines, and portfolios.</p>
             </div>
-            <div class="bg-white border rounded-3xl p-1">
+            <div class="ddei-glass-card holo-border rounded-3xl p-1">
                 <div id="chatMessages" class="chat-scroll h-96 overflow-y-auto p-5 space-y-4"></div>
                 <form id="chatForm" class="flex items-center gap-x-2 border-t p-3" onsubmit="return handleChatSubmit(event)">
                     <input id="chatInput" type="text" placeholder="Ask about skills, earnings, or your career path..."
@@ -1092,15 +1251,49 @@
     </div>
 
     <!-- Footer -->
-    <footer class="bg-white border-t px-5 py-10 text-center text-sm text-slate-500">
-        <div id="footerPageLinks" class="flex items-center justify-center gap-x-6 mb-4"></div>
-        © 2026 Destiny Skills Bridge. Bridging African youth to global opportunity.
-        <p class="mt-2">A subsidiary of <strong class="font-semibold">MABRIG Technologies</strong></p>
-        <p class="mt-2">Developed and maintained by <strong class="font-semibold">MABRIG Technologies</strong></p>
-    <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <a href="https://ddei.online" class="font-semibold hover:underline">ddei.online</a>
-            <a href="https://wa.me/2347065342818" target="_blank" rel="noopener noreferrer" class="font-semibold hover:underline">WhatsApp: 07065342818</a>
-            <a href="https://www.facebook.com/share/1FewRvL2H4/" target="_blank" rel="noopener noreferrer" class="font-semibold hover:underline">Facebook</a>
+    <footer class="ddei-footer">
+        <div class="max-w-screen-xl mx-auto px-6 pt-14 pb-8">
+            <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+                <div class="col-span-2 lg:col-span-1">
+                    <a href="#" class="inline-flex items-center gap-x-3" aria-label="Destiny Skills Bridge — back to top">
+                        <span class="liquid-logo-mark w-10 h-10 bg-[#0A66C2] rounded-2xl inline-flex items-center justify-center text-white font-bold">DS</span>
+                        <span class="font-display text-xl font-semibold tracking-tight text-white">Destiny Skills Bridge</span>
+                    </a>
+                    <p class="mt-4 text-sm text-slate-400 max-w-sm">Practical digital skills training that bridges African youth to global opportunity.</p>
+                    <div class="mt-5 flex items-center gap-3">
+                        <a href="https://wa.me/2347065342818" target="_blank" rel="noopener noreferrer" class="ddei-footer-social" aria-label="WhatsApp: 07065342818"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+                        <a href="https://www.facebook.com/share/1FewRvL2H4/" target="_blank" rel="noopener noreferrer" class="ddei-footer-social" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+                        <a href="https://ddei.online" class="ddei-footer-social" aria-label="ddei.online"><i class="fa-solid fa-globe" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+                <nav aria-label="Learn">
+                    <p class="ddei-footer-heading">Learn</p>
+                    <a href="#cybersecurity-featured">Cyber Security of the Future</a>
+                    <a href="#skills">Skill tracks</a>
+                    <a href="#courses">Courses</a>
+                    <a href="#demo">See the demo</a>
+                    <a href="#ai">AI Advisor</a>
+                </nav>
+                <nav aria-label="Earn">
+                    <p class="ddei-footer-heading">Earn</p>
+                    <a href="earn-online.html">Earn Now</a>
+                    <a href="#opportunities">Opportunities</a>
+                    <a href="#work-with-us">Work With Us</a>
+                    <a href="#premium">Premium</a>
+                </nav>
+                <nav aria-label="Organisation">
+                    <p class="ddei-footer-heading">Organisation</p>
+                    <a href="#blog">Blog</a>
+                    <a href="#partners">Fund Impact</a>
+                    <a href="partners.html">Partnerships</a>
+                    <a href="https://wa.me/2347065342818" target="_blank" rel="noopener noreferrer">WhatsApp: 07065342818</a>
+                </nav>
+            </div>
+            <div id="footerPageLinks" class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-400"></div>
+            <div class="ddei-footer-base">
+                <p>© 2026 Destiny Skills Bridge. Bridging African youth to global opportunity.</p>
+                <p>A subsidiary of <strong class="font-semibold text-slate-200">MABRIG Technologies</strong> · Developed and maintained by <strong class="font-semibold text-slate-200">MABRIG Technologies</strong></p>
+            </div>
         </div>
     </footer>
 
@@ -1611,8 +1804,9 @@
             try {
                 const data = await apiRequest('/api/opportunities');
                 container.innerHTML = data.opportunities.map(opportunityCardHTML).join('');
+                container.removeAttribute('aria-busy');
             } catch (err) {
-                container.innerHTML = '<p class="text-slate-400 col-span-3 text-center text-sm">Opportunities will appear here once connected to the backend.</p>';
+                container.innerHTML = loadErrorHTML('opportunities', 'retryLoadOpportunities', 3);
             }
         }
 
@@ -1641,16 +1835,46 @@
                 </a>`;
         }
 
+        // Loading + failure states for API-driven lists: shimmering glass
+        // placeholders while waiting, and a friendly retry instead of a dead end.
+        function skeletonHTML(count, heightClass) {
+            return Array.from({ length: count }, () => `<div class="ddei-skeleton ${heightClass}" aria-hidden="true"></div>`).join('');
+        }
+        function loadErrorHTML(what, retryFnName, colSpan) {
+            const span = { 2: 'md:col-span-2', 3: 'md:col-span-3' }[colSpan] || '';
+            return `<div class="ddei-load-error ${span}" role="status">
+                <i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i>
+                <p>We couldn't load ${what} right now. Check your connection and try again.</p>
+                <button type="button" onclick="${retryFnName}()">Try again</button>
+            </div>`;
+        }
+        function retryLoadOpportunities() {
+            const el = document.getElementById('opportunityList');
+            el.setAttribute('aria-busy', 'true'); el.innerHTML = skeletonHTML(3, 'h-40');
+            loadOpportunities();
+        }
+        function retryLoadBlogPosts() {
+            const el = document.getElementById('blogList');
+            el.setAttribute('aria-busy', 'true'); el.innerHTML = skeletonHTML(3, 'h-44');
+            loadBlogPosts();
+        }
+        function retryLoadCourses() {
+            const el = document.getElementById('courseCatalogGrid');
+            el.setAttribute('aria-busy', 'true'); el.innerHTML = skeletonHTML(2, 'h-48');
+            loadCourses();
+        }
+
         async function loadBlogPosts() {
             const container = document.getElementById('blogList');
             try {
                 const data = await apiRequest('/api/content?type=post');
                 const posts = data.content || [];
+                container.removeAttribute('aria-busy');
                 container.innerHTML = posts.length
                     ? posts.map(blogCardHTML).join('')
                     : '<p class="text-slate-400 col-span-3 text-center text-sm">New posts are on the way — check back soon.</p>';
             } catch (err) {
-                container.innerHTML = '<p class="text-slate-400 col-span-3 text-center text-sm">Posts will appear here once connected to the backend.</p>';
+                container.innerHTML = loadErrorHTML('the latest posts', 'retryLoadBlogPosts', 3);
             }
         }
 
@@ -1707,7 +1931,7 @@
                 const data = await apiRequest('/api/content?type=page');
                 const pages = data.content || [];
                 container.innerHTML = pages
-                    .map((p) => `<a href="?content=${encodeURIComponent(p.slug)}" onclick="return openContentBySlug('${escapeHtml(p.slug)}', event)" class="hover:text-slate-800 hover:underline">${escapeHtml(p.title)}</a>`)
+                    .map((p) => `<a href="?content=${encodeURIComponent(p.slug)}" onclick="return openContentBySlug('${escapeHtml(p.slug)}', event)" class="hover:text-white hover:underline">${escapeHtml(p.title)}</a>`)
                     .join('');
             } catch (err) {
                 container.innerHTML = '';
@@ -2649,10 +2873,12 @@
         function renderCoursesSection() {
             const grid = document.getElementById('courseCatalogGrid');
             if (!cachedCourses.length) {
-                grid.innerHTML = '<p class="text-slate-400 col-span-2 text-center text-sm">Courses will appear here once connected to the backend.</p>';
+                grid.innerHTML = loadErrorHTML('courses', 'retryLoadCourses', 2);
+                grid.removeAttribute('aria-busy');
                 return;
             }
 
+            grid.removeAttribute('aria-busy');
             const user = authUser();
 
             if (user && user.activeCourseId) {

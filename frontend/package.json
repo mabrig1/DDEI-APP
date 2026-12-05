@@ -1,0 +1,11 @@
+{
+  "name": "ddei-frontend",
+  "private": true,
+  "description": "Static frontend for Destiny Skills Bridge (ddei.online). build.js writes dist/.",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

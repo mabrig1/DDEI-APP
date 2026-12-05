@@ -72,7 +72,7 @@ test('paid courses, Premium and scholarships retain their correct permissions', 
 });
 
 test('no stale free-trial promises remain in public enrollment and support messaging', () => {
-  for (const filename of ['index.html','admin.html','earn-online.html']) {
+  for (const filename of ['index.html','admin.html','earn-online.html','links.html','partners.html']) {
     const html = fs.readFileSync(path.join(webDir, filename), 'utf8');
     assert.doesNotMatch(html, /start free week|free trial|free skill courses|trial expired|free courses/i, filename);
   }
