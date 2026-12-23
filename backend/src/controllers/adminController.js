@@ -74,7 +74,7 @@ async function updateApplicationStatus(req, res) {
     return res.status(400).json({ message: 'Invalid status' });
   }
 
-  const application = await Application.findByIdAndUpdate(req.params.id, { status }, { new: true });
+  const application = await Application.findByIdAndUpdate(req.params.id, { status }, { returnDocument: 'after' });
 
   if (!application) {
     return res.status(404).json({ message: 'Application not found' });
@@ -106,7 +106,7 @@ async function updateRecruitmentApplication(req, res) {
   const application = await RecruitmentApplication.findByIdAndUpdate(
     req.params.id,
     update,
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
   if (!application) return res.status(404).json({ message: 'Recruitment application not found' });
   res.json({ application });
@@ -134,7 +134,7 @@ async function setUserPremium(req, res) {
   const user = await User.findByIdAndUpdate(
     req.params.id,
     { isPremium, premiumExpiresAt: null },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!user) {

@@ -25,7 +25,7 @@ function attachAppwriteMirror(schema, modelName) {
 
   // findByIdAndUpdate / findOneAndUpdate / findOneAndReplace.
   //
-  // Several call sites omit `{ new: true }`, so the document handed to this
+  // Several call sites omit `{ returnDocument: 'after' }`, so the document handed to this
   // hook is the *pre-update* one. Re-reading by ID guarantees the backup gets
   // the state that actually landed rather than the state we replaced.
   schema.post(['findOneAndUpdate', 'findOneAndReplace'], function mirrorOnFindOneAndUpdate(doc) {

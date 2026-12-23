@@ -302,7 +302,7 @@ async function settlePayment(data) {
   const settled = await Subscription.findOneAndUpdate(
     { _id: existing._id, status: { $ne: 'success' } },
     { $set: { status: 'success', paystackData: paymentSnapshot(data) } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   const paid = settled || await Subscription.findById(existing._id);
   // Always retry fulfillment even when payment status was marked success on
@@ -389,7 +389,7 @@ async function reconcileManagedPayment(reference) {
       normalizeEmail(data.customer.email) !== normalizeEmail(record.customerEmail)) return 'not-confirmed';
   const settled = await Subscription.findOneAndUpdate(
     { _id: record._id, status: { $ne: 'success' } },
-    { $set: { status: 'success', paystackData: paymentSnapshot(data) } }, { new: true });
+    { $set: { status: 'success', paystackData: paymentSnapshot(data) } }, { returnDocument: 'after' });
   const paid = settled || await Subscription.findById(record._id);
   await grantPaymentBenefits(paid);
   const updated = await Subscription.findById(record._id);

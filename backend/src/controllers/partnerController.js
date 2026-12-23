@@ -95,7 +95,7 @@ async function listInquiries(req, res) {
 async function updateInquiry(req, res) {
   const allowed = ['new', 'contacted', 'qualified', 'closed'];
   if (!allowed.includes(req.body.status)) return res.status(400).json({ message: 'Invalid status.' });
-  const inquiry = await PartnerInquiry.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true });
+  const inquiry = await PartnerInquiry.findByIdAndUpdate(req.params.id, { status: req.body.status }, { returnDocument: 'after' });
   if (!inquiry) return res.status(404).json({ message: 'Inquiry not found.' });
   res.json({ inquiry });
 }

@@ -11,7 +11,7 @@ async function ping(req, res) {
     update.$inc = { totalMinutes: 2 };
   }
 
-  const user = await User.findByIdAndUpdate(req.userId, update, { new: true });
+  const user = await User.findByIdAndUpdate(req.userId, update, { returnDocument: 'after' });
 
   if (event === 'visit' && user) {
     logActivity(user._id, user.name, 'visit', requestClientInfo(req));

@@ -20,7 +20,7 @@ async function postUpdate(req, res) {
   const update = await ServiceUpdate.findOneAndUpdate(
     {},
     { message: message.trim() },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
 
   res.json({ update });
