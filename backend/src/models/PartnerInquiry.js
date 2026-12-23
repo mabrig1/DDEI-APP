@@ -7,7 +7,7 @@ const partnerInquirySchema = new mongoose.Schema({
   country: { type: String, required: true, trim: true, maxlength: 100 },
   partnershipType: {
     type: String,
-    enum: ['grant', 'csr', 'implementation', 'research', 'technology', 'other'],
+    enum: ['employer', 'grant', 'csr', 'implementation', 'research', 'technology', 'other'],
     required: true,
   },
   message: { type: String, required: true, trim: true, maxlength: 3000 },

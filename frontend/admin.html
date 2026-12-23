@@ -112,6 +112,8 @@
                 <button data-tab="courseanalytics" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Course Analytics</button>
                 <button data-tab="applications" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Applications</button>
                 <button data-tab="recruitment" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Work With Us</button>
+                <button data-tab="jobs" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Jobs &amp; Placements</button>
+                <button data-tab="affiliates" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Affiliates</button>
                 <button data-tab="users" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Users</button>
                 <button data-tab="subscriptions" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Payments</button>
                 <button data-tab="support" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">🎧 Customer Support</button>
@@ -326,6 +328,40 @@
             </table>
         </div>
 
+        <!-- Jobs & placements tab (rendered by admin-work.js) -->
+        <div id="tab-jobs" class="tab-panel hidden space-y-6">
+            <section class="bg-white border rounded-3xl p-5">
+                <h3 class="font-display text-lg font-semibold" id="jobFormTitle">Add a vacancy</h3>
+                <p class="text-xs text-slate-500 mt-1">Save a draft at any time. Publishing needs the pay, a closing date, a way to apply and a note of how you checked the employer. Published vacancies leave the site on their closing date.</p>
+                <form id="jobForm" class="grid md:grid-cols-2 gap-4 mt-4 text-sm"></form>
+            </section>
+            <section class="bg-white border rounded-3xl overflow-x-auto">
+                <h3 class="font-display text-lg font-semibold p-5 border-b">Vacancies</h3>
+                <table class="w-full min-w-[800px] text-sm text-left"><thead class="bg-slate-50 text-slate-500 uppercase text-xs"><tr><th class="px-4 py-3">Job</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Pay</th><th class="px-4 py-3">Closes</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Actions</th></tr></thead><tbody id="jobsBody"></tbody></table>
+            </section>
+            <section class="bg-white border rounded-3xl p-5">
+                <h3 class="font-display text-lg font-semibold">Record a confirmed placement</h3>
+                <p class="text-xs text-slate-500 mt-1">Only for people who have started paid work or a traineeship. These figures appear on the public partner page as totals, without names. Do not record affiliates here.</p>
+                <form id="placementForm" class="grid md:grid-cols-2 gap-4 mt-4 text-sm"></form>
+            </section>
+            <section class="bg-white border rounded-3xl overflow-x-auto">
+                <h3 class="font-display text-lg font-semibold p-5 border-b">Confirmed placements</h3>
+                <table class="w-full min-w-[800px] text-sm text-left"><thead class="bg-slate-50 text-slate-500 uppercase text-xs"><tr><th class="px-4 py-3">Person</th><th class="px-4 py-3">Job</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Started</th><th class="px-4 py-3">Evidence</th><th class="px-4 py-3">Actions</th></tr></thead><tbody id="placementsBody"></tbody></table>
+            </section>
+        </div>
+
+        <!-- Affiliates tab (rendered by admin-work.js) -->
+        <div id="tab-affiliates" class="tab-panel hidden space-y-6">
+            <section class="bg-white border rounded-3xl overflow-x-auto">
+                <div class="p-5 border-b"><h3 class="font-display text-lg font-semibold">Affiliates</h3><p class="text-xs text-slate-500 mt-1">Approving issues a DDEI referral link. Affiliates earn commission and are never counted as jobs. Older UNN promoters are still managed on the academic site.</p></div>
+                <table class="w-full min-w-[1100px] text-sm text-left"><thead class="bg-slate-50 text-slate-500 uppercase text-xs"><tr><th class="px-4 py-3">Applicant</th><th class="px-4 py-3">Background</th><th class="px-4 py-3">Plan</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Sales</th><th class="px-4 py-3">Owed</th><th class="px-4 py-3">Paid</th><th class="px-4 py-3">Actions</th></tr></thead><tbody id="affiliatesBody"></tbody></table>
+            </section>
+            <section id="affiliateSales" class="hidden bg-white border rounded-3xl overflow-x-auto">
+                <h3 class="font-display text-lg font-semibold p-5 border-b" id="affiliateSalesTitle"></h3>
+                <table class="w-full min-w-[800px] text-sm text-left"><thead class="bg-slate-50 text-slate-500 uppercase text-xs"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Product</th><th class="px-4 py-3">Sale</th><th class="px-4 py-3">Commission</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Actions</th></tr></thead><tbody id="affiliateSalesBody"></tbody></table>
+            </section>
+        </div>
+
         <!-- Users tab -->
         <div id="tab-users" class="tab-panel hidden">
             <div class="bg-white border rounded-3xl p-4 mb-4 flex flex-wrap items-center gap-3">
@@ -507,6 +543,7 @@
 
     <script src="/vendor/anime.min.js"></script>
     <script src="/swarm-cinema.js"></script>
+    <script src="/admin-work.js"></script>
     <!-- DSB_RUNTIME_CONFIG -->
     <script>
         // Never let a production build talk to localhost. build.js injects
@@ -624,6 +661,8 @@
             courseanalytics: { load: loadCourseAnalytics },
             applications: { load: loadApplications },
             recruitment: { load: loadRecruitmentApplications },
+            jobs: { load: () => DDEIWork.loadJobs() },
+            affiliates: { load: () => DDEIWork.loadAffiliates() },
             users: { load: loadUsers },
             subscriptions: { load: loadSubscriptions },
             support: { load: loadSupportTickets },

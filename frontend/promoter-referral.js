@@ -1,6 +1,15 @@
 (function () {
-  var TRACKING_ENDPOINT = 'https://academic.mabrigkorie.org/api/referrals/click';
+  // Codes starting DDEI- are issued by this site. Older codes (UNN-…) belong to
+  // the academic service, which still tracks and pays those promoters.
+  var EXTERNAL_TRACKING_ENDPOINT = 'https://academic.mabrigkorie.org/api/referrals/click';
   var STORAGE_KEY = 'mabrig-referral-code';
+
+  function trackingEndpoint(referralCode) {
+    if (referralCode.indexOf('DDEI-') !== 0) return EXTERNAL_TRACKING_ENDPOINT;
+    var api = window.DSB_API_BASE_URL
+      || (/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) ? 'http://localhost:5000' : 'https://ddei-app-kh6q.vercel.app');
+    return api + '/api/affiliates/click';
+  }
 
   function cleanCode(value) {
     return String(value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 64);
@@ -51,7 +60,7 @@
 
     installPaymentAttribution(referralCode);
 
-    fetch(TRACKING_ENDPOINT, {
+    fetch(trackingEndpoint(referralCode), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

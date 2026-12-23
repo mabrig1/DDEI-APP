@@ -3,7 +3,7 @@
  * Mirrors the primary MongoDB into the Appwrite backup backend.
  *
  *   npm run appwrite:sync                       # everything + static catalogs
- *   npm run appwrite:sync -- --catalog-only     # just skills/opportunities/courses/vault
+ *   npm run appwrite:sync -- --catalog-only     # just skills/courses/vault
  *   npm run appwrite:sync -- --since=24h        # only what changed in the last 24 hours
  *   npm run appwrite:sync -- --models=User,Content
  *

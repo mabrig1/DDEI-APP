@@ -2,7 +2,7 @@
 
 **Global Skills. Dollar Opportunities. African Futures.**
 
-Destiny Skills Bridge bridges the gap between African youth and global economic opportunity. The platform teaches in-demand digital skills, builds an AI-powered international portfolio, and matches graduates to freelance gigs and remote jobs that pay in dollars.
+Destiny Skills Bridge bridges the gap between African youth and global economic opportunity. The platform teaches in-demand digital skills, builds an AI-powered international portfolio, and lists vacancies from employers an administrator has checked.
 
 ## Project Structure
 
@@ -10,7 +10,9 @@ Destiny Skills Bridge bridges the gap between African youth and global economic 
 ddei-app/
 ├── frontend/
 │   ├── index.html          # Single-file Tailwind (CDN) frontend — landing page, auth, application form,
-│   │                        # AI Advisor chat, Premium/Paystack upgrade, Portfolio Builder, Opportunity Matching
+│   │                        # AI Advisor chat, Premium/Paystack upgrade, Portfolio Builder, Job Openings
+│   ├── affiliates.html     # Affiliate sign-up and dashboard
+│   ├── admin-work.js       # Admin screens for vacancies, placements and affiliates
 │   └── dsb-backup.js       # Read-only failover to the Appwrite backup backend
 ├── backend/
 │   ├── src/
@@ -20,7 +22,7 @@ ddei-app/
 │   │   ├── controllers/             # Route handlers (auth, applications, advisor, payments, skills, portfolio)
 │   │   ├── routes/                  # Express routers mounted under /api/*
 │   │   ├── middleware/              # JWT auth (required/optional), error handling
-│   │   ├── data/                    # Static skill tracks & sample opportunities
+│   │   ├── data/                    # Static skill tracks & courses
 │   │   ├── utils/advisorEngine.js   # Simulated AI Advisor reply logic
 │   │   ├── utils/courseCoachAgent.js # Tool-using, lesson-grounded course coach
 │   │   └── server.js                # App entrypoint
@@ -42,8 +44,13 @@ ddei-app/
   with increasing review intervals
 - **Work With Us recruitment portal** — “Earn While You Learn” opportunity tracks, secure applicant
   intake, duplicate protection, admin review notes/status pipeline and email notifications
+- **Job openings** — real vacancies only. Publishing requires stated pay, a closing date, a way to apply and a
+  note of how the employer was checked. Listings leave the site on their closing date
+- **Affiliate programme** — open to graduates and others aged 18+; admin approval, `DDEI-` referral links, commission
+  ledger and payout records. Older `UNN-` codes are still tracked and paid by the academic service
+- **Impact reporting** — confirmed jobs, contracts and traineeships are reported separately from commission-based affiliates
 - **Payments** — Paystack integration for Premium subscriptions (monthly/yearly)
-- **Premium features** — AI-powered Portfolio Builder, Opportunity Matching (sample global gigs & remote jobs)
+- **Premium features** — AI-powered Portfolio Builder and AI Advisor
 - **Appwrite backup backend** — MongoDB is continuously mirrored to Appwrite Cloud, and the public site
   falls back to that mirror (read-only) if the primary API goes down. See [docs/APPWRITE_BACKUP.md](docs/APPWRITE_BACKUP.md)
 

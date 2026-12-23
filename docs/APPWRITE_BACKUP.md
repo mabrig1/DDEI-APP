@@ -45,11 +45,13 @@ the visitor they're looking at a saved copy:
 | Endpoint | Served from |
 |---|---|
 | `GET /api/skills` | `catalog` table, `kind=skills` |
-| `GET /api/opportunities[?skillId=]` | `catalog` table, `kind=opportunities` |
 | `GET /api/courses` | `catalog` table, `kind=courses` |
 | `GET /api/content[?type=]` | `content` table (published only) |
 | `GET /api/content/:slug` | `content` table (published only) |
 | `GET /api/service-update` | `service_updates` table |
+
+Job openings are not served from the mirror, because a saved vacancy may already be
+closed. Affiliate records, commissions, job listings and placements are stored in MongoDB only.
 
 Everything else — login, signup, applications, payments, the AI advisor, course
 progress, certificates, the tools vault — still requires the primary and surfaces
@@ -249,7 +251,7 @@ API_BASE_URL=http://127.0.0.1:9 node build.js
 npx serve dist
 ```
 
-Skills, courses, opportunities, blog posts and footer pages should still render,
+Skills, courses, blog posts and footer pages should still render,
 with the amber banner at the bottom of the page. Logging in should still fail
 with a normal error.
 
@@ -260,7 +262,7 @@ the provisioner, the mirror and the restore path.
 
 | Table | Public read | Contents |
 |---|---|---|
-| `catalog` | yes | skills, opportunities, course summaries, tools-vault categories |
+| `catalog` | yes | skills, course summaries, tools-vault categories |
 | `content` | yes | published pages & posts |
 | `service_updates` | yes | the site-wide notice banner |
 | `users` | no | accounts, minus password hashes and reset tokens |

@@ -40,9 +40,25 @@ npm run dev
 - `POST /api/auth/reset-password` — `{ token, password }` → `{ token, user }`; the reset token expires after 1 hour and is single-use.
 - `GET /api/auth/me` — requires `Authorization: Bearer <token>` → `{ user }`
 
-### Skills & Opportunities
+### Skills & Job Openings
 - `GET /api/skills` — list Tier 1 / Tier 2 skill tracks with NGN & USD earning potential
-- `GET /api/opportunities?skillId=<id>` — sample global gigs/remote jobs, optionally filtered by skill
+- `GET /api/opportunities?skillId=<id>` — published vacancies that have not closed, optionally filtered by skill
+- `GET|POST /api/admin/opportunities`, `PATCH /api/admin/opportunities/:id` — requires admin auth. `status` is `draft`,
+  `published` or `closed`; the publishing rules are in `src/utils/work.js`
+- `GET|POST /api/admin/placements`, `DELETE /api/admin/placements/:id` — requires admin auth. People confirmed to have
+  started work, with evidence. The only source for the employment figures in `GET /api/partners/impact`
+
+### Affiliates
+Commission is 15% of a confirmed sale, or 20% when the previous calendar month (Nigerian time) had 10 or more sales.
+Sponsorships and an affiliate's own purchases earn nothing. Rules are in `src/utils/affiliates.js`.
+- `GET /api/affiliates/terms` — current rates and terms version
+- `POST /api/affiliates/apply` — requires auth; `{ fullName, phone, location, background, institution?, promotionPlan, isAdult, acceptTerms }`
+- `GET /api/affiliates/me` — requires auth; status, link, visits, sales and commission
+- `POST /api/affiliates/click` — `{ referralCode, sessionId }`; counts one visit per session per day
+- `GET /api/admin/affiliates`, `PATCH /api/admin/affiliates/:id` — review applications; approval issues a `DDEI-` code
+- `GET /api/admin/affiliates/:id/commissions` — sales for one affiliate
+- `POST /api/admin/affiliates/:id/payouts` — `{ payoutReference, amountNGN }`; records a transfer already made, moves no money
+- `POST /api/admin/affiliate-commissions/:id/void` — `{ reason }`; cancels commission still owed, for example after a refund
 
 ### Applications
 - `POST /api/applications` — `{ fullName, email, phone, country, track, tier, motivation }` (auth optional)

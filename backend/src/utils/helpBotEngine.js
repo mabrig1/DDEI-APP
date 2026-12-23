@@ -10,6 +10,7 @@ const TIME_Q = /\b(how long|duration|weeks|months|time.?frame)\b/i;
 const EARNING_Q = /\b(earn|salary|pay|income|dollar|money)\b/i;
 const AI_ADVISOR_Q = /\b(ai advisor|advisor)\b/i;
 const PORTFOLIO_Q = /\b(portfolio)\b/i;
+const AFFILIATE_Q = /\b(affiliates?|referrals?|commissions?|promoters?)\b/i;
 const OPPORTUNITY_Q = /\b(job|gig|client|hire|opportunity|work)\b/i;
 const RECRUITMENT_Q = /\b(work with us|earn while you learn|recruit|recruitment|internship|trainee|part.?time work|join the team)\b/i;
 const LOGIN_HELP = /\b(log ?in|password|forgot|reset|can't access|cannot access|locked out)\b/i;
@@ -60,7 +61,7 @@ function buildHelpReply(message, history = []) {
 
   if (PREMIUM.test(text)) {
     return (
-      'Premium is ₦2,000/month or ₦24,000/year. It unlocks the AI-Powered Portfolio Builder, priority opportunity matching, and the AI Advisor — on top of full course access. ' +
+      'Premium is ₦2,000/month or ₦24,000/year. It unlocks the AI-Powered Portfolio Builder and the AI Advisor — on top of full course access. ' +
       'You can upgrade any time from the Premium section on the homepage.'
     );
   }
@@ -85,17 +86,25 @@ function buildHelpReply(message, history = []) {
     );
   }
 
+  if (AFFILIATE_Q.test(text)) {
+    return (
+      'Graduates, students and others aged 18 or over can apply to be a DDEI affiliate at ddei.online/affiliates. It is free. Once approved, you earn 15% commission on confirmed sales from your link, ' +
+      'or 20% in the month after one with 10 or more sales. It is commission only, not a salaried job, and earnings are not guaranteed.'
+    );
+  }
+
   if (RECRUITMENT_Q.test(text)) {
     return (
-      'Open the “Work With Us” section and choose an opportunity track under Earn While You Learn. You can apply for trainee, project-based, commission-based, internship or paid part-time opportunities. ' +
-      'There is no application fee, and the role, workload and compensation will be explained before you accept an engagement.'
+      'Open the “Work With Us” section and choose an opportunity track under Earn While You Learn. You can apply for trainee, project-based, internship or paid part-time opportunities. ' +
+      'There is no application fee, and the role, workload and compensation will be explained before you accept an engagement. ' +
+      'To earn commission by referring learners instead, see ddei.online/affiliates. That is not a salaried job.'
     );
   }
 
   if (OPPORTUNITY_Q.test(text)) {
     return (
-      "Once you finish a skill track, our Opportunity Matching section shows you sample global gigs and remote roles for your specific skill — real clients from the US, UK, Canada, and Europe " +
-      "post roles that fit graduates of each track."
+      'The Job Openings section on ddei.online lists vacancies from employers we have checked, with the pay and closing date. ' +
+      'If it is empty, there are no open vacancies right now. Finishing a course does not guarantee a job.'
     );
   }
 
@@ -131,7 +140,7 @@ function buildHelpReply(message, history = []) {
   if (WHAT_IS.test(text)) {
     return (
       'Destiny Skills Bridge helps African youth learn in-demand digital skills (like Digital Marketing, AI Tools & Automation, or Web Development) and connect with global, ' +
-      'dollar-paying clients and remote opportunities. You get courses, an AI Advisor, a Portfolio Builder, and real opportunity matching.'
+      'dollar-paying clients and remote opportunities. You get courses, an AI Advisor, a Portfolio Builder, and job openings from employers we have checked.'
     );
   }
 
