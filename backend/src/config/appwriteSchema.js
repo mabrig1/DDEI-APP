@@ -28,7 +28,7 @@ const TABLES = {
     id: 'catalog',
     name: 'Catalog',
     publicRead: true,
-    // Static catalogues (skills, opportunities, course summaries, tools vault)
+    // Static catalogues (skills, course summaries, tools vault)
     // that normally come from backend/src/data/*.js. Mirrored so the site still
     // renders its core content while the primary API is unreachable.
     columns: [
@@ -202,7 +202,6 @@ const TABLES = {
 // Catalog `kind` values, mirrored from backend/src/data/*.js.
 const CATALOG_KINDS = {
   skills: 'skills',
-  opportunities: 'opportunities',
   courses: 'courses',
   vault: 'vault',
 };

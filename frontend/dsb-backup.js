@@ -79,7 +79,7 @@
   }
 
   // ── Catalog ────────────────────────────────────────────────────────────────
-  // Skills, opportunities, course summaries and the tools vault are static, so
+  // Skills, course summaries and the tools vault are static, so
   // one fetch per kind serves the whole session.
   var catalogCache = {};
 
@@ -140,19 +140,6 @@
       match: /^\/api\/skills\/?$/,
       handle: function () {
         return catalog('skills').then(function (skills) { return { skills: skills }; });
-      },
-    },
-    {
-      match: /^\/api\/opportunities\/?$/,
-      handle: function (m, params) {
-        return catalog('opportunities').then(function (opportunities) {
-          var skillId = params.get('skillId');
-          return {
-            opportunities: skillId
-              ? opportunities.filter(function (o) { return o.skillId === skillId; })
-              : opportunities,
-          };
-        });
       },
     },
     {

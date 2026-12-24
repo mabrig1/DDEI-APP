@@ -1,5 +1,5 @@
 const { asyncRouter } = require('../middleware/asyncHandler');
-const { listOpportunities } = require('../controllers/skillsController');
+const { listOpportunities } = require('../controllers/opportunityController');
 
 const router = asyncRouter();
 

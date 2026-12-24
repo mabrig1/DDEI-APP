@@ -25,6 +25,21 @@ const {
 const { requireAdmin } = require('../middleware/adminAuth');
 const { asyncHandler, asyncRouter } = require('../middleware/asyncHandler');
 const { listInquiries, updateInquiry } = require('../controllers/partnerController');
+const {
+  listAffiliates,
+  updateAffiliate,
+  listAffiliateCommissions,
+  recordPayout,
+  voidCommission,
+} = require('../controllers/affiliateController');
+const {
+  listAllOpportunities,
+  createOpportunity,
+  updateOpportunity,
+  listPlacements,
+  createPlacement,
+  deletePlacement,
+} = require('../controllers/opportunityController');
 const { adminRateLimit } = require('../middleware/adminRateLimit');
 const { listAdminTickets, replyToTicket, changeTicketStatus } = require('../controllers/supportController');
 
@@ -65,5 +80,18 @@ router.get('/analytics/feed', requireAdmin, asyncHandler(activityFeed));
 router.get('/analytics/learners', requireAdmin, asyncHandler(learnerBoard));
 router.get('/partner-inquiries', requireAdmin, asyncHandler(listInquiries));
 router.patch('/partner-inquiries/:id', requireAdmin, asyncHandler(updateInquiry));
+// Real vacancies and confirmed placements. Kept apart from affiliates, who earn
+// commission and are never reported as employed.
+router.get('/opportunities', requireAdmin, listAllOpportunities);
+router.post('/opportunities', requireAdmin, createOpportunity);
+router.patch('/opportunities/:id', requireAdmin, updateOpportunity);
+router.get('/placements', requireAdmin, listPlacements);
+router.post('/placements', requireAdmin, createPlacement);
+router.delete('/placements/:id', requireAdmin, deletePlacement);
+router.get('/affiliates', requireAdmin, listAffiliates);
+router.patch('/affiliates/:id', requireAdmin, updateAffiliate);
+router.get('/affiliates/:id/commissions', requireAdmin, listAffiliateCommissions);
+router.post('/affiliates/:id/payouts', requireAdmin, recordPayout);
+router.post('/affiliate-commissions/:id/void', requireAdmin, voidCommission);
 
 module.exports = router;

@@ -74,8 +74,8 @@ function buildReply(message, history = []) {
 
   if (JOB.test(text)) {
     return (
-      "After your skill track, you'll get matched in our Opportunity Matching section with sample global gigs and remote roles for your specific skill — " +
-      "real clients from the US, UK, Canada, and Europe post roles that fit graduates of each track."
+      'The Job Openings section on ddei.online lists vacancies from employers we have checked, with the pay and closing date. ' +
+      'If it is empty, there are none open right now. A strong portfolio also helps you apply to employers and freelance clients directly.'
     );
   }
 

@@ -7,6 +7,7 @@ const { allowedOrigins } = require('../config/cors');
 const { normalizeEmail, isValidEmail } = require('../utils/validation');
 const { reportMabrigConversion } = require('../utils/mabrigGrowth');
 const { sendCustomEmail } = require('../utils/mailer');
+const { recordAffiliateSale } = require('../utils/affiliates');
 const { entitlementForPlan, paymentMatchesRecord, entitlementExpiry } = require('../utils/paymentEntitlements');
 
 const PAYSTACK_BASE_URL = 'https://api.paystack.co';
@@ -99,6 +100,13 @@ async function reportGrowthConversion(subscription) {
 async function reportPromoterConversion(subscription) {
   if (!subscription?.referralCode || subscription.status !== 'success' || subscription.promoterConversionReportedAt) return;
   if (!commissionablePlan(subscription.plan)) return;
+  // Codes DDEI issued are credited here. Older codes (UNN-…) belong to the
+  // academic service, which still pays those promoters.
+  if (await recordAffiliateSale(subscription, planLabel(subscription.plan))) {
+    subscription.promoterConversionReportedAt = new Date();
+    await subscription.save();
+    return;
+  }
   if (!process.env.PROMOTER_CONVERSION_SECRET) {
     console.warn('PROMOTER_CONVERSION_SECRET is not configured; DDEI commission reporting is disabled.');
     return;
@@ -392,6 +400,8 @@ async function reconcileManagedPayment(reference) {
     { $set: { status: 'success', paystackData: paymentSnapshot(data) } }, { returnDocument: 'after' });
   const paid = settled || await Subscription.findById(record._id);
   await grantPaymentBenefits(paid);
+  // A recovered payment never reaches settlePayment, so credit the referrer here.
+  try { await reportPromoterConversion(await Subscription.findById(record._id)); } catch (_) { /* must not block recovery */ }
   const updated = await Subscription.findById(record._id);
   return updated?.benefitsAppliedAt ? 'recovered' : 'not-fulfilled';
 }

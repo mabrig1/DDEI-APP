@@ -1,14 +1,29 @@
 const PartnerInquiry = require('../models/PartnerInquiry');
 const User = require('../models/User');
 const Subscription = require('../models/Subscription');
+const Affiliate = require('../models/Affiliate');
+const AffiliateCommission = require('../models/AffiliateCommission');
+const Placement = require('../models/Placement');
+const { REPORTING_GROUPS } = require('../utils/work');
 const { normalizeEmail, isValidEmail, cleanText } = require('../utils/validation');
+
+/** People with a confirmed placement, counted once per reporting group. */
+async function placementCounts() {
+  const people = await Placement.aggregate([
+    { $group: { _id: { type: '$engagementType', email: '$participantEmail' } } },
+  ]);
+  return Object.fromEntries(Object.entries(REPORTING_GROUPS).map(([group, types]) => [
+    group,
+    new Set(people.filter((row) => types.includes(row._id.type)).map((row) => row._id.email)).size,
+  ]));
+}
 
 let impactCache = { expiresAt: 0, payload: null };
 
 async function publicImpact(req, res) {
   if (impactCache.payload && impactCache.expiresAt > Date.now()) return res.json(impactCache.payload);
 
-  const [learners, scholars, sponsorships, learning] = await Promise.all([
+  const [learners, scholars, sponsorships, learning, employment, activeAffiliates, commissionPaid] = await Promise.all([
     User.countDocuments(),
     User.countDocuments({ scholarship: { $in: ['limited', 'full'] } }),
     Subscription.aggregate([
@@ -43,6 +58,12 @@ async function publicImpact(req, res) {
       },
       { $group: { _id: null, lessonsCompleted: { $sum: '$lessonsCompleted' }, activeCourseEnrollments: { $sum: '$activeCourseEnrollments' } } },
     ]),
+    placementCounts(),
+    Affiliate.countDocuments({ status: 'approved' }),
+    AffiliateCommission.aggregate([
+      { $match: { status: 'paid' } },
+      { $group: { _id: null, amountNGN: { $sum: '$commissionNGN' } } },
+    ]),
   ]);
   const payload = {
     generatedAt: new Date().toISOString(),
@@ -54,6 +75,10 @@ async function publicImpact(req, res) {
       sponsorshipContributions: sponsorships[0]?.contributions || 0,
       sponsorshipNGN: sponsorships[0]?.amountNGN || 0,
     },
+    // Two separate groups on purpose: affiliates earn commission and must not
+    // be added to, or presented as, employment.
+    employment,
+    affiliates: { activeAffiliates, commissionPaidNGN: commissionPaid[0]?.amountNGN || 0 },
     note: 'Platform-generated operational metrics; subject to funder verification and cohort-level reporting.',
   };
   impactCache = { payload, expiresAt: Date.now() + 60 * 1000 };
@@ -75,7 +100,7 @@ async function createInquiry(req, res) {
     return res.status(400).json({ message: 'Please complete every partnership field.' });
   }
   if (!isValidEmail(email)) return res.status(400).json({ message: 'Enter a valid work email address.' });
-  if (!['grant', 'csr', 'implementation', 'research', 'technology', 'other'].includes(partnershipType)) {
+  if (!['employer', 'grant', 'csr', 'implementation', 'research', 'technology', 'other'].includes(partnershipType)) {
     return res.status(400).json({ message: 'Invalid partnership type.' });
   }
   const inquiry = await PartnerInquiry.create(payload);

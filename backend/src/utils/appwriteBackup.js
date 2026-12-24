@@ -279,7 +279,7 @@ function mirrorDelete(modelName, id) {
 
 /**
  * Mirror the static catalogues the public site needs to render: skill tracks,
- * sample opportunities, course summaries and the tools-vault categories. These
+ * course summaries and the tools-vault categories. These
  * live in backend/src/data/*.js, so without this the failover frontend would
  * have nothing to show even though the data never changes.
  */
@@ -287,7 +287,6 @@ async function mirrorCatalog({ force = false } = {}) {
   if (!force && !isBackupEnabled()) return { skipped: true };
 
   const { SKILLS } = require('../data/skills');
-  const { OPPORTUNITIES } = require('../data/opportunities');
   const { COURSES } = require('../data/courseCatalog');
   const { VAULT_CATEGORIES, VAULT_TOOL_COUNT } = require('../data/videoToolsVault');
 
@@ -312,7 +311,6 @@ async function mirrorCatalog({ force = false } = {}) {
 
   const groups = [
     [CATALOG_KINDS.skills, SKILLS, (item) => item.id],
-    [CATALOG_KINDS.opportunities, OPPORTUNITIES, (item) => item.id],
     [CATALOG_KINDS.courses, courseSummaries, (item) => item.id],
     // The vault is served as one payload (viewer-agnostic parts only); access
     // control stays with the primary — the mirror is for rendering, and the
