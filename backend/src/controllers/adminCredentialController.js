@@ -141,7 +141,7 @@ async function changeCredentials(req, res) {
           resetEmail: null,
         },
       },
-      { upsert: !existing, new: true, setDefaultsOnInsert: true }
+      { upsert: !existing, returnDocument: 'after', setDefaultsOnInsert: true }
     );
 
     if (!credential) return res.status(401).json({ message: 'Your admin session has ended. Please sign in again.' });
@@ -207,7 +207,7 @@ async function forgotPassword(req, res) {
     }, { $set: {
       resetTokenHash: tokenHash, resetExpiresAt: new Date(now.getTime() + 30 * 60 * 1000),
       resetRequestedAt: now, resetEmail: email,
-    } }, { new: true });
+    } }, { returnDocument: 'after' });
     if (!issued) return res.json({ message: RECOVERY_MESSAGE });
     try {
       await sendAdminRecoveryEmail(email, url);
@@ -247,7 +247,7 @@ async function resetPassword(req, res) {
         resetTokenHash: null, resetExpiresAt: null, resetEmail: null,
         recoveryEmail: email, recoveryEmailVerifiedAt: new Date(),
         recoveryUsedAt: new Date(), updatedBy: 'verified-email-recovery' },
-    }, { new: true });
+    }, { returnDocument: 'after' });
     if (!credential) return res.status(400).json({ code: 'INVALID_RESET_LINK', message: INVALID_LINK });
     let notificationSent = true;
     try { await sendAdminPasswordChangedEmail(email); }

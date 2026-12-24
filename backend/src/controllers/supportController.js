@@ -96,7 +96,7 @@ async function changeTicketStatus(req, res) {
   if (!STATUSES.has(status)) return res.status(400).json({ message: 'Invalid ticket status.' });
   const ticket = await SupportTicket.findByIdAndUpdate(req.params.id,
     { $set: { status, resolvedAt: status === 'resolved' ? new Date() : null } },
-    { new: true, runValidators: true });
+    { returnDocument: 'after', runValidators: true });
   if (!ticket) return res.status(404).json({ message: 'Ticket not found.' });
   return res.json({ ticket });
 }
