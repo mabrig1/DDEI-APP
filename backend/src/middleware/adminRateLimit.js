@@ -12,10 +12,10 @@ function adminRateLimit(namespace, max = 8, windowMs = 15 * 60 * 1000) {
       try {
         bucket = await AdminAuthAttempt.findOneAndUpdate({ _id: key }, {
           $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(end + windowMs) },
-        }, { upsert: true, new: true });
+        }, { upsert: true, returnDocument: 'after' });
       } catch (err) {
         if (err.code !== 11000) throw err;
-        bucket = await AdminAuthAttempt.findOneAndUpdate({ _id: key }, { $inc: { count: 1 } }, { new: true });
+        bucket = await AdminAuthAttempt.findOneAndUpdate({ _id: key }, { $inc: { count: 1 } }, { returnDocument: 'after' });
       }
       if (bucket.count > max) {
         res.setHeader('Retry-After', String(Math.ceil((end - now) / 1000)));

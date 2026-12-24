@@ -296,7 +296,7 @@ async function selectCourse(req, res) {
   const user = await User.findByIdAndUpdate(
     req.userId,
     { activeCourseId: course.id },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!user) return res.status(404).json({ message: 'User not found' });
 

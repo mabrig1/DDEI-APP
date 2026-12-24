@@ -92,7 +92,7 @@ async function runSwarm(trigger) {
     const filter = { _id: KEY, $or: [{ leaseUntil: { $lte: new Date(now) } }, { leaseUntil: null }] };
     if (trigger === 'cloudflare') filter['lastRun.startedAt'] = { $not: { $gt: new Date(now - 14 * 60000) } };
     lease = await State.findOneAndUpdate(filter,
-      { $set: { leaseUntil: new Date(now + 120000), leaseToken: token } }, { upsert: true, new: true });
+      { $set: { leaseUntil: new Date(now + 120000), leaseToken: token } }, { upsert: true, returnDocument: 'after' });
   } catch (err) {
     if (err.code === 11000) return { skipped: true, reason: trigger === 'cloudflare' ? 'interval-limit' : 'already-running' };
     throw err;

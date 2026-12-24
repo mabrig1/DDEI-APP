@@ -192,7 +192,7 @@ async function voidCommission(req, res) {
   const commission = await AffiliateCommission.findOneAndUpdate(
     { _id: req.params.id, status: 'owed' },
     { $set: { status: 'void', voidReason } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!commission) return res.status(409).json({ message: 'Only commission that is still owed can be cancelled.' });
   res.json({ commission: commissionView(commission) });
