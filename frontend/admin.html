@@ -353,7 +353,11 @@
         <!-- Affiliates tab (rendered by admin-work.js) -->
         <div id="tab-affiliates" class="tab-panel hidden space-y-6">
             <section class="bg-white border rounded-3xl overflow-x-auto">
-                <div class="p-5 border-b"><h3 class="font-display text-lg font-semibold">Affiliates</h3><p class="text-xs text-slate-500 mt-1">Approving issues a DDEI referral link. Affiliates earn commission and are never counted as jobs. Older UNN promoters are still managed on the academic site.</p></div>
+                <div class="p-5 border-b"><h3 class="font-display text-lg font-semibold">Ready to pay</h3><p class="text-xs text-slate-500 mt-1">Commission past its 14-day hold. Check for refunds and send the bank transfer first, then record it here. If an account changed recently, confirm it with the affiliate on their registered phone number.</p></div>
+                <table class="w-full min-w-[800px] text-sm text-left"><thead class="bg-slate-50 text-slate-500 uppercase text-xs"><tr><th class="px-4 py-3">Affiliate</th><th class="px-4 py-3">Bank account</th><th class="px-4 py-3">Account changed</th><th class="px-4 py-3">Amount</th><th class="px-4 py-3">Actions</th></tr></thead><tbody id="payoutsBody"></tbody></table>
+            </section>
+            <section class="bg-white border rounded-3xl overflow-x-auto">
+                <div class="p-5 border-b"><h3 class="font-display text-lg font-semibold">Affiliates</h3><p class="text-xs text-slate-500 mt-1">Approving issues one code that works on DDEI and HostRx. Affiliates earn commission and are never counted as jobs. Older UNN promoters are still managed on the academic site.</p></div>
                 <table class="w-full min-w-[1100px] text-sm text-left"><thead class="bg-slate-50 text-slate-500 uppercase text-xs"><tr><th class="px-4 py-3">Applicant</th><th class="px-4 py-3">Background</th><th class="px-4 py-3">Plan</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Sales</th><th class="px-4 py-3">Owed</th><th class="px-4 py-3">Paid</th><th class="px-4 py-3">Actions</th></tr></thead><tbody id="affiliatesBody"></tbody></table>
             </section>
             <section id="affiliateSales" class="hidden bg-white border rounded-3xl overflow-x-auto">

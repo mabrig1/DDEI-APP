@@ -10,6 +10,7 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 
 process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
 process.env.PAYSTACK_SECRET_KEY = 'sk_test_no_network';
+process.env.HOSTRX_SALES_SECRET = crypto.randomBytes(32).toString('hex');
 for (const name of ['RESEND_API_KEY', 'PROMOTER_CONVERSION_SECRET', 'APPWRITE_API_KEY', 'MABRIG_GROWTH_SECRET']) process.env[name] = '';
 
 const app = require('../src/app');
@@ -84,6 +85,13 @@ async function pay(user, referralCode, { plan = 'cinematic-special-edition', amo
   }
   return reference;
 }
+/** Send a signed Paystack webhook. */
+async function webhook(event) {
+  const raw = JSON.stringify(event);
+  const signature = crypto.createHmac('sha512', process.env.PAYSTACK_SECRET_KEY).update(raw).digest('hex');
+  assert.equal((await call('POST', '/api/payments/webhook', { raw, headers: { 'x-paystack-signature': signature } })).status, 200);
+}
+const endHold = () => AffiliateCommission.updateMany({}, { payableAt: new Date(Date.now() - 1000) });
 const listing = (changes = {}) => ({
   title: 'Junior Designer', employer: 'Example Studio Ltd', description: 'Design social media graphics.', skillId: 'ui-ux-design',
   engagementType: 'full-time', pay: '₦150,000 a month', paidWorkConfirmed: true, location: 'Lagos', applyUrl: 'https://example.com/apply',
@@ -100,7 +108,7 @@ test('a graduate of any university can apply, and gets a link only after approva
   assert.equal((await call('POST', '/api/affiliates/apply', { token, body: application({ status: 'approved', referralCode: 'DDEI-MINE' }) })).status, 201);
   let mine = (await call('GET', '/api/affiliates/me', { token })).body.affiliate;
   assert.equal(mine.status, 'pending');
-  assert.equal(mine.referralUrl, null);
+  assert.deepEqual([mine.referralCode, mine.links], [null, []]);
   assert.equal((await call('POST', '/api/affiliates/apply', { token, body: application() })).status, 409);
 
   // A second pending applicant must not clash on the missing referral code.
@@ -110,7 +118,9 @@ test('a graduate of any university can apply, and gets a link only after approva
   assert.equal((await call('PATCH', `/api/admin/affiliates/${record._id}`, { token, body: { status: 'approved' } })).status, 403);
   assert.equal((await admin('PATCH', `/api/admin/affiliates/${record._id}`, { status: 'approved' })).status, 200);
   mine = (await call('GET', '/api/affiliates/me', { token })).body.affiliate;
-  assert.match(mine.referralUrl, /^https:\/\/ddei\.online\/\?ref=DDEI-[0-9A-F]{8}$/);
+  assert.match(mine.referralCode, /^DDEI-[0-9A-F]{8}$/);
+  assert.deepEqual(mine.links.map((link) => link.url), [`https://ddei.online/?ref=${mine.referralCode}`, `https://hostrx.online/?ref=${mine.referralCode}`]);
+  for (const link of mine.links) assert.match(link.shareText, /I earn a commission/);
 });
 
 test('a rejected applicant can apply again', async () => {
@@ -174,6 +184,9 @@ test('a payout settles exactly the amount sent, and paid commission cannot be ca
   await pay(buyer, affiliate.referralCode);
   await pay(buyer, affiliate.referralCode, { plan: 'premium-monthly', amount: 2000 });
   await pay(buyer, affiliate.referralCode, { plan: 'premium-monthly', amount: 2000 });
+  // Nothing can be paid out during the 14-day hold.
+  assert.equal((await admin('POST', `${url}/payouts`, { payoutReference: 'TRF1', amountNGN: 2100 })).status, 409);
+  await endHold();
   const sales = (await admin('GET', `${url}/commissions`)).body.commissions;
   assert.equal((await admin('POST', `/api/admin/affiliate-commissions/${sales[0].id}/void`, {})).status, 400);
   assert.equal((await admin('POST', `/api/admin/affiliate-commissions/${sales[0].id}/void`, { reason: 'Refunded' })).status, 200);
@@ -183,6 +196,93 @@ test('a payout settles exactly the amount sent, and paid commission cannot be ca
   assert.equal((await admin('POST', `/api/admin/affiliate-commissions/${sales[1].id}/void`, { reason: 'Late' })).status, 409);
   const [row] = (await admin('GET', '/api/admin/affiliates')).body.affiliates;
   assert.deepEqual([row.sales, row.owedNGN, row.paidNGN], [2, 0, 1800]);
+});
+
+test('commission is held for 14 days, then only the held part stays back', async () => {
+  const { user, affiliate } = await approvedAffiliate();
+  const buyer = await createUser('Buyer');
+  const first = await pay(buyer, affiliate.referralCode);
+  const mine = async () => (await call('GET', '/api/affiliates/me', { token: tokenFor(user) })).body.affiliate;
+  assert.deepEqual([(await mine()).owedNGN, (await mine()).readyNGN], [1500, 0]);
+  const row = await AffiliateCommission.findOne({ paymentReference: first });
+  assert.equal(row.payableAt - row.soldAt, 14 * 86400000);
+  await endHold();
+  await pay(buyer, affiliate.referralCode, { plan: 'premium-monthly', amount: 2000 });
+  assert.deepEqual([(await mine()).owedNGN, (await mine()).readyNGN], [1800, 1500]);
+  const paid = await admin('POST', `/api/admin/affiliates/${affiliate._id}/payouts`, { payoutReference: 'TRF1', amountNGN: 1500 });
+  assert.deepEqual([paid.status, paid.body.settledSales], [200, 1]);
+  assert.deepEqual([(await mine()).owedNGN, (await mine()).paidNGN], [300, 1500]);
+});
+
+test('a full Paystack refund cancels that sale only, and never one already paid out', async () => {
+  const { affiliate } = await approvedAffiliate();
+  const buyer = await createUser('Buyer');
+  const [kept, partial, refunded, settled] = [await pay(buyer, affiliate.referralCode), await pay(buyer, affiliate.referralCode), await pay(buyer, affiliate.referralCode), await pay(buyer, affiliate.referralCode)];
+  await AffiliateCommission.updateOne({ paymentReference: settled }, { status: 'paid' });
+  const refund = (reference, naira) => webhook({ event: 'refund.processed', data: { status: 'processed', transaction_reference: reference, amount: String(naira * 100), currency: 'NGN' } });
+  await refund(partial, 4000);
+  await refund(refunded, 10000);
+  await refund(settled, 10000);
+  const status = async (paymentReference) => (await AffiliateCommission.findOne({ paymentReference })).status;
+  assert.deepEqual(await Promise.all([kept, partial, refunded, settled].map(status)), ['owed', 'owed', 'void', 'paid']);
+});
+
+test('payment details need the password and are shown only in part', async () => {
+  const { user, affiliate } = await approvedAffiliate();
+  const token = tokenFor(user);
+  const details = { bankName: 'Example Bank', accountName: 'Ada Graduate', accountNumber: '0123456789', password: 'Password12345' };
+  const save = (changes, as = token) => call('PUT', '/api/affiliates/payout-details', { token: as, body: { ...details, ...changes } });
+  assert.equal((await save({ accountNumber: '12345' })).status, 400);
+  assert.equal((await save({ password: 'wrong' })).status, 403);
+  assert.equal((await save({ password: { $ne: null } })).status, 403);
+  assert.equal((await save({}, tokenFor(await createUser('Stranger')))).status, 404);
+  assert.equal((await save({})).status, 200);
+  const mine = (await call('GET', '/api/affiliates/me', { token })).body;
+  assert.deepEqual(mine.affiliate.payout, { bankName: 'Example Bank', accountEnding: '6789' });
+  assert.equal(JSON.stringify(mine).includes('0123456789'), false);
+  const [row] = (await admin('GET', '/api/admin/affiliates')).body.affiliates;
+  assert.equal(row._id, String(affiliate._id));
+  assert.equal(row.payout.accountNumber, '0123456789');
+});
+
+test('HostRx can report a paid order once, with the shared secret', async () => {
+  const { user, affiliate } = await approvedAffiliate();
+  const hash = (email) => crypto.createHash('sha256').update(email).digest('hex');
+  const sale = (changes = {}) => ({ referralCode: affiliate.referralCode, reference: `hostrx-${crypto.randomUUID()}`, product: 'HostRx online shop', amountNGN: 85000, soldAt: new Date().toISOString(), buyerEmailHash: hash('trader@example.com'), ...changes });
+  const report = (body, secret = process.env.HOSTRX_SALES_SECRET) => call('POST', '/api/affiliates/hostrx-sales', { body, headers: { Authorization: `Bearer ${secret}` } });
+  assert.equal((await report(sale(), 'wrong')).status, 401);
+  assert.equal((await call('POST', '/api/affiliates/hostrx-sales', { body: sale() })).status, 401);
+  const secret = process.env.HOSTRX_SALES_SECRET;
+  process.env.HOSTRX_SALES_SECRET = '';
+  assert.equal((await report(sale(), '')).status, 401);
+  process.env.HOSTRX_SALES_SECRET = secret;
+  for (const bad of [{ amountNGN: 0 }, { amountNGN: '85000' }, { amountNGN: 1.5 }, { reference: 'dsb_1' }, { soldAt: '2999-01-01' }, { soldAt: 'soon' }, { referralCode: 'UNN-1' }, { buyerEmailHash: 'trader@example.com' }]) {
+    assert.equal((await report(sale(bad))).status, 400, JSON.stringify(bad));
+  }
+  const order = sale();
+  assert.deepEqual((await report(order)).body, { result: 'credited' });
+  assert.deepEqual((await report(order)).body, { result: 'credited' });
+  assert.deepEqual((await report(sale({ buyerEmailHash: hash(user.email) }))).body, { result: 'own-purchase' });
+  assert.deepEqual((await report(sale({ referralCode: 'DDEI-UNKNOWN' }))).body, { result: 'not-active' });
+  const rows = await AffiliateCommission.find();
+  assert.deepEqual(rows.map((row) => [row.source, row.commissionNGN]), [['HOSTRX', 12750]]);
+
+  await call('POST', '/api/affiliates/click', { body: { referralCode: affiliate.referralCode, sessionId: 'x', product: 'HOSTRX' } });
+  const { links } = (await call('GET', '/api/affiliates/me', { token: tokenFor(user) })).body.affiliate;
+  assert.deepEqual(links.map((link) => [link.source, link.visits, link.sales]), [['DDEI', 0, 0], ['HOSTRX', 1, 1]]);
+});
+
+test('HostRx pages may record visits and call nothing else', async () => {
+  process.env.CLIENT_ORIGIN = 'https://ddei.online';
+  try {
+    const preflight = async (url, origin) => (await fetch(base + url, { method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' } })).headers.get('access-control-allow-origin');
+    assert.equal(await preflight('/api/affiliates/click', 'https://hostrx.online'), 'https://hostrx.online');
+    assert.equal(await preflight('/api/affiliates/click', 'https://ddei.online'), 'https://ddei.online');
+    assert.equal(await preflight('/api/affiliates/click', 'https://evil.example'), null);
+    assert.equal(await preflight('/api/affiliates/payout-details', 'https://hostrx.online'), null);
+  } finally {
+    delete process.env.CLIENT_ORIGIN;
+  }
 });
 
 test('visits count once per session per day, and unknown codes get the same answer', async () => {
@@ -218,6 +318,7 @@ test('only complete, checked, paid and open vacancies reach the public list', as
 test('partner figures keep affiliates out of employment and count each person once', async () => {
   const { affiliate } = await approvedAffiliate();
   await pay(await createUser('Buyer'), affiliate.referralCode);
+  await endHold();
   await admin('POST', `/api/admin/affiliates/${affiliate._id}/payouts`, { payoutReference: 'TRF', amountNGN: 1500 });
   const placement = (changes = {}) => ({ participantName: 'Ngozi', participantEmail: 'ngozi@example.com', employer: 'Example Ltd', jobTitle: 'Writer',
     engagementType: 'full-time', startedAt: '2026-05-03', evidence: 'Offer letter dated 1 May 2026', consent: true, ...changes });

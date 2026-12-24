@@ -44,6 +44,11 @@ app.set('trust proxy', 1);
 
 // CLIENT_ORIGIN accepts a comma-separated list — see src/config/cors.js.
 app.use(securityHeaders);
+// HostRx may record affiliate visits from its own site, and nothing else. Other
+// origins fall through to the general policy below.
+app.use('/api/affiliates/click', cors({
+  origin: (origin, callback) => callback(null, ['https://hostrx.online', 'https://www.hostrx.online'].includes(origin)),
+}));
 app.use(cors(corsOptions()));
 
 // Vision uploads use a separate, bounded parser; all other JSON remains capped at 100 KB.

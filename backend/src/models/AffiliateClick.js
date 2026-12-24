@@ -6,6 +6,7 @@ const affiliateClickSchema = new mongoose.Schema({
   affiliate: { type: mongoose.Schema.Types.ObjectId, ref: 'Affiliate', required: true },
   sessionHash: { type: String, required: true },
   day: { type: String, required: true },
+  source: { type: String, enum: ['DDEI', 'HOSTRX'], default: 'DDEI' },
 });
 
 affiliateClickSchema.index({ affiliate: 1, day: 1, sessionHash: 1 }, { unique: true });

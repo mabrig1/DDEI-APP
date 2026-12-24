@@ -216,10 +216,11 @@
   }
 
   async function payout(affiliate) {
-    const reference = prompt(`This records a transfer you have already made. It does not send money.\n\nAmount: ${naira(affiliate.owedNGN)} to ${affiliate.fullName}\n\nEnter the bank transfer reference:`);
+    const reference = prompt(`This records a transfer you have already made. It does not send money.\n\nAmount: ${naira(affiliate.readyNGN)} to ${affiliate.fullName}\n\nEnter the bank transfer reference:`);
     if (!reference) return;
-    await send(`/api/admin/affiliates/${affiliate._id}/payouts`, 'POST', { payoutReference: reference, amountNGN: affiliate.owedNGN });
+    const { emailSent } = await send(`/api/admin/affiliates/${affiliate._id}/payouts`, 'POST', { payoutReference: reference, amountNGN: affiliate.readyNGN });
     await loadAffiliates();
+    if (!emailSent) alert('Recorded, but the email could not be sent. Please tell the affiliate yourself.');
   }
 
   async function showSales(affiliate) {
@@ -230,7 +231,7 @@
     el('affiliateSales').classList.remove('hidden');
     if (!commissions.length) emptyRow(body, 6, 'No confirmed sales yet.');
     for (const sale of commissions) {
-      const note = sale.status === 'paid' ? `Paid ${day(sale.paidOutAt)}, ref ${sale.payoutReference}` : sale.status === 'void' ? `Cancelled: ${sale.voidReason}` : 'Owed';
+      const note = sale.status === 'paid' ? `Paid ${day(sale.paidOutAt)}, ref ${sale.payoutReference}` : sale.status === 'void' ? `Cancelled: ${sale.voidReason}` : new Date(sale.payableAt) > new Date() ? `Held until ${day(sale.payableAt)}` : 'Ready to pay';
       addRow(body, [
         day(sale.soldAt),
         `${escapeHtml(sale.product)}<br><span class="text-xs text-slate-500">${escapeHtml(sale.paymentReference)}</span>`,
@@ -246,6 +247,21 @@
     el('affiliateSales').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  function showPayouts(affiliates) {
+    const body = el('payoutsBody');
+    body.innerHTML = '';
+    const due = affiliates.filter((affiliate) => affiliate.readyNGN > 0).sort((a, b) => b.readyNGN - a.readyNGN);
+    if (!due.length) emptyRow(body, 5, 'Nothing is ready to pay.');
+    for (const affiliate of due) {
+      const bank = affiliate.payout?.accountNumber ? affiliate.payout : null;
+      addRow(body, [
+        `<strong>${escapeHtml(affiliate.fullName)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(affiliate.phone)}</span>`,
+        bank ? `${escapeHtml(bank.bankName)}<br><strong>${escapeHtml(bank.accountNumber)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(bank.accountName)}</span>` : 'Not added yet. Ask the affiliate to add it on their dashboard.',
+        bank ? day(bank.updatedAt) : '—', `<strong>${naira(affiliate.readyNGN)}</strong>`,
+      ], [actionButton('Record payout', () => payout(affiliate))]);
+    }
+  }
+
   async function loadAffiliates() {
     const { errorEl } = resetListUI();
     const body = el('affiliatesBody');
@@ -253,6 +269,7 @@
     try {
       const { affiliates } = await adminRequest('/api/admin/affiliates');
       body.innerHTML = '';
+      showPayouts(affiliates);
       if (!affiliates.length) emptyRow(body, 8, 'No affiliate applications yet.');
       for (const affiliate of affiliates) {
         const buttons = [];
@@ -260,7 +277,6 @@
         if (affiliate.status === 'pending') buttons.push(actionButton('Reject', () => decide(affiliate, 'rejected')));
         if (affiliate.status === 'approved') buttons.push(actionButton('Suspend', () => decide(affiliate, 'suspended')));
         if (affiliate.referralCode) buttons.push(actionButton('Sales', () => showSales(affiliate)));
-        if (affiliate.owedNGN > 0) buttons.push(actionButton('Record payout', () => payout(affiliate)));
         addRow(body, [
           `<strong>${escapeHtml(affiliate.fullName)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(affiliate.email)}<br>${escapeHtml(affiliate.phone)}<br>${escapeHtml(affiliate.location)}</span>`,
           `${BACKGROUNDS[affiliate.background]}<br><span class="text-xs text-slate-500">${escapeHtml(affiliate.institution)}</span>`,
