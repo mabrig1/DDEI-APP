@@ -23,22 +23,35 @@
 
             <dl class="mt-8 space-y-5">
                 <div><dt class="font-bold">15% of each confirmed sale</dt><dd class="text-slate-600 mt-1">On DDEI, this covers courses, Premium and certificate fees. A ₦10,000 course earns you ₦1,500.</dd></div>
-                <div><dt class="font-bold">Online shops for traders</dt><dd class="text-slate-600 mt-1">Tell shop owners about <a href="https://hostrx.online/" class="underline">HostRx</a>, which sets up online shops that take orders on WhatsApp. An ₦85,000 first-year shop earns you ₦12,750.</dd></div>
+                <div><dt class="font-bold">Online shops for traders</dt><dd class="text-slate-600 mt-1">Tell shop owners about <a href="https://hostrx.online/" class="underline">HostRx</a>, which sets up online shops that take orders on WhatsApp. A ₦150,000 first-year shop earns you ₦22,500.</dd></div>
                 <div><dt class="font-bold">20% after a strong month</dt><dd class="text-slate-600 mt-1">Make 10 or more sales in a calendar month, on either site, and the next month's sales earn 20%.</dd></div>
                 <div><dt class="font-bold">Your own dashboard</dt><dd class="text-slate-600 mt-1">Get a link for each site, ready-made messages to share, and a record of visits, sales and payments.</dd></div>
             </dl>
 
+            <section id="field" class="mt-8 bg-white border rounded-2xl p-5">
+                <h2 class="text-xl font-bold">Full-time field marketers</h2>
+                <p class="text-slate-600 mt-2">Visit traders and sell HostRx shops in person. We choose field marketers from approved affiliates and sign a written agreement with them first.</p>
+                <ul class="mt-3 space-y-2 text-slate-600 list-disc pl-5">
+                    <li>You earn commission on every sale you close.</li>
+                    <li>In a month with 4 or more sales, you also earn a ₦50,000 salary.</li>
+                    <li>We expect 3 to 4 sales every month. In a month with fewer than 4, you earn commission only.</li>
+                    <li>A sale counts when the customer has paid ₦150,000 or more, and stops counting if it is refunded.</li>
+                </ul>
+                <p class="mt-3">Example: 4 shops in a month at 15% is ₦90,000 commission plus ₦50,000 salary, <strong>₦140,000</strong> in all.</p>
+            </section>
+
             <div class="mt-8 border-l-4 border-amber-400 bg-amber-50 p-4 text-sm">
-                <p class="font-bold">This is not a job</p>
-                <p class="mt-1">Affiliates earn commission only. There is no salary, and earnings are not guaranteed. For paid roles, see <a href="/#opportunities" class="underline font-semibold">job openings</a>.</p>
+                <p class="font-bold">Being an affiliate is not a job</p>
+                <p class="mt-1">Affiliates who are not field marketers earn commission only. There is no salary, and earnings are not guaranteed. For paid roles, see <a href="/#opportunities" class="underline font-semibold">job openings</a>.</p>
             </div>
 
             <h2 class="text-xl font-bold mt-10" id="terms">Affiliate terms</h2>
             <ul class="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-700">
                 <li>You never pay to apply, join or stay in the programme.</li>
-                <li>You are self-employed for this work. It is not employment with Destiny Skills Bridge or HostRx.</li>
+                <li>As an affiliate you are self-employed. It is not employment with Destiny Skills Bridge or HostRx.</li>
                 <li>Commission is earned only when a payment is confirmed. We hold each sale for 14 days before paying it, and refunded sales earn nothing.</li>
-                <li>On HostRx, commission covers the set-up and first-year hosting fees. Web address fees and later yearly renewals earn nothing.</li>
+                <li>On HostRx, commission is on the full first-year price of a shop. For other orders, web address fees earn nothing. Later yearly renewals earn nothing.</li>
+                <li>Field marketers also have a written agreement, which covers their salary and duties.</li>
                 <li>The most recent referral link a buyer opened gets the sale. On HostRx, a code the buyer types in the order form is used instead.</li>
                 <li>You do not earn on your own purchases, on sponsorships, or for recruiting other affiliates.</li>
                 <li>Tell people you earn commission when you share your link.</li>
@@ -85,8 +98,9 @@
                     </select></label>
                 <label class="block"><span class="font-medium">Institution (optional)</span><input name="institution" maxlength="180" class="mt-1 w-full border rounded-xl px-4 py-2.5"></label>
                 <label class="block"><span class="font-medium">How will you promote our courses and online shops?</span><textarea name="promotionPlan" required minlength="30" maxlength="2000" rows="4" class="mt-1 w-full border rounded-xl px-4 py-2.5"></textarea></label>
+                <label class="flex items-start gap-3"><input name="wantsFieldRole" type="checkbox" class="mt-1"><span>I would also like to be considered as a <a href="#field" class="underline">full-time field marketer</a>.</span></label>
                 <label class="flex items-start gap-3"><input name="isAdult" type="checkbox" required class="mt-1"><span>I am 18 or older.</span></label>
-                <label class="flex items-start gap-3"><input name="acceptTerms" type="checkbox" required class="mt-1"><span>I accept the <a href="#terms" class="underline">affiliate terms</a>. I understand this is commission only, not a salaried job, and that earnings are not guaranteed.</span></label>
+                <label class="flex items-start gap-3"><input name="acceptTerms" type="checkbox" required class="mt-1"><span>I accept the <a href="#terms" class="underline">affiliate terms</a>. I understand that affiliates earn commission only, not a salary, and that earnings are not guaranteed.</span></label>
                 <p data-message class="text-red-600" role="alert"></p>
                 <button type="submit" class="w-full py-3 rounded-xl bg-[#0A66C2] text-white font-bold disabled:opacity-60">Submit application</button>
             </form>
@@ -101,6 +115,12 @@
                 <p class="text-sm text-slate-600 mt-2">Your code is <strong id="referralCode" class="whitespace-nowrap"></strong>. A trader can also type it in the HostRx order form.</p>
                 <div id="links" class="mt-4 space-y-4"></div>
                 <p class="text-xs text-slate-500 mt-3" id="rateNote"></p>
+                <section id="fieldPanel" class="hidden border rounded-2xl p-4 mt-6">
+                    <h3 class="font-bold">Field marketer salary</h3>
+                    <p class="text-sm mt-1" id="fieldMonth"></p>
+                    <p class="text-xs text-slate-500 mt-1" id="fieldNote"></p>
+                    <ul id="salaries" class="text-sm divide-y mt-2"></ul>
+                </section>
                 <dl id="totals" class="grid grid-cols-2 gap-4 mt-6"></dl>
                 <h3 class="font-bold mt-8">Where we pay you</h3>
                 <p class="text-sm text-slate-600 mt-1" id="payoutNote"></p>
@@ -147,6 +167,7 @@
         }
         const naira = (value) => `₦${Number(value || 0).toLocaleString('en-NG')}`;
         const day = (value) => new Date(value).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+        const monthName = (month) => new Date(`${month}-15`).toLocaleDateString('en-NG', { month: 'long', year: 'numeric' });
         function add(parent, tag, text, className) {
             const node = document.createElement(tag);
             node.textContent = text;
@@ -221,7 +242,24 @@
             el('payoutEdit').textContent = payout ? 'Change account' : 'Add bank account';
         }
 
-        function renderDashboard({ affiliate, commissions, terms }) {
+        function renderField(field, terms) {
+            el('fieldPanel').classList.toggle('hidden', !field);
+            if (!field) return;
+            const left = terms.salesForSalary - field.salesThisMonth;
+            el('fieldMonth').textContent = field.active
+                ? `${field.salesThisMonth} of ${terms.salesForSalary} sales this month. ${left > 0 ? `Close ${left} more to earn your ${naira(terms.salaryNGN)} salary.` : `You have reached your ${naira(terms.salaryNGN)} salary.`}`
+                : 'Your field marketer role has ended.';
+            el('fieldNote').textContent = `Only HostRx sales of ${naira(terms.minimumSaleNGN)} or more count, from the day you started. Salary is confirmed when the month ends.`;
+            el('salaries').replaceChildren();
+            for (const salary of field.salaries) {
+                const row = add(el('salaries'), 'li', '', 'py-2 flex justify-between gap-4');
+                add(row, 'span', `${monthName(salary.month)}, ${salary.sales} sales`);
+                add(row, 'span', `${naira(salary.amountNGN)} ${salary.status === 'paid' ? 'paid' : 'due'}`, 'font-semibold');
+            }
+        }
+
+        function renderDashboard({ affiliate, commissions, field, terms, fieldTerms }) {
+            renderField(field, fieldTerms);
             el('referralCode').textContent = affiliate.referralCode;
             renderLinks(affiliate.links);
             renderPayout(affiliate.payout);
@@ -306,7 +344,7 @@
             const form = el('applyForm');
             await request('/api/affiliates/apply', {
                 method: 'POST',
-                body: JSON.stringify({ ...values, isAdult: form.elements.isAdult.checked, acceptTerms: form.elements.acceptTerms.checked }),
+                body: JSON.stringify({ ...values, wantsFieldRole: form.elements.wantsFieldRole.checked, isAdult: form.elements.isAdult.checked, acceptTerms: form.elements.acceptTerms.checked }),
             });
             await load();
         });

@@ -247,17 +247,62 @@
     el('affiliateSales').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  const bankCell = (affiliate) => {
+    const bank = affiliate.payout;
+    return bank?.accountNumber
+      ? `${escapeHtml(bank.bankName)}<br><strong>${escapeHtml(bank.accountNumber)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(bank.accountName)}</span>`
+      : 'Not added yet. Ask the affiliate to add it on their dashboard.';
+  };
+  const monthName = (month) => new Date(`${month}-15`).toLocaleDateString('en-NG', { month: 'long', year: 'numeric' });
+
+  async function setField(affiliate, active) {
+    if (!confirm(active
+      ? `Make ${affiliate.fullName} a field marketer from today?\n\nSign a written agreement with them first.`
+      : `End ${affiliate.fullName}'s field marketer role today?\n\nSalary already earned stays due.`)) return;
+    const { emailSent } = await send(`/api/admin/affiliates/${affiliate._id}/field-role`, 'PUT', { active });
+    await loadAffiliates();
+    if (!emailSent) alert('Saved, but the email could not be sent. Please tell them yourself.');
+  }
+
+  async function paySalary(affiliate, salary) {
+    const reference = prompt(`This records a transfer you have already made. It does not send money.\n\nSalary: ${naira(salary.amountNGN)} to ${affiliate.fullName} for ${monthName(salary.month)}\n\nEnter the bank transfer reference:`);
+    if (!reference) return;
+    const { emailSent } = await send(`/api/admin/affiliates/${affiliate._id}/salaries`, 'POST', { month: salary.month, payoutReference: reference });
+    await loadAffiliates();
+    if (!emailSent) alert('Recorded, but the email could not be sent. Please tell them yourself.');
+  }
+
+  function showFieldTeam(affiliates, terms) {
+    el('fieldTermsNote').textContent = `${naira(terms.salaryNGN)} salary, on top of commission, for each month with ${terms.salesForSalary} or more HostRx sales of ${naira(terms.minimumSaleNGN)} or more. The expected minimum is ${terms.minimumSales}. A month appears here once it is over. To count someone in your employment figures, record them under Jobs & Placements with evidence.`;
+    const body = el('fieldBody');
+    body.innerHTML = '';
+    const isDue = (salary) => salary.status === 'due';
+    const team = affiliates.filter(({ field }) => field && (field.active || field.salaries.some(isDue)));
+    if (!team.length) emptyRow(body, 5, 'No field marketers yet. Choose “Make field marketer” beside an approved affiliate.');
+    for (const affiliate of team) {
+      const { field } = affiliate;
+      const due = field.salaries.filter(isDue);
+      const buttons = due.map((salary) => actionButton(`Record ${monthName(salary.month)} salary`, () => paySalary(affiliate, salary)));
+      if (!affiliate.fieldEndedAt) buttons.push(actionButton('End role', () => setField(affiliate, false)));
+      addRow(body, [
+        `<strong>${escapeHtml(affiliate.fullName)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(affiliate.phone)}<br>Started ${day(field.startedAt)}</span>`,
+        bankCell(affiliate),
+        field.active ? `${field.salesThisMonth} of ${terms.salesForSalary} sales` : 'Not active',
+        due.length ? due.map((salary) => `${monthName(salary.month)}: <strong>${naira(salary.amountNGN)}</strong> (${salary.sales} sales)`).join('<br>') : '—',
+      ], buttons);
+    }
+  }
+
   function showPayouts(affiliates) {
     const body = el('payoutsBody');
     body.innerHTML = '';
     const due = affiliates.filter((affiliate) => affiliate.readyNGN > 0).sort((a, b) => b.readyNGN - a.readyNGN);
     if (!due.length) emptyRow(body, 5, 'Nothing is ready to pay.');
     for (const affiliate of due) {
-      const bank = affiliate.payout?.accountNumber ? affiliate.payout : null;
       addRow(body, [
         `<strong>${escapeHtml(affiliate.fullName)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(affiliate.phone)}</span>`,
-        bank ? `${escapeHtml(bank.bankName)}<br><strong>${escapeHtml(bank.accountNumber)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(bank.accountName)}</span>` : 'Not added yet. Ask the affiliate to add it on their dashboard.',
-        bank ? day(bank.updatedAt) : '—', `<strong>${naira(affiliate.readyNGN)}</strong>`,
+        bankCell(affiliate),
+        affiliate.payout?.updatedAt ? day(affiliate.payout.updatedAt) : '—', `<strong>${naira(affiliate.readyNGN)}</strong>`,
       ], [actionButton('Record payout', () => payout(affiliate))]);
     }
   }
@@ -267,20 +312,22 @@
     const body = el('affiliatesBody');
     el('affiliateSales').classList.add('hidden');
     try {
-      const { affiliates } = await adminRequest('/api/admin/affiliates');
+      const { affiliates, fieldTerms } = await adminRequest('/api/admin/affiliates');
       body.innerHTML = '';
       showPayouts(affiliates);
+      showFieldTeam(affiliates, fieldTerms);
       if (!affiliates.length) emptyRow(body, 8, 'No affiliate applications yet.');
       for (const affiliate of affiliates) {
         const buttons = [];
         if (affiliate.status !== 'approved') buttons.push(actionButton('Approve', () => decide(affiliate, 'approved')));
         if (affiliate.status === 'pending') buttons.push(actionButton('Reject', () => decide(affiliate, 'rejected')));
         if (affiliate.status === 'approved') buttons.push(actionButton('Suspend', () => decide(affiliate, 'suspended')));
+        if (affiliate.status === 'approved' && (!affiliate.fieldStartedAt || affiliate.fieldEndedAt)) buttons.push(actionButton('Make field marketer', () => setField(affiliate, true)));
         if (affiliate.referralCode) buttons.push(actionButton('Sales', () => showSales(affiliate)));
         addRow(body, [
           `<strong>${escapeHtml(affiliate.fullName)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(affiliate.email)}<br>${escapeHtml(affiliate.phone)}<br>${escapeHtml(affiliate.location)}</span>`,
           `${BACKGROUNDS[affiliate.background]}<br><span class="text-xs text-slate-500">${escapeHtml(affiliate.institution)}</span>`,
-          `<p class="text-xs max-w-xs whitespace-pre-wrap">${escapeHtml(affiliate.promotionPlan)}</p>`,
+          `<p class="text-xs max-w-xs whitespace-pre-wrap">${escapeHtml(affiliate.promotionPlan)}</p>${affiliate.wantsFieldRole ? '<p class="text-xs font-semibold mt-1">Wants to be a field marketer</p>' : ''}`,
           `${escapeHtml(affiliate.status)}<br><span class="text-xs text-slate-500">${escapeHtml(affiliate.referralCode || '')}</span>`,
           affiliate.sales, naira(affiliate.owedNGN), naira(affiliate.paidNGN),
         ], buttons);

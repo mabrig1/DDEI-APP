@@ -2,8 +2,10 @@ const crypto = require('crypto');
 const Affiliate = require('../models/Affiliate');
 const AffiliateClick = require('../models/AffiliateClick');
 const AffiliateCommission = require('../models/AffiliateCommission');
+const SalaryPayment = require('../models/SalaryPayment');
 const User = require('../models/User');
 const { sendCustomEmail } = require('../utils/mailer');
+const { FIELD_TERMS, fieldRecords } = require('../utils/fieldMarketers');
 const { cleanText } = require('../utils/validation');
 const {
   COMMISSION_TERMS,
@@ -82,7 +84,7 @@ function commissionView(row) {
 }
 
 function terms(req, res) {
-  res.json({ terms: COMMISSION_TERMS });
+  res.json({ terms: COMMISSION_TERMS, fieldTerms: FIELD_TERMS });
 }
 
 async function apply(req, res) {
@@ -110,11 +112,12 @@ async function myAffiliate(req, res) {
   const affiliate = await Affiliate.findOne({ user: req.userId });
   if (!affiliate) return res.json({ affiliate: null, terms: COMMISSION_TERMS });
   const approved = affiliate.status === 'approved';
-  const [totals, links, commissions, ratePercent] = await Promise.all([
+  const [totals, links, commissions, ratePercent, field] = await Promise.all([
     commissionTotals({ affiliate: affiliate._id }),
     approved ? productLinks(affiliate) : [],
     AffiliateCommission.find({ affiliate: affiliate._id }).sort({ soldAt: -1 }).limit(50),
     commissionRateFor(affiliate._id, new Date()),
+    fieldRecords([affiliate]),
   ]);
   res.json({
     affiliate: {
@@ -131,7 +134,9 @@ async function myAffiliate(req, res) {
       ...(totals.get(String(affiliate._id)) || NO_SALES),
     },
     commissions: commissions.map(commissionView),
+    field: field.get(String(affiliate._id)) || null,
     terms: COMMISSION_TERMS,
+    fieldTerms: FIELD_TERMS,
   });
 }
 
@@ -149,7 +154,7 @@ async function savePayoutDetails(req, res) {
   await sendCustomEmail(
     affiliate.email,
     'Your DDEI payment details changed',
-    `Hello ${affiliate.fullName},\n\nYour commission will now be sent to ${affiliate.payout.bankName}, account ending ${affiliate.payout.accountNumber.slice(-4)}.\n\nIf you did not make this change, message us on WhatsApp 07065342818 straight away and change your password.`
+    `Hello ${affiliate.fullName},\n\nWe will now pay you at ${affiliate.payout.bankName}, account ending ${affiliate.payout.accountNumber.slice(-4)}.\n\nIf you did not make this change, message us on WhatsApp 07065342818 straight away and change your password.`
   );
   res.json({ payout: { bankName: affiliate.payout.bankName, accountEnding: affiliate.payout.accountNumber.slice(-4) } });
 }
@@ -202,10 +207,13 @@ async function listAffiliates(req, res) {
     Affiliate.find().sort({ createdAt: -1 }).lean(),
     commissionTotals({}),
   ]);
+  const field = await fieldRecords(affiliates);
   res.json({
+    fieldTerms: FIELD_TERMS,
     affiliates: affiliates.map((affiliate) => ({
       ...affiliate,
       ...(totals.get(String(affiliate._id)) || NO_SALES),
+      field: field.get(String(affiliate._id)) || null,
     })),
   });
 }
@@ -269,6 +277,59 @@ async function recordPayout(req, res) {
   res.json({ settledSales: result.modifiedCount, amountNGN: readyNGN, emailSent });
 }
 
+/** Start or end someone's time as a field marketer. Commission is not affected. */
+async function setFieldRole(req, res) {
+  if (typeof req.body.active !== 'boolean') return res.status(400).json({ message: 'Say whether to start or end the role.' });
+  const affiliate = await Affiliate.findById(req.params.id);
+  if (!affiliate) return res.status(404).json({ message: 'Affiliate not found.' });
+  const isActive = Boolean(affiliate.fieldStartedAt && !affiliate.fieldEndedAt);
+  if (req.body.active === isActive) return res.status(409).json({ message: isActive ? 'Already a field marketer.' : 'Not a field marketer.' });
+
+  if (req.body.active) {
+    if (affiliate.status !== 'approved') return res.status(409).json({ message: 'Approve this affiliate first.' });
+    // Starting again resets the dates used to work out earlier months.
+    const earlier = (await fieldRecords([affiliate])).get(String(affiliate._id));
+    if (earlier?.salaries.some((salary) => salary.status === 'due')) {
+      return res.status(409).json({ message: 'Pay the salary still due from the earlier period first.' });
+    }
+    affiliate.fieldStartedAt = new Date();
+    affiliate.fieldEndedAt = null;
+  } else {
+    affiliate.fieldEndedAt = new Date();
+  }
+  await affiliate.save();
+
+  const naira = (value) => `₦${value.toLocaleString('en-NG')}`;
+  const message = req.body.active
+    ? `Hello ${affiliate.fullName},\n\nYou are now a HostRx field marketer.\n\nWe expect you to close ${FIELD_TERMS.minimumSales} to ${FIELD_TERMS.salesForSalary} sales of ${naira(FIELD_TERMS.minimumSaleNGN)} or more every month. In a month with ${FIELD_TERMS.salesForSalary} or more, you earn a salary of ${naira(FIELD_TERMS.salaryNGN)} on top of your commission. In a month with fewer, you earn commission only.\n\nYour link: ${referralLink('HOSTRX', affiliate.referralCode)}\nFollow your sales at ${SITE_URL}/affiliates.`
+    : `Hello ${affiliate.fullName},\n\nYour time as a HostRx field marketer has ended. You will still receive any salary and commission you have already earned.${affiliate.status === 'approved' ? ' You can keep earning commission as an affiliate.' : ''}`;
+  const emailSent = (await sendCustomEmail(affiliate.email, 'Your HostRx field marketer role', message)).ok;
+  res.json({ emailSent });
+}
+
+/** Record a month's salary already sent by bank transfer. This moves no money. */
+async function recordSalary(req, res) {
+  const payoutReference = cleanText(req.body.payoutReference, 160);
+  if (!payoutReference) return res.status(400).json({ message: 'Enter the bank transfer reference.' });
+  const affiliate = await Affiliate.findById(req.params.id);
+  if (!affiliate) return res.status(404).json({ message: 'Affiliate not found.' });
+  const record = (await fieldRecords([affiliate])).get(String(affiliate._id));
+  const salary = record?.salaries.find((row) => row.month === req.body.month && row.status === 'due');
+  if (!salary) return res.status(409).json({ message: 'No salary is due for that month. Refresh and check.' });
+  try {
+    await SalaryPayment.create({ affiliate: affiliate._id, month: salary.month, sales: salary.sales, amountNGN: salary.amountNGN, payoutReference });
+  } catch (err) {
+    if (err.code !== 11000) throw err;
+    return res.status(409).json({ message: 'That month is already recorded as paid.' });
+  }
+  const emailSent = (await sendCustomEmail(
+    affiliate.email,
+    'Your salary has been paid',
+    `Hello ${affiliate.fullName},\n\nWe have sent your ₦${salary.amountNGN.toLocaleString('en-NG')} salary for ${salary.month} by bank transfer. Reference: ${payoutReference}.\n\nCommission is paid separately.`
+  )).ok;
+  res.json({ emailSent });
+}
+
 async function voidCommission(req, res) {
   const voidReason = cleanText(req.body.reason, 500);
   if (!voidReason) return res.status(400).json({ message: 'Give the reason, for example a refund.' });
@@ -288,7 +349,9 @@ module.exports = {
   myAffiliate,
   recordHostrxSale,
   recordPayout,
+  recordSalary,
   savePayoutDetails,
+  setFieldRole,
   terms,
   trackClick,
   updateAffiliate,

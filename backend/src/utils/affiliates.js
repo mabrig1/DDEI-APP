@@ -165,6 +165,7 @@ function validateAffiliatePayload(body = {}) {
     background: cleanText(body.background, 32),
     institution: cleanText(body.institution, 180),
     promotionPlan: cleanText(body.promotionPlan, 2000),
+    wantsFieldRole: body.wantsFieldRole === true,
   };
   if (!data.fullName || !data.phone || !data.location) return { error: 'Complete every required field before submitting.' };
   if (!/^[+\d][\d\s()-]{6,39}$/.test(data.phone)) return { error: 'Enter a valid phone or WhatsApp number.' };

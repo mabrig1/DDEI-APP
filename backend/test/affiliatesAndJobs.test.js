@@ -19,9 +19,11 @@ const AffiliateClick = require('../src/models/AffiliateClick');
 const AffiliateCommission = require('../src/models/AffiliateCommission');
 const Opportunity = require('../src/models/Opportunity');
 const Placement = require('../src/models/Placement');
+const SalaryPayment = require('../src/models/SalaryPayment');
 const Subscription = require('../src/models/Subscription');
 const User = require('../src/models/User');
 const { commissionRateFor, previousMonthRange } = require('../src/utils/affiliates');
+const { fieldRecords } = require('../src/utils/fieldMarketers');
 const { buildHelpReply } = require('../src/utils/helpBotEngine');
 
 const webDir = path.join(__dirname, '../../frontend');
@@ -32,7 +34,7 @@ let db, server, base, serial = 0;
 before(async () => {
   db = await MongoMemoryServer.create();
   await mongoose.connect(db.getUri());
-  await Promise.all([Affiliate, AffiliateClick, AffiliateCommission].map((model) => model.init()));
+  await Promise.all([Affiliate, AffiliateClick, AffiliateCommission, SalaryPayment].map((model) => model.init()));
   server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -42,7 +44,7 @@ after(async () => {
   await mongoose.disconnect();
   if (db) await db.stop();
 });
-beforeEach(() => Promise.all([Affiliate, AffiliateClick, AffiliateCommission, Opportunity, Placement, Subscription, User].map((model) => model.deleteMany({}))));
+beforeEach(() => Promise.all([Affiliate, AffiliateClick, AffiliateCommission, Opportunity, Placement, SalaryPayment, Subscription, User].map((model) => model.deleteMany({}))));
 
 // Each call comes from its own address so the rate limits do not interfere.
 async function call(method, url, { token, body, headers = {}, raw } = {}) {
@@ -270,6 +272,60 @@ test('HostRx can report a paid order once, with the shared secret', async () => 
   await call('POST', '/api/affiliates/click', { body: { referralCode: affiliate.referralCode, sessionId: 'x', product: 'HOSTRX' } });
   const { links } = (await call('GET', '/api/affiliates/me', { token: tokenFor(user) })).body.affiliate;
   assert.deepEqual(links.map((link) => [link.source, link.visits, link.sales]), [['DDEI', 0, 0], ['HOSTRX', 1, 1]]);
+});
+
+test('field marketers earn a salary for each finished month with 4 shop sales, on top of commission', async () => {
+  const { user, affiliate } = await approvedAffiliate();
+  const url = `/api/admin/affiliates/${affiliate._id}`;
+  const month = (soldAt) => new Date(soldAt.getTime() + 3600000).toISOString().slice(0, 7);
+  const { start } = previousMonthRange(new Date());
+  const lastMonth = month(start);
+  const sell = (soldAt, saleAmountNGN = 150000, extra = {}) => AffiliateCommission.create({ affiliate: affiliate._id, referralCode: affiliate.referralCode, paymentReference: crypto.randomUUID(), source: 'HOSTRX', product: 'HostRx online shop', saleAmountNGN, ratePercent: 15, commissionNGN: saleAmountNGN * 0.15, soldAt, ...extra });
+  const field = async () => (await call('GET', '/api/affiliates/me', { token: tokenFor(user) })).body.field;
+  const pay = (body) => admin('POST', `${url}/salaries`, { month: lastMonth, payoutReference: 'SAL1', ...body });
+
+  assert.equal(await field(), null);
+  assert.equal((await call('PUT', `${url}/field-role`, { token: tokenFor(user), body: { active: true } })).status, 403);
+  assert.equal((await admin('PUT', `${url}/field-role`, { active: true })).status, 200);
+  assert.equal((await admin('PUT', `${url}/field-role`, { active: true })).status, 409);
+  await Affiliate.updateOne({ _id: affiliate._id }, { fieldStartedAt: start });
+
+  // None of these count: too early, too small, a course, refunded.
+  await sell(new Date(start - 1000));
+  await sell(start, 40000);
+  await sell(start, 150000, { source: 'DDEI' });
+  await sell(start, 150000, { status: 'void' });
+  for (let i = 0; i < 3; i += 1) await sell(start);
+  assert.deepEqual((await field()).salaries, []);
+  assert.equal((await pay()).status, 409);
+
+  await sell(start);
+  await sell(new Date());
+  assert.deepEqual([(await field()).salesThisMonth, (await field()).salaries], [1, [{ month: lastMonth, sales: 4, amountNGN: 50000, status: 'due' }]]);
+  assert.equal((await pay({ payoutReference: '' })).status, 400);
+  assert.equal((await pay({ month: month(new Date()) })).status, 409);
+  // Ending the role keeps the salary already earned, and it must be paid before a restart.
+  assert.equal((await admin('PUT', `${url}/field-role`, { active: false })).status, 200);
+  assert.equal((await admin('PUT', `${url}/field-role`, { active: true })).status, 409);
+  const twice = await Promise.all([pay(), pay()]);
+  assert.deepEqual(twice.map((result) => result.status).sort(), [200, 409]);
+  assert.deepEqual((await field()).salaries.map((row) => [row.month, row.amountNGN, row.status]), [[lastMonth, 50000, 'paid']]);
+  assert.equal((await admin('PUT', `${url}/field-role`, { active: true })).status, 200);
+
+  // Commission is untouched, and nobody is counted as employed without a placement record.
+  assert.equal((await AffiliateCommission.countDocuments({ status: 'paid' })), 0);
+  assert.equal(await Placement.countDocuments(), 0);
+});
+
+test('salary months follow Nigerian time, and the running month is never due', async () => {
+  const { affiliate } = await approvedAffiliate();
+  const row = { ...affiliate, fieldStartedAt: new Date('2027-01-01'), fieldEndedAt: null };
+  for (let i = 0; i < 4; i += 1) {
+    await AffiliateCommission.create({ affiliate: affiliate._id, referralCode: 'x', paymentReference: `r${i}`, source: 'HOSTRX', product: 'HostRx online shop', saleAmountNGN: 150000, ratePercent: 15, commissionNGN: 22500, soldAt: new Date('2027-01-31T23:30:00Z') });
+  }
+  const at = async (now) => (await fieldRecords([row], new Date(now))).get(String(affiliate._id));
+  assert.deepEqual([(await at('2027-02-10')).salesThisMonth, (await at('2027-02-10')).salaries.length], [4, 0]);
+  assert.deepEqual((await at('2027-03-01')).salaries.map((salary) => salary.month), ['2027-02']);
 });
 
 test('HostRx pages may record visits and call nothing else', async () => {

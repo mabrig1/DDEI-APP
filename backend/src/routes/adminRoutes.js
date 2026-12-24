@@ -30,6 +30,8 @@ const {
   updateAffiliate,
   listAffiliateCommissions,
   recordPayout,
+  recordSalary,
+  setFieldRole,
   voidCommission,
 } = require('../controllers/affiliateController');
 const {
@@ -92,6 +94,8 @@ router.get('/affiliates', requireAdmin, listAffiliates);
 router.patch('/affiliates/:id', requireAdmin, updateAffiliate);
 router.get('/affiliates/:id/commissions', requireAdmin, listAffiliateCommissions);
 router.post('/affiliates/:id/payouts', requireAdmin, recordPayout);
+router.put('/affiliates/:id/field-role', requireAdmin, setFieldRole);
+router.post('/affiliates/:id/salaries', requireAdmin, recordSalary);
 router.post('/affiliate-commissions/:id/void', requireAdmin, voidCommission);
 
 module.exports = router;
