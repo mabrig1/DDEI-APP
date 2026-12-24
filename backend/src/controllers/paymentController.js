@@ -5,6 +5,7 @@ const User = require('../models/User');
 const { logActivity } = require('../utils/activityLogger');
 const { allowedOrigins } = require('../config/cors');
 const { normalizeEmail, isValidEmail } = require('../utils/validation');
+const { PROMO_PLANS } = require('../data/promoCourses');
 const { reportMabrigConversion } = require('../utils/mabrigGrowth');
 const { sendCustomEmail } = require('../utils/mailer');
 const { cancelRefundedSale, recordAffiliateSale } = require('../utils/affiliates');
@@ -34,6 +35,7 @@ const PLANS = {
     type: 'course',
     courseId: 'ai-cinematic-special-edition',
   },
+  ...PROMO_PLANS,
   'certificate-fee': {
     amountNGN: 5000,
     label: 'Verified Course Certificate',
