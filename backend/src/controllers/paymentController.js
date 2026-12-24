@@ -7,7 +7,7 @@ const { allowedOrigins } = require('../config/cors');
 const { normalizeEmail, isValidEmail } = require('../utils/validation');
 const { reportMabrigConversion } = require('../utils/mabrigGrowth');
 const { sendCustomEmail } = require('../utils/mailer');
-const { recordAffiliateSale } = require('../utils/affiliates');
+const { cancelRefundedSale, recordAffiliateSale } = require('../utils/affiliates');
 const { entitlementForPlan, paymentMatchesRecord, entitlementExpiry } = require('../utils/paymentEntitlements');
 
 const PAYSTACK_BASE_URL = 'https://api.paystack.co';
@@ -378,6 +378,9 @@ async function paystackWebhook(req, res) {
   try {
     const event = req.body;
     if (event.event === 'charge.success' && /^dsb_[a-f0-9]{16}$/.test(String(event.data?.reference || ''))) await settlePayment(event.data);
+    if (event.event === 'refund.processed' && /^dsb_[a-f0-9]{16}$/.test(String(event.data?.transaction_reference || ''))) {
+      await cancelRefundedSale(event.data.transaction_reference, Number(event.data.amount) / 100);
+    }
     return res.status(200).json({ received: true });
   } catch (err) {
     console.error('Paystack webhook settlement failed:', err);

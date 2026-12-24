@@ -22,6 +22,18 @@ const affiliateSchema = new mongoose.Schema(
     // does not treat several pending applicants as duplicates.
     referralCode: { type: String, unique: true, sparse: true },
     approvedAt: { type: Date, default: null },
+    // Asked to be considered as a field marketer. An administrator decides.
+    wantsFieldRole: { type: Boolean, default: false },
+    // Set while the person is a field marketer. See utils/fieldMarketers.js.
+    fieldStartedAt: { type: Date, default: null },
+    fieldEndedAt: { type: Date, default: null },
+    // Where to send commission. Entered by the affiliate, never by email or chat.
+    payout: {
+      bankName: { type: String, default: '', trim: true, maxlength: 80 },
+      accountName: { type: String, default: '', trim: true, maxlength: 120 },
+      accountNumber: { type: String, default: '', maxlength: 10 },
+      updatedAt: { type: Date, default: null },
+    },
     adminNotes: { type: String, default: '', maxlength: 5000 },
   },
   { timestamps: true }

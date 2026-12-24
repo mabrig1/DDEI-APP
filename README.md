@@ -46,8 +46,15 @@ ddei-app/
   intake, duplicate protection, admin review notes/status pipeline and email notifications
 - **Job openings** — real vacancies only. Publishing requires stated pay, a closing date, a way to apply and a
   note of how the employer was checked. Listings leave the site on their closing date
-- **Affiliate programme** — open to graduates and others aged 18+; admin approval, `DDEI-` referral links, commission
-  ledger and payout records. Older `UNN-` codes are still tracked and paid by the academic service
+- **Affiliate programme** — open to graduates and others aged 18+; admin approval, `DDEI-` codes that work on DDEI and
+  HostRx, a 14-day hold before commission is payable, refund cancellation, saved bank details and a payout queue. Payouts
+  are bank transfers made outside the app. The HostRx Worker reports paid orders to `POST /api/affiliates/hostrx-sales`;
+  set the same `HOSTRX_SALES_SECRET` on both. The hold, saved payout details and share messages follow ideas from
+  [Refferq](https://github.com/Refferq/Refferq) (MIT); no Refferq code is used. Older `UNN-` codes are still tracked and paid by the academic service
+- **Field marketers** — chosen by an admin from approved affiliates. They earn a ₦50,000 salary, on top of commission, for
+  each month with 4 or more HostRx sales of ₦150,000 or more; the expected minimum is 3. The amounts are in
+  `backend/src/utils/fieldMarketers.js` and are repeated on `affiliates.html`. Salaries are recorded after a bank transfer.
+  They are not counted as employment until an admin records a placement with evidence
 - **Impact reporting** — confirmed jobs, contracts and traineeships are reported separately from commission-based affiliates
 - **Payments** — Paystack integration for Premium subscriptions (monthly/yearly)
 - **Premium features** — AI-powered Portfolio Builder and AI Advisor
