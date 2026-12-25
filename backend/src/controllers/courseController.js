@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const User = require('../models/User');
 const { COURSES } = require('../data/courseCatalog');
+const { PROMO_COLLECTION, PROMO_ENDS_AT, REGULAR_PRICE_NGN, promoIsActive } = require('../data/promoCourses/promo');
 const { logActivity } = require('../utils/activityLogger');
 const { COACH_ACTIONS, runCourseCoach } = require('../utils/courseCoachAgent');
 const { generateTutorReply } = require('../utils/aiTutorInference');
@@ -27,6 +28,16 @@ function sanitizeCourse(course) {
   };
 }
 
+// Buyers see the lesson titles and the offer's end date before they pay.
+function promoSummary(course) {
+  if (course.collection !== PROMO_COLLECTION) return {};
+  return {
+    collection: course.collection,
+    outline: course.modules.map((mod) => ({ title: mod.title, lessons: mod.lessons.map((lesson) => lesson.title) })),
+    ...(promoIsActive() ? { promoEndsAt: PROMO_ENDS_AT, priceAfterPromo: REGULAR_PRICE_NGN } : {}),
+  };
+}
+
 function courseSummary(course) {
   const lessonCount = course.modules.reduce((sum, mod) => sum + mod.lessons.length, 0);
   return {
@@ -46,6 +57,7 @@ function courseSummary(course) {
     paidOnly: Boolean(course.paidOnly || (course.specialCourse && course.purchasePlan)),
     durationDays: course.durationDays || null,
     purchasePlan: course.purchasePlan || null,
+    ...promoSummary(course),
   };
 }
 

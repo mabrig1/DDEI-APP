@@ -1,0 +1,76 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { PROMO_COURSES, PROMO_PLANS } = require('../src/data/promoCourses');
+const { promoPriceNGN, promoIsActive } = require('../src/data/promoCourses/promo');
+const { COURSES } = require('../src/data/courseCatalog');
+const { SKILLS } = require('../src/data/skills');
+const { PLANS } = require('../src/controllers/paymentController');
+const { listCourses, getCourse } = require('../src/controllers/courseController');
+const { entitlementForPlan } = require('../src/utils/paymentEntitlements');
+
+test('the 2027 collection has fifteen complete courses with unique ids', () => {
+  assert.equal(PROMO_COURSES.length, 15);
+  assert.equal(new Set(COURSES.map((c) => c.id)).size, COURSES.length);
+  const codes = COURSES.map((c) => c.certCode).filter(Boolean);
+  assert.equal(new Set(codes).size, codes.length, 'certificate codes must not clash');
+  const skills = new Set(SKILLS.map((s) => s.id));
+  const ids = [];
+  PROMO_COURSES.forEach((course) => {
+    assert.equal(course.modules.flatMap((m) => m.lessons).length, 10);
+    assert.equal(course.modules.flatMap((m) => m.quiz.questions).length, 15);
+    course.skillIds.forEach((id) => assert.ok(skills.has(id), id));
+    course.modules.forEach((m) => ids.push(m.id, m.quiz.id, ...m.lessons.map((l) => l.id), ...m.quiz.questions.map((q) => q.id)));
+    // Lessons are inserted as HTML, so stray angle brackets would break the page.
+    assert.doesNotMatch(JSON.stringify(course).replace(/<\/?strong>/g, ''), /[<>]/);
+  });
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('quiz answers are not given away by position or length', () => {
+  const questions = PROMO_COURSES.flatMap((c) => c.modules.flatMap((m) => m.quiz.questions));
+  const positions = [0, 0, 0, 0];
+  let longest = 0;
+  questions.forEach((q) => {
+    positions[q.correctIndex] += 1;
+    if (q.options.every((o, i) => i === q.correctIndex || o.length < q.options[q.correctIndex].length)) longest += 1;
+  });
+  positions.forEach((count) => assert.ok(count > questions.length * 0.15, String(positions)));
+  assert.ok(longest < questions.length * 0.45, `${longest} of ${questions.length}`);
+});
+
+test('the promo price ends at midnight on 31 January 2027 in Lagos', () => {
+  assert.equal(promoPriceNGN(new Date('2027-01-31T22:59:59Z')), 10000);
+  assert.equal(promoPriceNGN(new Date('2027-01-31T23:00:00Z')), 15000);
+  assert.equal(promoIsActive(new Date('2027-02-01T09:00:00+01:00')), false);
+});
+
+test('checkout, the course list and the date agree on the price', (t) => {
+  const list = () => { let body; listCourses({}, { json: (data) => { body = data; } }); return body.courses.filter((c) => c.collection === 'master-2027'); };
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2027-01-15T12:00:00Z') });
+  PROMO_COURSES.forEach((course) => {
+    const plan = PLANS[course.purchasePlan];
+    assert.equal(plan.amountNGN, 10000);
+    assert.deepEqual(entitlementForPlan(course.purchasePlan, PLANS), { type: 'course', courseId: course.id });
+  });
+  assert.equal(Object.keys(PROMO_PLANS).length, 15);
+  let courses = list();
+  assert.equal(courses.length, 15);
+  courses.forEach((c) => {
+    assert.deepEqual([c.price, c.earlyBirdPrice, c.priceAfterPromo, c.paidOnly], [10000, null, 15000, true]);
+    assert.equal(c.outline.length, 5);
+    assert.equal(c.outline[0].content, undefined);
+  });
+
+  t.mock.timers.setTime(new Date('2027-02-01T12:00:00Z').getTime());
+  courses = list();
+  courses.forEach((c) => {
+    assert.deepEqual([c.price, c.promoEndsAt, c.priceAfterPromo], [15000, undefined, undefined]);
+    assert.equal(PLANS[c.purchasePlan].amountNGN, 15000);
+  });
+});
+
+test('opening a promo course does not send the quiz answers', async () => {
+  let body;
+  await getCourse({ params: { id: PROMO_COURSES[0].id } }, { json: (data) => { body = data; } });
+  assert.doesNotMatch(JSON.stringify(body), /correctIndex|"explanation"/);
+});
