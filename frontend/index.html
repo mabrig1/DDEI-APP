@@ -687,7 +687,7 @@
 
         <div id="mobileMenu" class="ddei-mobile-menu lg:hidden" hidden>
             <div class="max-w-screen-xl mx-auto px-5 pb-6 pt-2">
-                <a href="#cybersecurity-featured" class="ddei-mobile-featured"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Cyber Security of the Future <span>#1 Featured</span></a>
+                <a href="#cybersecurity-featured" class="ddei-mobile-featured"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Cyber Security of the Future <span>Featured</span></a>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-4 mt-5">
                     <div>
                         <p class="ddei-mobile-heading">Learn</p>
@@ -721,10 +721,21 @@
         <span id="serviceUpdateBannerText"></span>
     </div>
 
-    <!-- 2027 offer bar: filled from the course list, and hidden once the offer ends -->
-    <a id="master2027Bar" href="#master-2027" class="hidden block bg-amber-400 text-slate-900 text-sm font-semibold text-center py-3 px-4 hover:bg-amber-300"></a>
+    <!-- 2027 courses lead the front page. Price, dates and course names are filled from the
+         course list by renderMaster2027(), which hides this block if there are none. -->
+    <section id="master2027Hero" class="bg-amber-400 text-slate-900" aria-labelledby="master2027HeroTitle">
+        <div class="max-w-screen-xl mx-auto px-5 sm:px-6 py-10 md:py-14 grid lg:grid-cols-[.8fr_1.2fr] gap-8 lg:gap-12 lg:items-center">
+            <div>
+                <h2 id="master2027HeroTitle" class="font-display text-4xl md:text-6xl font-bold tracking-tight leading-none">15 courses. Master one in 2027.</h2>
+                <p id="master2027HeroText" class="text-lg mt-5 max-w-lg leading-relaxed">Written lessons, practical tasks, quizzes, a final project and a certificate.</p>
+                <p id="master2027HeroPrice" class="mt-5 min-h-[4.5rem]"></p>
+                <a href="#master-2027" onclick="showMaster2027(event)" class="mt-5 inline-flex w-full sm:w-auto justify-center items-center px-8 py-4 rounded-2xl bg-slate-900 text-white text-lg font-bold hover:bg-slate-800 focus-visible:ring-4 focus-visible:ring-white">Choose your course</a>
+            </div>
+            <ul id="master2027HeroList" class="grid sm:grid-cols-2 gap-2 min-h-[24rem] content-start" aria-label="The 2027 courses"></ul>
+        </div>
+    </section>
 
-    <!-- First featured programme: DDEI discovery + independent AI University standalone enrolment -->
+    <!-- Second featured programme: DDEI discovery + independent AI University standalone enrolment -->
     <section id="cybersecurity-featured" data-featured-course="cyber-security-of-the-future"
              class="relative isolate overflow-hidden text-white border-b border-cyan-700/30"
              style="background:radial-gradient(circle at 82% 15%,rgba(6,182,212,.19),transparent 38%),linear-gradient(118deg,#07182b 0%,#0b3253 62%,#0d233b 100%)"
@@ -733,7 +744,7 @@
             <div class="flex flex-col lg:flex-row items-start lg:items-center gap-8 lg:gap-12">
                 <div class="flex-1 min-w-0">
                     <div class="flex flex-wrap gap-2 items-center mb-5">
-                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-black tracking-wider uppercase bg-cyan-300 text-slate-950"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> #1 Featured Course</span>
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-black tracking-wider uppercase bg-cyan-300 text-slate-950"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Featured Course</span>
                         <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold border border-white/25 text-cyan-100">New cybersecurity training pathway</span>
                     </div>
                     <h2 id="cybersecurity-featured-title" class="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight">
@@ -2857,11 +2868,13 @@
             const section = document.getElementById('master-2027');
             const courses = cachedCourses.filter(isMaster2027);
             section.classList.toggle('hidden', !courses.length);
-            const bar = document.getElementById('master2027Bar');
             const first = courses[0];
-            bar.classList.toggle('hidden', !first?.promoEndsAt);
+            document.getElementById('master2027Hero').classList.toggle('hidden', !first);
             if (!first) { section.innerHTML = ''; return; }
-            bar.textContent = `${courses.length} courses to master in 2027: ₦${first.price.toLocaleString()} each ${promoPriceNote(first)}. See the courses`;
+            document.getElementById('master2027HeroTitle').textContent = `${courses.length} courses. Master one in 2027.`;
+            document.getElementById('master2027HeroPrice').innerHTML = `<span class="block text-4xl font-bold">₦${first.price.toLocaleString()} <span class="text-lg font-semibold">per course</span></span><span class="block font-semibold mt-1">${promoPriceNote(first)}</span>`;
+            document.getElementById('master2027HeroList').innerHTML = courses.map(course => `
+                <li><a href="/course/${course.id}" onclick="showMaster2027(event, '${course.id}')" class="flex h-full items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 font-semibold leading-snug hover:bg-slate-900 hover:text-white focus-visible:ring-4 focus-visible:ring-slate-900">${course.title.split(':')[0]} <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i></a></li>`).join('');
             section.innerHTML = `
                 <div class="bg-slate-900 text-white rounded-3xl p-6 md:p-10">
                     <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
@@ -2876,6 +2889,24 @@
                     </div>
                     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-slate-900">${courses.map(master2027CardHTML).join('')}</div>
                 </div>`;
+        }
+
+        // Front-page links: go to the 2027 courses, or to one course's card with its outline open.
+        function showMaster2027(event, courseId) {
+            event.preventDefault();
+            if (!document.getElementById('courseDetailView').classList.contains('hidden')) closeCourseDetail();
+            if (!courseId) { document.getElementById('master-2027').scrollIntoView(); return; }
+            document.querySelector(`#master-2027 [data-course-id="${courseId}"] details`).open = true;
+            highlightCourseCard(courseId);
+        }
+
+        function highlightCourseCard(courseId) {
+            const card = document.querySelector(`[data-course-id="${courseId}"]`);
+            if (!card) return;
+            card.style.scrollMarginTop = '6rem'; // clears the sticky menu
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            card.classList.add('ring-4', 'ring-amber-400');
+            setTimeout(() => card.classList.remove('ring-4', 'ring-amber-400'), 6000);
         }
 
         function courseCardHTML(course) {
@@ -3741,12 +3772,7 @@
 
             document.getElementById('courses').scrollIntoView({ behavior: 'smooth' });
             setTimeout(() => {
-                const card = document.querySelector(`[data-course-id="${course.id}"]`);
-                if (card) {
-                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    card.classList.add('ring-4', 'ring-amber-400');
-                    setTimeout(() => card.classList.remove('ring-4', 'ring-amber-400'), 6000);
-                }
+                highlightCourseCard(course.id);
                 if (wantsEnroll) {
                     if (course.paidOnly && course.purchasePlan) {
                         startCoursePurchase(course.purchasePlan, course.id, course.id);

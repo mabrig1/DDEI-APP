@@ -14,13 +14,15 @@ test('Cyber Security of the Future is first in DDEI public course catalogue', ()
   assert.ok(COURSES[0].modules.every(module => module.lessons.length >= 3));
 });
 
-test('the featured course is the first DDEI homepage promotion on mobile and desktop', () => {
+test('the 2027 courses lead the homepage, followed by the featured cybersecurity course', () => {
   const featureIndex = site.indexOf('id="cybersecurity-featured"');
-  assert.ok(featureIndex > 0);
+  const promoIndex = site.indexOf('id="master2027Hero"');
+  assert.ok(promoIndex > 0);
+  assert.ok(promoIndex < featureIndex, 'The 2027 courses must come first');
   assert.ok(featureIndex < site.indexOf('<!-- Hero -->'), 'Featured cybersecurity course must precede general hero');
   assert.ok(featureIndex < site.indexOf('<!-- Interactive Courses -->'), 'Promotion must precede general course listings');
   assert.match(site, /data-featured-course="cyber-security-of-the-future"/);
-  assert.match(site, /#1 Featured Course/);
+  assert.match(site, /Featured Course/);
   assert.match(site, /href="#cybersecurity-featured"/);
   assert.match(site, /class="flex flex-col lg:flex-row/);
 });
