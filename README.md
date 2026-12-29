@@ -55,6 +55,10 @@ ddei-app/
   each month with 4 or more HostRx sales of ₦150,000 or more; the expected minimum is 3. The amounts are in
   `backend/src/utils/fieldMarketers.js` and are repeated on `affiliates.html`. Salaries are recorded after a bank transfer.
   They are not counted as employment until an admin records a placement with evidence
+- **AgentOS connection** — the owner's private dashboard reads the affiliate and recruitment programme from
+  `GET /api/agentos/programme` and can approve, decline or change the status of applications. Set the same random secret as
+  `AGENTOS_SECRET` here and `DDEI_AGENTOS_SECRET` there; it is closed until then. Bank details, emails and payouts never
+  leave the DDEI admin
 - **Impact reporting** — confirmed jobs, contracts and traineeships are reported separately from commission-based affiliates
 - **Payments** — Paystack integration for Premium subscriptions (monthly/yearly)
 - **Premium features** — AI-powered Portfolio Builder and AI Advisor

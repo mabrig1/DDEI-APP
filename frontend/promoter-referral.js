@@ -46,6 +46,20 @@
     };
   }
 
+  /** HostRx sales earn commission too, so take the affiliate's code along. */
+  function passCodeToHostrx() {
+    document.addEventListener('pointerdown', addCode, true);
+    document.addEventListener('click', addCode, true);
+    function addCode(event) {
+      var link = event.target.closest && event.target.closest('a[href^="https://hostrx.online"]');
+      var code = cleanCode(localStorage.getItem(STORAGE_KEY));
+      if (!link || code.indexOf('DDEI-') !== 0) return;
+      var url = new URL(link.href);
+      url.searchParams.set('ref', code);
+      link.href = url.href;
+    }
+  }
+
   try {
     var params = new URLSearchParams(window.location.search);
     var incoming = cleanCode(params.get('ref'));
@@ -70,6 +84,7 @@
         page: (window.location.pathname + window.location.search).slice(0, 300)
       })
     }).catch(function () {});
+    passCodeToHostrx();
   } catch (error) {
     // Referral attribution must never block the training or payment experience.
   }

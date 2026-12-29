@@ -6,7 +6,7 @@ const { cleanText } = require('./validation');
 // Same single-level terms as the existing Mabrig promoter programme: 15%, or
 // 20% on sales made in the month after one with 10 or more referred sales.
 const COMMISSION_TERMS = {
-  version: '2026-12-24',
+  version: '2026-12-29',
   standardRatePercent: 15,
   bonusRatePercent: 20,
   bonusThreshold: 10,

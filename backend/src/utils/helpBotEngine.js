@@ -19,6 +19,9 @@ const LOGIN_HELP = /\b(log ?in|password|forgot|reset|can't access|cannot access|
 const MISSING_ACCESS = /(?:paid|payment|charged|debited|paystack).*(?:access|activate|unlock|pending|course|not showing)|(?:access|course|subscription).*(?:payment|paid|not showing|unlock)/i;
 const PAYMENT_Q = /\b(?:payment|paid|paystack|charged|receipt|transaction|activation|activate)\b/i;
 const TICKET_Q = /\b(?:ticket|complaint|customer support|support request|case number|human support)\b/i;
+// A business that wants the work done for it, not someone asking to learn it.
+const BUSINESS_Q = /\b(hostrx|supplyhq|(?:build|make|create|set ?up|get|need|want)\b.{0,24}\b(?:online (?:shop|store)|website)|sell my (?:goods|products))\b/i;
+const LEARNING_Q = /\b(learn|course|teach|training|study|class|how (?:do|can|to))\b/i;
 const CONTACT_Q = /\b(contact|support|human|talk to someone|whatsapp|help me|reach you)\b/i;
 
 const INCOME_REPLY =
@@ -31,6 +34,13 @@ function buildHelpReply(message, history = []) {
   const asksIncome = INCOME_AMOUNT_Q.test(text) && !AFFILIATE_Q.test(text) && !RECRUITMENT_Q.test(text);
 
   if (asksIncome) return INCOME_REPLY;
+
+  if (BUSINESS_Q.test(text) && !LEARNING_Q.test(text)) {
+    return (
+      'Destiny Skills Bridge is for training. For your business, HostRx (hostrx.online) builds an online shop with its own web address for you, and SupplyHQ (supplyhq.online) lets you open your own shop page beside other sellers. ' +
+      'See the prices on each site. If you would rather learn to do it yourself, ask me about our courses.'
+    );
+  }
 
   if (MISSING_ACCESS.test(text)) {
     return 'You should never need administrator approval after a verified payment. Log in to the account you used at checkout, open this Help panel and choose My Payments, then Check with Paystack. If payment was successful but access is missing, choose Support Ticket and include the payment reference. Please do not pay a second time.';

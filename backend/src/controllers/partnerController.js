@@ -125,4 +125,4 @@ async function updateInquiry(req, res) {
   res.json({ inquiry });
 }
 
-module.exports = { publicImpact, createInquiry, listInquiries, updateInquiry };
+module.exports = { placementCounts, publicImpact, createInquiry, listInquiries, updateInquiry };
