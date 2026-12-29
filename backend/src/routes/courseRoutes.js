@@ -3,6 +3,7 @@ const {
   listCourses,
   getCourse,
   updateProgress,
+  saveLessonWork,
   submitQuiz,
   coachCourse,
   reasonAboutLesson,
@@ -23,6 +24,7 @@ router.get('/:id', requireAuth, requireActiveAccess, getCourse);
 router.get('/:id/progress', requireAuth, getProgress);
 router.post('/:id/select', requireAuth, requireActiveAccess, selectCourse);
 router.post('/:id/lessons/:lessonId/complete', requireAuth, requireActiveAccess, updateProgress);
+router.post('/:id/lessons/:lessonId/work', requireAuth, requireActiveAccess, saveLessonWork);
 router.post('/:id/lessons/:lessonId/quiz', requireAuth, requireActiveAccess, submitQuiz);
 router.post('/:id/coach', coachRateLimit, requireAuth, requireActiveAccess, coachCourse);
 router.post('/:id/reason', coachRateLimit, requireAuth, requireActiveAccess, reasonAboutLesson);

@@ -23,11 +23,23 @@ const quizAttemptSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// A learner's own practice in one lesson: their task answer and the option they chose.
+const lessonWorkSchema = new mongoose.Schema(
+  {
+    lessonId: String,
+    task: { type: String, default: '' },
+    choice: { type: Number, default: null },
+    updatedAt: Date,
+  },
+  { _id: false }
+);
+
 const courseProgressSchema = new mongoose.Schema(
   {
     courseId: String,
     completedLessons: [String],
     quizAttempts: [quizAttemptSchema],
+    lessonWork: [lessonWorkSchema],
     updatedAt: Date,
   },
   { _id: false }
@@ -93,6 +105,8 @@ userSchema.methods.toJSON = function toSafeJSON() {
   delete obj.resetPasswordToken;
   delete obj.resetPasswordExpires;
   delete obj.trialExpiresAt;
+  // Practice answers are only sent with the course they belong to.
+  (obj.courseProgress || []).forEach((progress) => { delete progress.lessonWork; });
   return obj;
 };
 

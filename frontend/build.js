@@ -45,12 +45,12 @@ function improveHomepage(html) {
 
   html = html.replace(
     '    <!-- Skills Section -->',
-    `    <section class="bg-white border-b">\n        <div class="max-w-screen-xl mx-auto px-6 py-7 grid grid-cols-2 md:grid-cols-4 gap-4 text-center text-sm font-semibold text-slate-700">\n            <div>✓ Beginner Friendly</div><div>✓ Learn at Your Pace</div><div>✓ Practical Projects</div><div>✓ Progress Tracking</div>\n        </div>\n    </section>\n\n    <!-- Skills Section -->`
+    `    <section class="holo-strip">\n        <div class="max-w-screen-xl mx-auto px-6 py-5 grid grid-cols-2 md:grid-cols-4 gap-4 text-center text-sm font-semibold text-slate-700">\n            <div>✓ Beginner Friendly</div><div>✓ Learn at Your Pace</div><div>✓ Practical Projects</div><div>✓ Progress Tracking</div>\n        </div>\n    </section>\n\n    <!-- Skills Section -->`
   );
 
   if (sponsorship) html = html.replace('    <!-- Footer -->', `    ${sponsorship}\n\n    <!-- Footer -->`);
 
-  html = html.replace('</style>', `        html, body { max-width: 100%; overflow-x: hidden; }\n        img, video, iframe { max-width: 100%; }\n        @media (max-width: 767px) {\n            h1 { font-size: 2.65rem !important; line-height: 1.05 !important; }\n            h2 { font-size: 2rem !important; line-height: 1.15 !important; }\n            nav > div { padding-left: 1rem !important; padding-right: 1rem !important; }\n            nav .font-display { font-size: 1.15rem !important; }\n            #navAuthBtn { padding: .6rem .8rem !important; }\n            #navApplyBtn { padding: .6rem .8rem !important; }\n            #partners { padding-top: 3rem !important; padding-bottom: 3rem !important; }\n        }\n    </style>`);
+  html = html.replace('</style>', `        html, body { max-width: 100%; } html { overflow-x: hidden; } body { overflow-x: clip; }\n        img, video, iframe { max-width: 100%; }\n        @media (max-width: 767px) {\n            h1 { font-size: 2.65rem !important; line-height: 1.05 !important; }\n            h2 { font-size: 2rem !important; line-height: 1.15 !important; }\n            nav > div { padding-left: 1rem !important; padding-right: 1rem !important; }\n            nav .font-display { font-size: 1.15rem !important; }\n            #navAuthBtn { padding: .6rem .8rem !important; }\n            #navApplyBtn { padding: .6rem .8rem !important; }\n            #partners { padding-top: 3rem !important; padding-bottom: 3rem !important; }\n        }\n    </style>`);
 
   return html;
 }
@@ -81,6 +81,7 @@ fs.copyFileSync(path.join(__dirname, 'dsb-backup.js'), path.join(outDir, 'dsb-ba
 fs.copyFileSync(path.join(__dirname, 'promoter-referral.js'), path.join(outDir, 'promoter-referral.js'));
 fs.copyFileSync(path.join(__dirname, 'demo.js'), path.join(outDir, 'demo.js'));
 fs.copyFileSync(path.join(__dirname, 'demo.css'), path.join(outDir, 'demo.css'));
+fs.copyFileSync(path.join(__dirname, 'holo.css'), path.join(outDir, 'holo.css'));
 fs.copyFileSync(path.join(__dirname, 'swarm-cinema.js'), path.join(outDir, 'swarm-cinema.js'));
 fs.copyFileSync(path.join(__dirname, 'admin-work.js'), path.join(outDir, 'admin-work.js'));
 fs.cpSync(path.join(__dirname, 'course-covers'), path.join(outDir, 'course-covers'), { recursive: true });
@@ -156,5 +157,5 @@ try {
 }
 
 console.log(`Tailwind: ${tailwindStatus}`);
-console.log(`Built frontend/dist (${pages.join(', ')} + dsb-backup.js + promoter-referral.js + demo.js + demo.css + ${courseLinkCount} course links) with API_BASE_URL=${apiBaseUrl || '(unset — built-in production fallback)'}`);
+console.log(`Built frontend/dist (${pages.join(', ')} + dsb-backup.js + promoter-referral.js + demo.js + demo.css + holo.css + ${courseLinkCount} course links) with API_BASE_URL=${apiBaseUrl || '(unset — built-in production fallback)'}`);
 console.log(`Appwrite backup failover: ${appwriteConfig.enabled ? 'enabled' : 'disabled'} (project ${appwriteConfig.projectId}, ${appwriteConfig.endpoint})`);

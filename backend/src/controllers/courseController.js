@@ -3,7 +3,7 @@ const User = require('../models/User');
 const { COURSES } = require('../data/courseCatalog');
 const { PROMO_COLLECTION, PROMO_ENDS_AT, REGULAR_PRICE_NGN, promoIsActive } = require('../data/promoCourses/promo');
 const { logActivity } = require('../utils/activityLogger');
-const { COACH_ACTIONS, runCourseCoach } = require('../utils/courseCoachAgent');
+const { COACH_ACTIONS, questionLimit, runCourseCoach } = require('../utils/courseCoachAgent');
 const { generateTutorReply } = require('../utils/aiTutorInference');
 const { interpretLessonImage } = require('../utils/aiVisionInference');
 
@@ -155,6 +155,43 @@ async function updateProgress(req, res) {
   res.json({ lessonId, completed, progress });
 }
 
+const MAX_TASK_WORK = 3000;
+
+// Saves the learner's own practice: their answer to the lesson's task and the
+// choice they made. It is never graded and does not affect the certificate.
+async function saveLessonWork(req, res) {
+  const course = findCourse(req.params.id);
+  if (!course) return res.status(404).json({ message: 'Course not found' });
+  const { lessonId } = req.params;
+  const found = findLesson(course, lessonId);
+  if (!found) return res.status(404).json({ message: 'Lesson not found' });
+
+  const { task, choice } = req.body || {};
+  if (task === undefined && choice === undefined) return res.status(400).json({ message: 'Nothing to save' });
+  if (task !== undefined && (typeof task !== 'string' || task.length > MAX_TASK_WORK)) {
+    return res.status(400).json({ message: `Your work must be text of up to ${MAX_TASK_WORK.toLocaleString('en')} characters` });
+  }
+  const choices = found.lesson.decision ? found.lesson.decision.choices.length : 0;
+  if (choice !== undefined && !(Number.isInteger(choice) && choice >= 0 && choice < choices)) {
+    return res.status(400).json({ message: 'That choice is not in this lesson' });
+  }
+
+  const result = await getOrCreateProgress(req.userId, course.id);
+  if (!result) return res.status(404).json({ message: 'User not found' });
+  const { user, progress } = result;
+  let work = progress.lessonWork.find((item) => item.lessonId === lessonId);
+  if (!work) {
+    progress.lessonWork.push({ lessonId });
+    work = progress.lessonWork[progress.lessonWork.length - 1];
+  }
+  if (task !== undefined) work.task = task;
+  if (choice !== undefined) work.choice = choice;
+  work.updatedAt = new Date();
+  progress.updatedAt = new Date();
+  await user.save();
+  res.json({ work });
+}
+
 async function submitQuiz(req, res) {
   const course = findCourse(req.params.id);
   if (!course) return res.status(404).json({ message: 'Course not found' });
@@ -210,15 +247,15 @@ async function coachCourse(req, res) {
   const course = findCourse(req.params.id);
   if (!course) return res.status(404).json({ message: 'Course not found' });
 
-  const { lessonId, action = 'ask', question = '' } = req.body || {};
+  const { lessonId, action = 'ask', question = '', history = [] } = req.body || {};
   if (!lessonId) return res.status(400).json({ message: 'lessonId is required' });
   if (!COACH_ACTIONS.has(action)) {
     return res.status(400).json({
       message: `Unsupported coaching action. Choose one of: ${[...COACH_ACTIONS].join(', ')}.`,
     });
   }
-  if (typeof question !== 'string' || question.length > 1200) {
-    return res.status(400).json({ message: 'question must be text no longer than 1,200 characters' });
+  if (typeof question !== 'string' || question.length > questionLimit(action)) {
+    return res.status(400).json({ message: `question must be text no longer than ${questionLimit(action).toLocaleString('en')} characters` });
   }
 
   const found = findLesson(course, lessonId);
@@ -235,6 +272,7 @@ async function coachCourse(req, res) {
     lesson: found.lesson,
     progress,
     question,
+    history,
   });
 
   logActivity(user._id, user.name, 'course_coach_used', {
@@ -386,6 +424,7 @@ module.exports = {
   listCourses,
   getCourse,
   updateProgress,
+  saveLessonWork,
   submitQuiz,
   coachCourse,
   reasonAboutLesson,
