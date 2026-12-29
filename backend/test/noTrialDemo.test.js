@@ -77,7 +77,7 @@ test('no stale free-trial promises remain in public enrollment and support messa
     assert.doesNotMatch(html, /start free week|free trial|free skill courses|trial expired|free courses/i, filename);
   }
   const html = fs.readFileSync(path.join(webDir,'index.html'),'utf8');
-  for (const marker of ['id="demo"','id="demoQuizAnswers"','id="demoBuildProject"','id="demoPortfolioProject"','/demo.js','/demo.css']) {
+  for (const marker of ['id="demo"','id="demoStage"','/demo.js','/demo.css']) {
     assert.ok(html.includes(marker), marker);
   }
   const reply = buildHelpReply('Can I get a 7-day free trial?');
@@ -85,66 +85,24 @@ test('no stale free-trial promises remain in public enrollment and support messa
   assert.match(reply, /no longer/i);
 });
 
-test('the public demo really progresses through lesson, quiz, project and portfolio in-browser', () => {
-  function element() {
-    return {
-      dataset: {}, attrs: {}, children: [], style: {}, disabled: false, value: '', textContent: '', hidden: false,
-      handlers: {},
-      addEventListener(name, callback) { this.handlers[name] = callback; },
-      setAttribute(name, value) { this.attrs[name] = value; },
-      getAttribute(name) { return this.attrs[name]; },
-      replaceChildren(...children) { this.children = children; },
-      appendChild(child) { this.children.push(child); return child; },
-      click() { assert.ok(this.handlers.click, 'Expected interactive event binding'); this.handlers.click(); },
-      scrollIntoView() {},
-    };
-  }
-
-  const html = fs.readFileSync(path.join(webDir,'index.html'),'utf8');
-  const ids = [
-    'demoStatus','demoTrackName','demoLessonTitle','demoLessonText','demoLessonExample',
-    'demoQuizQuestion','demoQuizWhy','demoProjectBrief','demoProjectIdea',
-    'demoProjectResult','demoPortfolioProject','demoPortfolioSkills','demoPortfolioBadge',
-    'demoStageLabel','demoProgressBar','demoProgressText','demoQuizAnswers',
-    'demoQuizNext','demoProjectNext','demoLessonNext','demoQuizCheck',
-    'demoBuildProject','demoRestart',
-  ];
-  const map = Object.fromEntries(ids.map((id) => {
-    assert.ok(html.includes('id="' + id + '"'), 'HTML control missing: ' + id);
-    return [id, element()];
-  }));
-  const tracks = ['ai','web','marketing'].map((track) => Object.assign(element(), {dataset:{demoTrack:track}}));
-  const steps = [0,1,2,3].map((step) => Object.assign(element(), {dataset:{demoStep:String(step)}}));
-  const panels = [0,1,2,3].map((step) => Object.assign(element(), {dataset:{demoPanel:String(step)}}));
-  const host = element();
-  host.querySelectorAll = (selector) => ({
-    '[data-demo-track]':tracks, '[data-demo-step]':steps,
-    '[data-demo-panel]':panels, '.demo-option': map.demoQuizAnswers.children,
-  })[selector] || [];
-  const document = {
-    callbacks:{},
-    addEventListener(name,callback){this.callbacks[name]=callback;},
-    getElementById(id){return id==='demo'?host:map[id];},
-    createElement(){return element();},
-  };
+test('the public demo sends nothing and matches the real courses', () => {
   const script = fs.readFileSync(path.join(webDir,'demo.js'),'utf8');
-  assert.doesNotMatch(script, /\bfetch\s*\(|XMLHttpRequest|localStorage|sessionStorage/, 'Demo must have no network or storage access');
-  vm.runInNewContext(script, { document });
-  document.callbacks.DOMContentLoaded();
-  assert.equal(map.demoProgressBar.style.width,'25%');
-  map.demoLessonNext.click();
-  assert.equal(map.demoStageLabel.textContent,'Answer a practice quiz');
-  map.demoQuizAnswers.children[1].click();
-  map.demoQuizCheck.click();
-  assert.equal(map.demoQuizNext.disabled, false);
-  map.demoQuizNext.click();
-  map.demoProjectIdea.value = 'A community bookstore';
-  map.demoBuildProject.click();
-  assert.match(map.demoProjectResult.textContent,/community bookstore/i);
-  map.demoProjectNext.click();
-  assert.equal(map.demoProgressBar.style.width,'100%');
-  assert.match(map.demoPortfolioProject.textContent,/community bookstore/i);
-  tracks[1].click();
-  assert.equal(map.demoProgressBar.style.width,'25%');
-  assert.equal(map.demoTrackName.textContent,'Web Development');
+  assert.doesNotMatch(script, /\bfetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML/, 'Demo must have no network, storage or HTML injection');
+  const list = script.slice(script.indexOf('const LESSONS = ') + 16, script.indexOf('  const STEPS'));
+  const lessons = vm.runInNewContext(`(${list.trim().replace(/;$/, '')})`);
+  assert.equal(lessons.length, 3);
+  for (const demo of lessons) {
+    const course = COURSES.find((item) => item.id === demo.courseId);
+    const lesson = course.modules.flatMap((module) => module.lessons).find((item) => item.title === demo.title);
+    assert.ok(course.title.startsWith(demo.full), demo.full);
+    assert.ok(lesson.content.some((text) => text.includes(demo.read)), `${demo.title}: reading`);
+    assert.ok(lesson.keyTakeaways.includes(demo.key), `${demo.title}: key idea`);
+    assert.equal(demo.situation, lesson.decision.situation);
+    assert.deepEqual([...demo.choices].map((c) => [c[0], c[1]]), lesson.decision.choices.map((c) => [c.text, c.feedback]));
+    assert.ok(lesson.decision.choices[demo.best].best);
+    const question = course.modules.flatMap((module) => module.quiz.questions).find((item) => item.question === demo.question);
+    assert.deepEqual([...demo.options], question.options);
+    assert.equal(demo.correct, question.correctIndex);
+    assert.equal(demo.why, question.explanation);
+  }
 });

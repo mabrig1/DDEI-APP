@@ -65,7 +65,7 @@ function buildHelpReply(message, history = []) {
   }
 
   if (DEMO.test(text)) {
-    return 'DDEI no longer offers time-limited training trials. Instead, open the See How It Works demonstration section at ddei.online/#demo and explore a sample lesson, quiz, hands-on project and portfolio preview. It needs no account or payment. Full course access requires verified payment or a scholarship.';
+    return 'DDEI no longer offers time-limited training trials. Instead, open the How It Works demonstration at ddei.online/#demo and try a sample lesson, a real-life decision, the AI guide and a quiz. It needs no account or payment. Full course access requires verified payment or a scholarship.';
   }
 
   if (PREMIUM.test(text)) {
@@ -78,7 +78,7 @@ function buildHelpReply(message, history = []) {
   if (COST.test(text)) {
     return (
       "You can explore the interactive demonstration for free without signing up. Full training is available through Premium at ₦2,000/month or ₦24,000/year, " +
-      "eligible one-time course purchases, or an approved scholarship. Visit ddei.online/#demo to preview a lesson, quiz and project before enrolling."
+      "eligible one-time course purchases, or an approved scholarship. Visit ddei.online/#demo to try a lesson and quiz before enrolling."
     );
   }
 
@@ -137,7 +137,7 @@ function buildHelpReply(message, history = []) {
 
   if (APPLY.test(text)) {
     return (
-      'To see how training works, open ddei.online/#demo for a no-login interactive lesson, quiz and project. You can also select Apply Now to create your account. ' +
+      'To see how training works, open ddei.online/#demo for a no-login interactive lesson and quiz. You can also select Apply Now to create your account. ' +
       'Account creation does not grant paid course access; choose a plan or apply for a scholarship to access full training.'
     );
   }
@@ -151,7 +151,7 @@ function buildHelpReply(message, history = []) {
 
   if (GREETING.test(text) && history.length === 0) {
     return (
-      "Hi! Try the interactive learning demonstration at ddei.online/#demo. You can preview a sample lesson, quiz and project without signing in. Ask me about paid training, payments or support."
+      "Hi! Try the interactive learning demonstration at ddei.online/#demo. You can try a sample lesson and quiz without signing in. Ask me about paid training, payments or support."
     );
   }
 

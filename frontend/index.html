@@ -446,22 +446,6 @@
         .skill-card:hover::before { opacity: 1; }
 
         /* How It Works — glass step tiles */
-        .ddei-step {
-            position: relative;
-            padding: 1.75rem 1.25rem;
-            border-radius: 1.5rem;
-            background: linear-gradient(160deg, rgba(248,250,252,.9), rgba(241,245,249,.6));
-            border: 1px solid rgba(148,163,184,.22);
-            box-shadow: 0 10px 30px rgba(15,23,42,.05), inset 0 1px 0 #fff;
-            transition: transform .25s ease, box-shadow .25s ease;
-        }
-        .ddei-step:hover { transform: translateY(-4px); box-shadow: 0 22px 45px rgba(15,23,42,.1), inset 0 1px 0 #fff; }
-        .ddei-step-num {
-            background: linear-gradient(110deg, #0A66C2, #38BDF8 40%, #8B5CF6 75%, #F472B6);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent !important;
-        }
 
         /* ── Round 2: section eyebrows, Premium plans, footer, loading states ── */
         .ddei-eyebrow {
@@ -740,7 +724,7 @@
                 <div>
                     <h2 id="master2027HeroTitle" class="font-bold">15 courses.<br><span class="holo-ink">Master one</span><br>in 2027.</h2>
                     <p class="text-lg mt-4 leading-relaxed max-w-md font-medium" style="color:var(--ink-soft)">Written lessons, real-life practice, an AI guide, a final project and a certificate.</p>
-                    <a href="#master2027Goals" class="holo-btn-ink mt-5">Choose your course</a>
+                    <div class="mt-5 flex flex-wrap gap-2 sm:gap-3"><a href="#master2027Goals" class="holo-btn-ink !px-4 sm:!px-6">Choose your course</a><a href="#demo" class="holo-pill inline-flex items-center min-h-[52px]">Try a lesson</a></div>
                 </div>
                 <div id="holoFan" class="holo-fan">
                     <figure><img src="/course-covers/graphic-design-and-branding.webp" alt="" width="800" height="450"></figure>
@@ -921,135 +905,24 @@
         </div>
     </div>
 
-    <!-- How it Works -->
-    <div id="how" class="holo-light py-16">
-        <div class="max-w-screen-xl mx-auto px-6">
-            <div class="text-center mb-12">
-                <span class="ddei-eyebrow">YOUR PATH</span>
-                <h2 class="text-4xl font-semibold tracking-tight mt-3">How It Works</h2>
-            </div>
-            <div class="grid md:grid-cols-4 gap-8">
-                <div class="ddei-step text-center">
-                    <div class="ddei-step-num text-4xl font-bold text-[#0A66C2] mb-3">01</div>
-                    <h4 class="font-semibold">Choose One Skill</h4>
-                    <p class="text-sm text-slate-600 mt-2">Compare the courses and pick one. You see the price before you pay.</p>
-                </div>
-                <div class="ddei-step text-center">
-                    <div class="ddei-step-num text-4xl font-bold text-[#0A66C2] mb-3">02</div>
-                    <h4 class="font-semibold">Learn and Practise</h4>
-                    <p class="text-sm text-slate-600 mt-2">Study written lessons at your own pace. Use the quizzes to check what you have learned.</p>
-                </div>
-                <div class="ddei-step text-center">
-                    <div class="ddei-step-num text-4xl font-bold text-[#0A66C2] mb-3">03</div>
-                    <h4 class="font-semibold">Finish a Project</h4>
-                    <p class="text-sm text-slate-600 mt-2">All 15 courses for 2027 end with a final project and a certificate.</p>
-                </div>
-                <div class="ddei-step text-center">
-                    <div class="ddei-step-num text-4xl font-bold text-[#0A66C2] mb-3">04</div>
-                    <h4 class="font-semibold">Show Your Work</h4>
-                    <p class="text-sm text-slate-600 mt-2">Use your project as a sample when you apply for jobs or pitch to clients.</p>
-                </div>
-            </div>
-            <p class="text-center text-sm text-slate-600 mt-8">DDEI does not guarantee a job or an income. Vacancies we have checked appear under <a href="#opportunities" class="font-semibold text-[#0A66C2] underline">Job Openings</a>.</p>
+    <!-- How It Works: a lesson the visitor can try (demo.js). The list is what shows without JavaScript. -->
+    <div id="how" class="holo-light py-16 px-4 sm:px-6">
+        <div class="text-center mb-8">
+            <h2 class="text-4xl font-semibold tracking-tight">How It Works</h2>
+            <p class="mt-3 text-slate-600 max-w-xl mx-auto">Try a lesson now. It takes about two minutes, and you do not need an account.</p>
         </div>
+        <section id="demo" aria-label="Try a sample lesson">
+            <div id="demoStage">
+                <ol class="list-decimal pl-5 space-y-2">
+                    <li>Choose a course. You see the price before you pay.</li>
+                    <li>Read a short lesson, then decide what you would do in a real situation.</li>
+                    <li>Ask the AI guide, and check yourself with a quiz.</li>
+                    <li>Finish a project and earn a certificate.</li>
+                </ol>
+            </div>
+        </section>
+        <p class="text-center text-sm text-slate-600 mt-6 max-w-2xl mx-auto">Nothing you type here is sent or saved. DDEI does not guarantee a job or an income. Vacancies we have checked appear under <a href="#opportunities" class="font-semibold text-[#0A66C2] underline">Job Openings</a>.</p>
     </div>
-
-
-    <!-- Public interactive product tour: no registration, trial, credential or payment -->
-    <section id="demo" class="py-20 px-5 md:px-8" aria-label="Interactive DDEI training demonstration">
-        <div class="max-w-screen-xl mx-auto">
-            <div class="grid lg:grid-cols-[1.1fr_.9fr] gap-8 lg:gap-12 items-end mb-10">
-                <div>
-                    <p class="demo-topline">Experience the classroom before you enroll</p>
-                    <h2 class="font-display text-3xl md:text-5xl font-extrabold leading-tight mt-3">Don't just read about learning. <span class="text-amber-300">Experience it.</span></h2>
-                    <p class="text-slate-300 mt-4 max-w-2xl text-base">Step inside a sample DDEI classroom: study a bite-sized lesson, answer a real practice question and build something useful. No account or card required to view this demonstration.</p>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="demo-feature"><span class="block text-2xl text-cyan-300"><i class="fa-solid fa-book-open"></i></span><strong class="block text-sm mt-2">Sample lesson</strong></div>
-                    <div class="demo-feature"><span class="block text-2xl text-amber-300"><i class="fa-solid fa-list-check"></i></span><strong class="block text-sm mt-2">Live quiz</strong></div>
-                    <div class="demo-feature"><span class="block text-2xl text-emerald-300"><i class="fa-solid fa-laptop-code"></i></span><strong class="block text-sm mt-2">Project preview</strong></div>
-                </div>
-            </div>
-            <div class="demo-shell grid md:grid-cols-[265px_minmax(0,1fr)]">
-                <aside class="demo-sidebar p-5 md:p-6">
-                    <div class="flex items-center gap-3 mb-6">
-                        <span class="grid place-items-center w-10 h-10 rounded-xl bg-cyan-400 text-slate-950 font-black text-xl">D</span>
-                        <div><p class="font-bold">DDEI Learning Studio</p><p class="text-xs text-cyan-200">Interactive walkthrough</p></div>
-                    </div>
-                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Choose your skill</p>
-                    <div id="demoTrackChoices" class="space-y-1 mb-6">
-                        <button class="demo-track" type="button" data-demo-track="ai" aria-pressed="true"><i class="fa-solid fa-wand-magic-sparkles mr-2 text-cyan-300"></i>AI Tools &amp; Automation</button>
-                        <button class="demo-track" type="button" data-demo-track="web" aria-pressed="false"><i class="fa-solid fa-code mr-2 text-cyan-300"></i>Web Development</button>
-                        <button class="demo-track" type="button" data-demo-track="marketing" aria-pressed="false"><i class="fa-solid fa-bullhorn mr-2 text-cyan-300"></i>Digital Marketing</button>
-                    </div>
-                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Your guided journey</p>
-                    <div class="demo-steps-list space-y-1">
-                        <button type="button" class="demo-step" data-demo-step="0" aria-current="step"><span class="demo-step-number">1</span>Learn a skill</button>
-                        <button type="button" class="demo-step" data-demo-step="1" aria-current="false"><span class="demo-step-number">2</span>Test knowledge</button>
-                        <button type="button" class="demo-step" data-demo-step="2" aria-current="false"><span class="demo-step-number">3</span>Build a project</button>
-                        <button type="button" class="demo-step" data-demo-step="3" aria-current="false"><span class="demo-step-number">4</span>Show your work</button>
-                    </div>
-                    <p class="text-xs text-slate-400 mt-6">This illustration is browser-only. Nothing you type is sent to DDEI or saved to an account.</p>
-                </aside>
-                <div class="demo-content min-w-0">
-                    <div class="demo-topbar p-5 md:px-8 flex flex-wrap justify-between items-center gap-3">
-                        <div><p class="text-xs text-cyan-300 font-bold tracking-wider uppercase">Student learning dashboard · Demonstration</p><strong id="demoTrackName" class="block text-lg mt-1">AI Tools &amp; Automation</strong></div>
-                        <span class="px-4 py-2 bg-emerald-300/10 text-emerald-200 border border-emerald-400/40 text-xs font-bold rounded-full"><i class="fa-solid fa-circle-play mr-1"></i>LIVE DEMO</span>
-                    </div>
-                    <div class="p-5 md:p-8">
-                        <div class="flex justify-between items-center text-xs font-bold text-slate-300 mb-3">
-                            <span id="demoStageLabel">Watch a sample lesson</span>
-                            <span id="demoProgressText">Step 1 of 4</span>
-                        </div>
-                        <div class="demo-progress-track mb-7"><div id="demoProgressBar"></div></div>
-
-                        <div data-demo-panel="0">
-                            <p class="text-amber-300 text-xs font-bold uppercase tracking-widest">Module 01 · Sample Lesson</p>
-                            <h3 id="demoLessonTitle" class="font-display text-2xl md:text-3xl font-bold mt-2 mb-4">Turn an idea into a useful AI prompt</h3>
-                            <p id="demoLessonText" class="leading-relaxed text-slate-200"></p>
-                            <div class="demo-glass p-5 my-6"><p class="text-cyan-300 font-bold text-sm mb-2"><i class="fa-solid fa-lightbulb mr-2"></i>Example from your instructor</p><p id="demoLessonExample" class="text-slate-100 leading-relaxed"></p></div>
-                            <button id="demoLessonNext" type="button" class="demo-primary">I've learned this · Try the quiz <i class="fa-solid fa-arrow-right ml-2"></i></button>
-                        </div>
-                        <div data-demo-panel="1" hidden>
-                            <p class="text-amber-300 text-xs font-bold uppercase tracking-widest">Knowledge Check · 1 Question</p>
-                            <h3 class="font-display text-2xl md:text-3xl font-bold mt-2 mb-2">Can you apply what you learned?</h3>
-                            <p id="demoQuizQuestion" class="text-slate-200 mt-4 mb-4 text-lg"></p>
-                            <div id="demoQuizAnswers" class="space-y-3 mb-5" role="group" aria-label="Practice quiz options"></div>
-                            <p id="demoQuizWhy" class="text-emerald-200 text-sm mb-4 min-h-[1.5rem]" aria-live="polite"></p>
-                            <div class="flex flex-wrap gap-3"><button id="demoQuizCheck" type="button" class="demo-primary">Check my answer</button><button id="demoQuizNext" type="button" class="demo-outline" disabled>Build a sample project <i class="fa-solid fa-arrow-right ml-1"></i></button></div>
-                        </div>
-                        <div data-demo-panel="2" hidden>
-                            <p class="text-amber-300 text-xs font-bold uppercase tracking-widest">Hands-On Lab · Guided Project</p>
-                            <h3 class="font-display text-2xl md:text-3xl font-bold mt-2 mb-3">Turn your knowledge into a project.</h3>
-                            <p id="demoProjectBrief" class="text-slate-200 mb-5"></p>
-                            <label for="demoProjectIdea" class="block text-sm font-bold mb-2">Describe your business or project idea</label>
-                            <input id="demoProjectIdea" class="demo-input" maxlength="100" placeholder="e.g. A bakery selling fresh bread" autocomplete="off">
-                            <div class="flex flex-wrap gap-3 mt-4"><button id="demoBuildProject" type="button" class="demo-primary"><i class="fa-solid fa-bolt mr-2"></i>Generate sample project</button><button id="demoProjectNext" type="button" class="demo-outline" disabled>Preview my portfolio</button></div>
-                            <div class="demo-glass mt-6 p-5"><p class="text-xs text-cyan-300 font-bold uppercase tracking-widest mb-2">Project Studio Output</p><p id="demoProjectResult" class="whitespace-pre-line text-slate-100 text-sm leading-relaxed min-h-[2rem]">Your guided example will appear here.</p></div>
-                        </div>
-                        <div data-demo-panel="3" hidden>
-                            <p class="text-amber-300 text-xs font-bold uppercase tracking-widest">Proof of Work · Project Portfolio</p>
-                            <h3 class="font-display text-2xl md:text-3xl font-bold mt-2 mb-5">This is what learning by doing looks like.</h3>
-                            <div class="demo-portfolio">
-                                <div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-xl">My first digital project</strong><span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-100 text-amber-900">DEMO PREVIEW</span></div>
-                                <p id="demoPortfolioProject" class="text-slate-700 mt-4 text-lg font-semibold"></p>
-                                <p id="demoPortfolioBadge" class="text-sm text-slate-600 mt-1"></p>
-                                <div class="h-px bg-slate-200 my-4"></div>
-                                <p class="text-xs font-bold text-blue-800 uppercase">Skills practiced</p><p id="demoPortfolioSkills" class="text-slate-700 mt-2"></p>
-                                <p class="text-xs text-slate-500 mt-4">Illustrative portfolio only. No course enrollment, verified credential or income is awarded from the demonstration.</p>
-                            </div>
-                            <div class="mt-6 flex flex-wrap gap-3"><button onclick="startUpgrade('premium-monthly')" type="button" class="demo-primary">Unlock full training <i class="fa-solid fa-arrow-right ml-1"></i></button><button id="demoRestart" type="button" class="demo-outline">Try another skill</button></div>
-                        </div>
-                        <p id="demoStatus" class="demo-status mt-5" role="status" aria-live="polite"></p>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-                <p class="text-slate-300 text-sm max-w-xl"><i class="fa-solid fa-lock text-emerald-300 mr-2"></i>Only this guided demonstration is public. Actual lessons, tutoring, saved progress and certificates require valid access.</p>
-                <a href="#premium" class="inline-flex items-center gap-2 bg-white text-slate-900 px-6 py-3 rounded-2xl font-bold hover:bg-slate-100">See training plans <i class="fa-solid fa-arrow-right"></i></a>
-            </div>
-        </div>
-    </section>
 
     <!-- Interactive Courses -->
     <div id="courses" class="holo-light max-w-screen-xl mx-auto px-6 py-16">
@@ -3110,6 +2983,18 @@
             }
         }
 
+        // Courses, jobs and articles load after a link such as /#demo has already scrolled
+        // to its section, and push it away. Stay on that section until the visitor moves.
+        const landing = document.getElementById(window.location.hash.slice(1));
+        if (landing) {
+            const settle = new ResizeObserver(() => landing.scrollIntoView({ behavior: 'instant' }));
+            settle.observe(document.body);
+            setTimeout(() => settle.disconnect(), 10000);
+            for (const move of ['wheel', 'touchstart', 'keydown', 'mousedown']) {
+                window.addEventListener(move, () => settle.disconnect(), { once: true, passive: true });
+            }
+        }
+
         async function loadCourses() {
             await ensureCoursesLoaded();
             renderCoursesSection();
@@ -4376,7 +4261,7 @@
             var allowPointerDepth = !reduceMotion && !saveData && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
             var revealTargets = document.querySelectorAll(
-                '#skills, #how, #courses, #earn-online, #opportunities, #blog, #premium, #portfolio, #work-with-us, #ai, #partners'
+                '#skills, #courses, #earn-online, #opportunities, #blog, #premium, #portfolio, #work-with-us, #ai, #partners'
             );
 
             if (!reduceMotion && 'IntersectionObserver' in window) {
