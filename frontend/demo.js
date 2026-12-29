@@ -182,7 +182,7 @@
           event.currentTarget.remove();
           chat.replaceChildren(el('p', 'demo-asked', question), el('p', 'demo-said', reply));
           (asks.firstElementChild || forward).focus({ preventScroll: true });
-          show(row);
+          show(chat);
         })));
         return [...heading('Ask your AI guide', 'It sits beside every lesson. These sample answers were written for this demo. In a course, you ask your own questions.'), chat, asks, row];
       },

@@ -26,7 +26,7 @@
 .demo-poster[data-look="glow"] { text-shadow: 0 0 9px #FFB800; }
 .demo-poster[data-look="large"] { font-size: 2.2rem; }
 .demo-poster[data-look="dark"] { background: #FFD92E; color: var(--ink); font-size: 1.6rem; }
-.demo-chat { display: flex; flex-direction: column; gap: .6rem; margin-top: 1.1rem; }
+.demo-chat { scroll-margin-top: 7rem; display: flex; flex-direction: column; gap: .6rem; margin-top: 1.1rem; }
 .demo-chat p { max-width: 88%; padding: .75rem 1.05rem; line-height: 1.5; border-radius: 1.2rem; }
 .demo-said { align-self: flex-start; background: #fff; border-bottom-left-radius: .35rem !important; box-shadow: 0 6px 16px rgba(58,44,154,.1); }
 .demo-asked { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: .35rem !important; }
@@ -56,6 +56,6 @@
     .demo-course { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; padding: .45rem; }
     .demo-course span { padding: 0 0 0 .9rem; }
     .demo-read { font-size: 1.0625rem; }
-    .demo-foot { scroll-margin-bottom: 6rem; }
+    .demo-foot, .demo-chat { scroll-margin-bottom: 6rem; }
     .demo-foot .holo-btn-ink { flex: 1; }
 }

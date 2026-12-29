@@ -2983,6 +2983,18 @@
             }
         }
 
+        // Courses, jobs and articles load after a link such as /#demo has already scrolled
+        // to its section, and push it away. Stay on that section until the visitor moves.
+        const landing = document.getElementById(window.location.hash.slice(1));
+        if (landing) {
+            const settle = new ResizeObserver(() => landing.scrollIntoView({ behavior: 'instant' }));
+            settle.observe(document.body);
+            setTimeout(() => settle.disconnect(), 10000);
+            for (const move of ['wheel', 'touchstart', 'keydown', 'mousedown']) {
+                window.addEventListener(move, () => settle.disconnect(), { once: true, passive: true });
+            }
+        }
+
         async function loadCourses() {
             await ensureCoursesLoaded();
             renderCoursesSection();
