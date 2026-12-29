@@ -1054,26 +1054,6 @@
             <div id="courseCatalogGrid" class="grid md:grid-cols-2 gap-6" aria-busy="true"><div class="ddei-skeleton h-48" aria-hidden="true"></div><div class="ddei-skeleton h-48" aria-hidden="true"></div></div>
         </div>
 
-        <div id="courseDetailView" class="hidden">
-            <div class="mb-6 flex items-center justify-between">
-                <button onclick="closeCourseDetail()" class="text-sm font-semibold text-[#0A66C2] flex items-center gap-x-2">
-                    <i class="fa-solid fa-arrow-left"></i> Back to Courses
-                </button>
-                <button id="shareCourseBtn" onclick="copyCourseLink(this)" class="text-sm font-semibold text-slate-500 border rounded-xl px-4 py-2 hover:bg-slate-50">
-                    <i class="fa-solid fa-link mr-1"></i> Copy Course Link
-                </button>
-            </div>
-            <h3 id="courseDetailTitle" class="text-2xl font-semibold mb-1"></h3>
-            <p id="courseDetailDescription" class="text-slate-500 text-sm mb-4"></p>
-            <div class="w-full bg-slate-100 rounded-full h-2 mb-4">
-                <div id="courseProgressBar" class="bg-[#0A66C2] h-2 rounded-full transition-all" style="width:0%"></div>
-            </div>
-            <div id="courseCapstonePanel" class="mb-8"></div>
-            <div class="grid md:grid-cols-[300px_1fr] gap-8">
-                <div id="courseSidebar" class="space-y-6"></div>
-                <div id="courseMainPanel" class="bg-slate-50 border rounded-3xl p-6 min-h-[300px]"></div>
-            </div>
-        </div>
     </div>
 
     <!-- Earn Online Now teaser (full menu moved to earn-online.html) -->
@@ -1380,6 +1360,70 @@
             </form>
             <button type="button" onclick="showMyTickets()" class="text-xs text-blue-700 underline font-semibold">View my support requests and replies</button>
             <div id="supportTicketsResults" class="text-xs space-y-2" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <!-- Classroom: covers the page while a learner studies. It comes after the
+         floating buttons and before the modals, so login and certificates open on top. -->
+    <div id="courseDetailView" class="hidden fixed inset-0 z-50 bg-slate-50" role="region" aria-label="Course classroom">
+        <div class="h-dvh flex flex-col">
+            <header class="bg-white border-b px-3 sm:px-5 py-3 flex items-center gap-x-3 flex-shrink-0">
+                <button onclick="closeCourseDetail()" class="w-10 h-10 rounded-xl border flex items-center justify-center text-slate-600 hover:bg-slate-50 flex-shrink-0" aria-label="Leave the classroom">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="sr-only">Back to courses</span>
+                </button>
+                <div class="min-w-0 flex-1">
+                    <h3 id="courseDetailTitle" class="font-semibold text-sm sm:text-base truncate"></h3>
+                    <div class="flex items-center gap-x-3 mt-1">
+                        <div class="flex-1 max-w-sm bg-slate-200 rounded-full h-2 overflow-hidden">
+                            <div id="courseProgressBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width:0%"></div>
+                        </div>
+                        <span id="courseProgressText" class="text-xs text-slate-600 whitespace-nowrap"></span>
+                    </div>
+                </div>
+                <button id="lessonListBtn" onclick="toggleLessonList()" aria-expanded="false" aria-controls="courseSidebar" class="lg:hidden px-3 h-10 rounded-xl border text-sm font-semibold text-slate-700">Lessons</button>
+                <button id="shareCourseBtn" onclick="copyCourseLink(this)" class="hidden sm:block text-sm font-semibold text-slate-600 border rounded-xl px-4 h-10 hover:bg-slate-50 whitespace-nowrap">
+                    <i class="fa-solid fa-link mr-1"></i> Copy Course Link
+                </button>
+            </header>
+            <div class="relative flex-1 min-h-0 grid lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_23rem]">
+                <nav id="courseSidebar" aria-label="Lessons" class="hidden lg:block absolute lg:static inset-0 z-20 bg-white border-r overflow-y-auto p-4 space-y-5"></nav>
+                <main id="classroomScroll" class="overflow-y-auto min-h-0" tabindex="-1">
+                    <div class="max-w-2xl mx-auto px-4 sm:px-8 pt-6 pb-10">
+                        <div id="courseBanner"></div>
+                        <div id="courseMainPanel"></div>
+                        <div id="courseCapstonePanel" class="hidden"></div>
+                    </div>
+                </main>
+                <aside id="guidePanel" aria-label="AI guide" class="hidden xl:flex absolute xl:static inset-0 z-30 bg-white border-l flex-col min-h-0">
+                    <div class="px-4 py-3 border-b flex items-center gap-x-3 flex-shrink-0">
+                        <span class="w-9 h-9 rounded-full bg-[#0A66C2] text-white flex items-center justify-center text-xs font-bold" aria-hidden="true">AI</span>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-sm leading-tight">Your DDEI Guide</p>
+                            <p id="guideContext" class="text-xs text-slate-600 truncate"></p>
+                        </div>
+                        <button onclick="toggleGuide(false)" class="xl:hidden px-3 h-9 rounded-xl border text-sm font-semibold text-slate-700">Close</button>
+                    </div>
+                    <div id="courseCoachOutput" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 text-sm" role="log" aria-live="polite" aria-label="Conversation with the guide"></div>
+                    <div class="border-t p-3 flex-shrink-0 space-y-2">
+                        <div id="guideChips" class="flex flex-wrap gap-2"></div>
+                        <form onsubmit="return submitGuideQuestion(event)" class="flex items-end gap-2">
+                            <label for="coachQuestionInput" class="sr-only">Message your guide</label>
+                            <textarea id="coachQuestionInput" rows="1" maxlength="1200" onkeydown="guideInputKey(event)" placeholder="Ask, or answer your guide..." class="flex-1 min-w-0 border rounded-2xl px-3 py-2.5 text-base sm:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#0A66C2]"></textarea>
+                            <button type="submit" id="guideSendBtn" class="h-11 px-4 bg-[#0A66C2] text-white rounded-2xl text-sm font-semibold disabled:opacity-50">Send</button>
+                        </form>
+                        <details class="text-xs text-slate-600">
+                            <summary class="cursor-pointer font-semibold text-slate-700 py-1">More tools and privacy</summary>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <button type="button" onclick="runLessonReasoning()" class="px-3 py-2 border rounded-xl font-semibold text-slate-700">Think longer about my question</button>
+                                <label class="px-3 py-2 border rounded-xl font-semibold text-slate-700 cursor-pointer focus-within:ring-2 focus-within:ring-[#0A66C2]">Explain a picture
+                                    <input type="file" id="lessonImageInput" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="runLessonVision(this)">
+                                </label>
+                            </div>
+                            <p class="mt-2">The guide is an AI and can be wrong. Your messages and task answers are sent to an AI provider to write the reply. Image uploads are sent to an AI provider for explanation. Do not send passwords, card details, personal documents or other private information.</p>
+                        </details>
+                    </div>
+                </aside>
+            </div>
         </div>
     </div>
 
@@ -3141,6 +3185,17 @@
             }
         }
 
+        const VAULT_BANNER_HTML = `
+                <div class="bg-gradient-to-r from-[#0A66C2] to-[#07408a] text-white rounded-3xl p-5 mb-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div>
+                        <p class="font-semibold">🎬 Student Exclusive: AI Filmmaking Resources Vault</p>
+                        <p class="text-sm text-white/80 mt-1">Curated free-tier, trial and open-source resources — each with how-to-use steps and a copy-paste example prompt. Check provider terms.</p>
+                    </div>
+                    <a href="tools-vault.html" class="px-6 py-3 bg-amber-400 text-slate-900 font-bold rounded-2xl hover:bg-amber-300 whitespace-nowrap">
+                        Open the Vault <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </a>
+                </div>`;
+
         async function openCourse(courseId) {
             try {
                 const data = await apiRequest(`/api/courses/${courseId}`);
@@ -3150,7 +3205,7 @@
                     (data.progress.quizAttempts || []).forEach((a) => {
                         quizResults[a.lessonId] = { score: a.score, total: a.total, passed: a.total > 0 && (a.score / a.total) >= 0.7 };
                     });
-                    currentCourse._progress = { completedLessons: data.progress.completedLessons || [], quizResults };
+                    currentCourse._progress = { completedLessons: data.progress.completedLessons || [], quizResults, lessonWork: data.progress.lessonWork || [] };
                 } else {
                     currentCourse._progress = getLocalCourseProgress(courseId);
                 }
@@ -3174,14 +3229,17 @@
                 return;
             }
 
-            document.getElementById('courseCatalogView').classList.add('hidden');
-            document.getElementById('courseDetailView').classList.remove('hidden');
+            currentCourse._work = Object.fromEntries(((currentCourse._progress && currentCourse._progress.lessonWork) || []).map((item) => [item.lessonId, item]));
+            showClassroom();
             document.getElementById('courseDetailTitle').textContent = currentCourse.title;
-            document.getElementById('courseDetailDescription').textContent = currentCourse.description;
+            document.getElementById('courseBanner').innerHTML = currentCourse.id === 'ai-cinematic-special-edition' ? VAULT_BANNER_HTML : '';
             renderCapstonePanel();
 
-            const firstModule = currentCourse.modules[0];
-            selectLesson(firstModule.id, firstModule.lessons[0].id);
+            // Carry on from the first unfinished lesson.
+            const all = courseLessons();
+            const start = all.find(({ lesson }) => !isLessonComplete(lesson.id)) || all[0];
+            selectLesson(start.mod.id, start.lesson.id);
+            welcomeGuide();
         }
 
         function renderCapstonePanel() {
@@ -3193,17 +3251,6 @@
             const cap = currentCourse.capstone;
             const certified = currentCourse.isCertified;
             if (!cap && !certified) { panel.innerHTML = ''; return; }
-
-            const vaultBanner = currentCourse.id === 'ai-cinematic-special-edition' ? `
-                <div class="bg-gradient-to-r from-[#0A66C2] to-[#07408a] text-white rounded-3xl p-5 mb-4 flex flex-col md:flex-row items-center justify-between gap-4">
-                    <div>
-                        <p class="font-semibold">🎬 Student Exclusive: AI Filmmaking Resources Vault</p>
-                        <p class="text-sm text-white/80 mt-1">Curated free-tier, trial and open-source resources — each with how-to-use steps and a copy-paste example prompt. Check provider terms.</p>
-                    </div>
-                    <a href="tools-vault.html" class="px-6 py-3 bg-amber-400 text-slate-900 font-bold rounded-2xl hover:bg-amber-300 whitespace-nowrap">
-                        Open the Vault <i class="fa-solid fa-arrow-right ml-1"></i>
-                    </a>
-                </div>` : '';
 
             const capstoneHtml = cap ? `
                 <div class="bg-gradient-to-br from-amber-50 to-white border border-amber-200 rounded-3xl p-6 mb-4">
@@ -3235,7 +3282,7 @@
                            <i class="fa-solid fa-lock mr-1"></i> Verified certificate available: complete all ${totalLessons} lessons (${done} done)${cap ? ' and submit your capstone project' : ''} to unlock it${currentCourse.certificateFee && !currentCourse.specialCourse ? ` (₦${currentCourse.certificateFee.toLocaleString()} processing fee)` : ''}.
                        </div>`;
             }
-            panel.innerHTML = vaultBanner + capstoneHtml + certHtml;
+            panel.innerHTML = `<h4 class="text-2xl sm:text-3xl font-semibold tracking-tight mb-5">Finish the course</h4>${capstoneHtml}${certHtml}`;
         }
 
         async function claimCertificate() {
@@ -3287,13 +3334,8 @@
         }
 
         function closeCourseDetail() {
-            document.getElementById('courseDetailView').classList.add('hidden');
-            document.getElementById('courseCatalogView').classList.remove('hidden');
-            currentCourse = null;
-            currentModuleId = null;
-            currentLessonId = null;
-            currentQuizModuleId = null;
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (history.state && history.state.classroom) history.back();
+            else hideClassroom();
         }
 
         function courseShareSlug(course) {
@@ -3310,147 +3352,433 @@
             });
         }
 
+        // ── Classroom ──
+        // A lesson is a set of short steps: read, decide, do the task, recall.
+        const TASK_MARK = /^<strong>Your task:<\/strong>\s*/;
+        let classroomStep = 0;
+        let quizStep = 0;
+        let guideBusy = false;
+        let guideChat = []; // this visit only: { role, text, note, actions }
+
+        // Lesson text is ours, but some lessons show HTML code. Only simple
+        // formatting is treated as HTML; every other tag is shown as text.
+        function lessonHtml(text) { return String(text).replace(/<(?!\/?(?:strong|em|b|i|br|a)\b)/gi, '&lt;'); }
+        function lessonText(text) {
+            const holder = document.createElement('div');
+            holder.innerHTML = lessonHtml(text);
+            return holder.textContent.replace(/\s+/g, ' ').trim();
+        }
+
+        function courseLessons() {
+            return currentCourse.modules.flatMap((mod) => mod.lessons.map((lesson) => ({ mod, lesson })));
+        }
+
+        function lessonSteps(lesson) {
+            const task = lesson.content.find((text) => TASK_MARK.test(text));
+            return [
+                ...lesson.content.filter((text) => text !== task).map((text, i, all) => ({ kind: 'read', text, name: `Read ${i + 1} of ${all.length}` })),
+                ...(lesson.decision ? [{ kind: 'decide', name: 'Decide' }] : []),
+                ...(task ? [{ kind: 'task', text: task.replace(TASK_MARK, ''), name: 'Do it' }] : []),
+                { kind: 'recall', name: 'Remember' },
+            ];
+        }
+
+        // Drafts and notes stay on this device, kept apart for each account.
+        function lessonStorageId() {
+            const user = authUser();
+            return currentCourse && currentLessonId ? `${(user && (user._id || user.email)) || 'guest'}:${currentCourse.id}:${currentLessonId}` : null;
+        }
+        function lessonWork(lessonId) {
+            if (!currentCourse._work[lessonId]) currentCourse._work[lessonId] = {};
+            return currentCourse._work[lessonId];
+        }
+        function readTaskDraft() {
+            const draft = readLocalObject('dsb_task_drafts_v1')[lessonStorageId()];
+            return draft === undefined ? (lessonWork(currentLessonId).task || '') : draft;
+        }
+        function saveTaskDraft(value) {
+            const drafts = readLocalObject('dsb_task_drafts_v1');
+            drafts[lessonStorageId()] = value;
+            localStorage.setItem('dsb_task_drafts_v1', JSON.stringify(drafts));
+            const status = document.getElementById('taskStatus');
+            if (status) status.textContent = 'Draft kept on this device.';
+        }
+
+        function showClassroom() {
+            const view = document.getElementById('courseDetailView');
+            if (view.classList.contains('hidden')) history.pushState({ classroom: true }, '');
+            view.classList.remove('hidden');
+            document.documentElement.style.overflow = 'hidden';
+        }
+        function hideClassroom() {
+            document.getElementById('courseDetailView').classList.add('hidden');
+            document.documentElement.style.overflow = '';
+            toggleGuide(false);
+            currentCourse = null;
+            currentModuleId = null;
+            currentLessonId = null;
+            currentQuizModuleId = null;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            renderCoursesSection();
+        }
+        // The phone's Back button leaves the classroom, not the website.
+        window.addEventListener('popstate', () => {
+            if (!document.getElementById('courseDetailView').classList.contains('hidden')) hideClassroom();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') { toggleGuide(false); toggleLessonList(false); }
+        });
+
+        function toggleLessonList(open) {
+            const list = document.getElementById('courseSidebar');
+            const show = open === undefined ? list.classList.contains('hidden') : open;
+            list.classList.toggle('hidden', !show);
+            document.getElementById('lessonListBtn').setAttribute('aria-expanded', String(show));
+        }
+        function toggleGuide(open) {
+            const panel = document.getElementById('guidePanel');
+            const show = open === undefined ? panel.classList.contains('hidden') : open;
+            panel.classList.toggle('hidden', !show);
+            panel.classList.toggle('flex', show);
+            if (show) scrollGuide();
+        }
+
+        function showPanel(html, view = 'lesson') {
+            document.getElementById('courseMainPanel').innerHTML = html;
+            document.getElementById('courseMainPanel').classList.toggle('hidden', view === 'project');
+            document.getElementById('courseCapstonePanel').classList.toggle('hidden', view !== 'project');
+            const scroller = document.getElementById('classroomScroll');
+            scroller.scrollTop = 0;
+            scroller.focus({ preventScroll: true });
+        }
+
         function renderSidebar() {
-            const sidebar = document.getElementById('courseSidebar');
-            sidebar.innerHTML = currentCourse.modules.map((mod) => {
-                const lessonItems = mod.lessons.map((lesson) => {
-                    const done = isLessonComplete(lesson.id);
-                    const active = currentLessonId === lesson.id;
-                    return `
-                        <button onclick="selectLesson('${mod.id}','${lesson.id}')"
-                                class="w-full text-left px-3 py-2 rounded-xl text-sm flex items-center gap-x-2 ${active ? 'bg-[#0A66C2] text-white' : 'hover:bg-slate-100'}">
-                            <i class="fa-solid ${done ? 'fa-circle-check text-emerald-400' : 'fa-circle text-slate-300'}"></i>
-                            <span>${lesson.title}</span>
-                        </button>`;
-                }).join('');
-
-                const quizDone = isQuizComplete(mod.quiz.id);
-                const quizActive = currentQuizModuleId === mod.id;
-                const quizItem = `
-                    <button onclick="selectQuiz('${mod.id}')"
-                            class="w-full text-left px-3 py-2 rounded-xl text-sm flex items-center gap-x-2 ${quizActive ? 'bg-[#0A66C2] text-white' : 'hover:bg-slate-100'}">
-                        <i class="fa-solid ${quizDone ? 'fa-circle-check text-emerald-400' : 'fa-circle-question text-amber-400'}"></i>
-                        <span>Module Quiz</span>
-                    </button>`;
-
-                return `
-                    <div>
-                        <h5 class="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">${mod.title}</h5>
-                        <div class="space-y-1">${lessonItems}${quizItem}</div>
-                    </div>`;
-            }).join('');
+            const item = (label, action, state, active) => `
+                <button onclick="${action};toggleLessonList(false)" ${active ? 'aria-current="true"' : ''}
+                        class="w-full text-left px-3 py-2.5 rounded-xl text-sm flex items-center gap-x-3 ${active ? 'bg-[#0A66C2] text-white font-semibold' : 'hover:bg-slate-100 text-slate-700'}">
+                    <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${state === 'done' ? 'bg-emerald-500 border-emerald-500 text-white' : active ? 'border-white' : 'border-slate-300'}">${state === 'done' ? '✓' : state === 'quiz' ? '?' : ''}</span>
+                    <span>${label}${state === 'done' ? '<span class="sr-only"> (done)</span>' : ''}</span>
+                </button>`;
+            const hasProject = currentCourse.capstone || currentCourse.isCertified;
+            document.getElementById('courseSidebar').innerHTML = currentCourse.modules.map((mod) => `
+                <div>
+                    <h5 class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2 px-3">${lessonHtml(mod.title)}</h5>
+                    <div class="space-y-1">
+                        ${mod.lessons.map((lesson) => item(lessonHtml(lesson.title), `selectLesson('${mod.id}','${lesson.id}')`, isLessonComplete(lesson.id) ? 'done' : '', currentLessonId === lesson.id)).join('')}
+                        ${item('Module quiz', `selectQuiz('${mod.id}')`, (currentCourse._progress.quizResults[mod.quiz.id] || {}).passed ? 'done' : 'quiz', currentQuizModuleId === mod.id)}
+                    </div>
+                </div>`).join('') + (hasProject ? `
+                <div>
+                    <h5 class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2 px-3">Finish</h5>
+                    ${item(currentCourse.capstone && currentCourse.isCertified ? 'Final project and certificate' : currentCourse.capstone ? 'Final project' : 'Certificate', 'selectProject()', '', !currentLessonId && !currentQuizModuleId)}
+                </div>` : '');
         }
 
         function updateProgressBar() {
-            const totalLessons = currentCourse.modules.reduce((sum, m) => sum + m.lessons.length, 0);
-            const done = currentCourse._progress.completedLessons.length;
-            const pct = totalLessons > 0 ? Math.round((done / totalLessons) * 100) : 0;
-            document.getElementById('courseProgressBar').style.width = `${pct}%`;
+            const total = courseLessons().length;
+            const done = courseLessons().filter(({ lesson }) => isLessonComplete(lesson.id)).length;
+            document.getElementById('courseProgressBar').style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
+            document.getElementById('courseProgressText').textContent = `${done} of ${total} lessons`;
         }
 
-        function renderLessonPanel(mod, lesson) {
-            const done = isLessonComplete(lesson.id);
-            document.getElementById('courseMainPanel').innerHTML = `
-                <h4 class="text-xl font-semibold mb-4">${lesson.title}</h4>
-                <div class="space-y-4 text-slate-700 text-sm leading-relaxed">
-                    ${lesson.content.map((p) => `<p>${p}</p>`).join('')}
+        const guideChipHTML = (label, action) => `<button type="button" onclick="${action}" class="px-3 py-2 rounded-xl border border-blue-200 bg-blue-50 text-[#07408a] text-xs font-semibold hover:bg-blue-100">${label}</button>`;
+
+        function readStepHTML(step) {
+            return `
+                <p class="text-base sm:text-lg leading-relaxed text-slate-800 [overflow-wrap:anywhere]">${lessonHtml(step.text)}</p>
+                <div class="flex flex-wrap gap-2 mt-6">
+                    ${guideChipHTML('Explain this more simply', "askAboutStep('explain')")}
+                    ${guideChipHTML('Show me an example', "askAboutStep('example')")}
+                    ${guideChipHTML('Read aloud', 'readCurrentLessonAloud()')}
+                </div>`;
+        }
+
+        function decideStepHTML(lesson) {
+            const picked = lessonWork(lesson.id).choice;
+            const chosen = lesson.decision.choices[picked];
+            return `
+                <p class="text-base sm:text-lg leading-relaxed text-slate-800">${escapeHtml(lesson.decision.situation)}</p>
+                <div class="space-y-3 mt-5" role="group" aria-label="Your choices">
+                    ${lesson.decision.choices.map((choice, i) => `
+                        <button type="button" onclick="chooseDecision(${i})" aria-pressed="${picked === i}"
+                                class="w-full text-left border-2 rounded-2xl px-4 py-3.5 bg-white text-slate-800 ${picked !== i ? 'border-slate-200 hover:border-[#0A66C2]' : choice.best ? 'border-emerald-500 bg-emerald-50' : 'border-amber-500 bg-amber-50'}">${escapeHtml(choice.text)}</button>`).join('')}
                 </div>
+                <div id="decisionFeedback" role="status" class="mt-4">${chosen ? `
+                    <div class="rounded-2xl p-4 ${chosen.best ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-950'}">
+                        <p class="font-semibold">${chosen.best ? 'Good choice.' : 'There is a stronger choice. Try another one.'}</p>
+                        <p class="mt-1">${escapeHtml(chosen.feedback)}</p>
+                    </div>` : ''}</div>
+                <div class="flex flex-wrap gap-2 mt-4">${chosen
+                    ? guideChipHTML('Discuss this with my guide', 'discussDecision()')
+                    : guideChipHTML('Give me a hint', "askGuide('hint', 'Give me a hint.')")}</div>`;
+        }
+
+        function taskStepHTML(step) {
+            return `
+                <p class="text-base sm:text-lg leading-relaxed text-slate-800">${lessonHtml(step.text)}</p>
+                <label for="taskInput" class="block font-semibold text-sm text-slate-800 mt-6">Your work</label>
+                <p class="text-sm text-slate-600 mt-1">Write your answer or your notes. If you made something outside this page, describe it here. Leave out real people's private details.</p>
+                <textarea id="taskInput" rows="8" maxlength="3000" oninput="saveTaskDraft(this.value)" class="w-full mt-2 border-2 rounded-2xl p-4 text-base bg-white focus:outline-none focus:ring-2 focus:ring-[#0A66C2]">${escapeHtml(readTaskDraft())}</textarea>
+                <div class="flex flex-wrap items-center gap-3 mt-3">
+                    <button type="button" onclick="submitTask(true)" class="px-5 py-3 bg-[#0A66C2] text-white rounded-2xl text-sm font-semibold">Save and get feedback</button>
+                    <button type="button" onclick="submitTask(false)" class="px-5 py-3 border bg-white rounded-2xl text-sm font-semibold text-slate-700">Save only</button>
+                </div>
+                <p id="taskStatus" role="status" class="text-sm text-slate-600 mt-2">${lessonWork(currentLessonId).task ? 'Saved to your account.' : ''}</p>`;
+        }
+
+        function recallStepHTML() {
+            return `
+                <p class="text-slate-700">Say the missing word, then tap the card to check.</p>
+                <div id="lessonReviewCards" class="mt-4 space-y-3"></div>
                 <div class="mt-6 bg-white border rounded-2xl p-4">
-                    <h5 class="font-semibold text-sm mb-2">Key Takeaways</h5>
-                    <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
-                        ${lesson.keyTakeaways.map((k) => `<li>${k}</li>`).join('')}
-                    </ul>
+                    <label for="teachBackInput" class="block font-semibold text-sm">Teach it back in your own words</label>
+                    <p class="text-sm text-slate-600 mt-1">Write 3 to 5 sentences. Your guide will tell you what is clear and what is missing.</p>
+                    <textarea id="teachBackInput" rows="4" maxlength="1200" class="w-full mt-2 border rounded-xl px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-[#0A66C2]"></textarea>
+                    <button type="button" onclick="submitTeachBack()" class="mt-2 px-4 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-semibold">Check my understanding</button>
+                    <p id="teachBackStatus" role="status" class="text-sm text-amber-800 mt-2"></p>
                 </div>
-                <div class="mt-6 bg-gradient-to-br from-blue-50 to-white border border-blue-200 rounded-2xl p-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <div>
-                            <p class="font-semibold text-[#0A66C2]"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Agentic Learning Lab</p>
-                            <p class="text-xs text-slate-500 mt-1">Get lesson-grounded help, then test what you can explain without looking.</p>
-                        </div>
-                        <button onclick="readCurrentLessonAloud()" class="px-3 py-2 bg-white border rounded-xl text-xs font-semibold text-slate-600 hover:border-[#0A66C2]">
-                            <i class="fa-solid fa-volume-high mr-1"></i> Read Aloud
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4">
-                        <button onclick="runCourseCoach('explain')" class="px-3 py-2.5 bg-[#0A66C2] text-white rounded-xl text-xs font-semibold">Explain Simply</button>
-                        <button onclick="runCourseCoach('example')" class="px-3 py-2.5 bg-white border border-blue-200 text-[#0A66C2] rounded-xl text-xs font-semibold">Give an Example</button>
-                        <button onclick="runCourseCoach('practice')" class="px-3 py-2.5 bg-white border border-blue-200 text-[#0A66C2] rounded-xl text-xs font-semibold">Practice Me</button>
-                        <button onclick="runCourseCoach('plan')" class="px-3 py-2.5 bg-white border border-blue-200 text-[#0A66C2] rounded-xl text-xs font-semibold">Build My Plan</button>
-                    </div>
-                    <div class="flex flex-col sm:flex-row gap-2 mt-3">
-                        <input id="coachQuestionInput" maxlength="1200" class="flex-1 border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A66C2]" placeholder="Ask a question about this lesson...">
-                        <button onclick="runCourseCoach('ask')" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold">
-                            <i class="fa-solid fa-paper-plane mr-1"></i> Ask Coach
-                        </button>
-                    </div>
-                    <div class="mt-3 flex flex-col sm:flex-row gap-2">
-                        <button type="button" onclick="runLessonReasoning()" class="px-4 py-2 bg-indigo-700 text-white rounded-xl text-xs font-semibold">Advanced Reasoning (DeepSeek)</button>
-                        <label class="px-4 py-2 bg-white border border-blue-200 rounded-xl text-xs font-semibold cursor-pointer">Explain an Image (Gemini)
-                            <input type="file" id="lessonImageInput" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="runLessonVision(this)">
-                        </label>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-2">Image uploads are sent to an AI provider for explanation. Do not upload personal documents or sensitive information. Maximum 2 MB.</p>
-                    <div id="courseCoachOutput" class="hidden mt-4 bg-white border rounded-xl p-4 text-sm text-slate-700 whitespace-pre-wrap leading-relaxed" aria-live="polite"></div>
-                    <div class="mt-4 border-t border-blue-100 pt-4">
-                        <label for="teachBackInput" class="block text-sm font-semibold text-slate-700">Teach it back in your own words</label>
-                        <p class="text-xs text-slate-500 mt-1">Write 3–5 sentences. The coach will identify what you understand and what to revisit.</p>
-                        <textarea id="teachBackInput" rows="3" maxlength="1200" class="w-full mt-2 border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A66C2]" placeholder="The main idea of this lesson is..."></textarea>
-                        <button onclick="runCourseCoach('teach_back')" class="mt-2 px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold">
-                            <i class="fa-solid fa-microscope mr-1"></i> Evaluate My Understanding
-                        </button>
-                    </div>
-                </div>
-                <div class="mt-4 grid lg:grid-cols-2 gap-4">
-                    <div class="bg-white border rounded-2xl p-4">
-                        <label for="lessonNotesInput" class="font-semibold text-sm"><i class="fa-solid fa-note-sticky text-amber-500 mr-1"></i> My Lesson Notes</label>
-                        <textarea id="lessonNotesInput" rows="5" oninput="saveLessonNote(this.value)" class="w-full mt-2 border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A66C2]" placeholder="Write examples, questions, or action points..."></textarea>
-                        <p id="lessonNotesStatus" class="text-xs text-slate-400 mt-1">Saved privately on this device.</p>
-                    </div>
-                    <div class="bg-white border rounded-2xl p-4">
-                        <p class="font-semibold text-sm"><i class="fa-solid fa-layer-group text-purple-500 mr-1"></i> Smart Review Cards</p>
-                        <p class="text-xs text-slate-500 mt-1">Recall first, reveal the answer, then rate yourself for spaced review.</p>
-                        <div id="lessonReviewCards" class="mt-3 space-y-3"></div>
-                    </div>
-                </div>
-                <button onclick="toggleLessonComplete('${lesson.id}')"
-                        class="mt-6 px-6 py-3 rounded-2xl font-semibold text-sm ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-[#0A66C2] text-white'}">
-                    <i class="fa-solid ${done ? 'fa-check' : 'fa-circle-check'} mr-2"></i>${done ? 'Completed' : 'Mark Complete'}
-                </button>`;
-            hydrateLessonTools(lesson);
+                <details class="mt-4 bg-white border rounded-2xl p-4">
+                    <summary class="cursor-pointer font-semibold text-sm">My notes</summary>
+                    <label for="lessonNotesInput" class="sr-only">My notes</label>
+                    <textarea id="lessonNotesInput" rows="4" oninput="saveLessonNote(this.value)" class="w-full mt-2 border rounded-xl px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-[#0A66C2]"></textarea>
+                    <p id="lessonNotesStatus" class="text-xs text-slate-600 mt-1">Kept on this device only.</p>
+                </details>`;
+        }
+
+        function stepBodyHTML(step, lesson) {
+            if (step.kind === 'decide') return decideStepHTML(lesson);
+            if (step.kind === 'task') return taskStepHTML(step);
+            if (step.kind === 'recall') return recallStepHTML();
+            return readStepHTML(step);
+        }
+        const STEP_HEADINGS = { read: '', decide: 'What would you do?', task: 'Your task', recall: 'What do you remember?' };
+
+        function renderLessonPanel(mod, lesson) {
+            const steps = lessonSteps(lesson);
+            classroomStep = Math.max(0, Math.min(classroomStep, steps.length - 1));
+            const step = steps[classroomStep];
+            const last = classroomStep === steps.length - 1;
+            showPanel(`
+                <p class="text-xs font-bold uppercase tracking-wide text-[#0A66C2]">${lessonHtml(mod.title)}</p>
+                <h4 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">${lessonHtml(lesson.title)}</h4>
+                <ol class="flex gap-1.5 mt-4" aria-label="Steps in this lesson">
+                    ${steps.map((s, i) => `<li class="flex-1"><button type="button" onclick="goToStep(${i})" class="w-full py-2" aria-label="Step ${i + 1}: ${s.name}" ${i === classroomStep ? 'aria-current="step"' : ''}><span class="block h-1.5 rounded-full ${i < classroomStep ? 'bg-emerald-500' : i === classroomStep ? 'bg-[#0A66C2]' : 'bg-slate-300'}"></span></button></li>`).join('')}
+                </ol>
+                <p class="text-sm text-slate-600 mt-1">Step ${classroomStep + 1} of ${steps.length}: ${step.name}</p>
+                <section class="mt-6">
+                    ${STEP_HEADINGS[step.kind] ? `<h5 class="text-xl font-semibold mb-3">${STEP_HEADINGS[step.kind]}</h5>` : ''}
+                    ${stepBodyHTML(step, lesson)}
+                </section>
+                <div class="flex items-center gap-3 mt-8 pt-5 border-t">
+                    <button type="button" onclick="goToStep(${classroomStep - 1})" ${classroomStep ? '' : 'disabled'} class="px-4 py-3 border bg-white rounded-2xl text-sm font-semibold text-slate-700 disabled:opacity-40">Back</button>
+                    <button type="button" onclick="toggleGuide(true)" class="xl:hidden px-4 py-3 border border-blue-200 bg-blue-50 text-[#07408a] rounded-2xl text-sm font-semibold">Ask guide</button>
+                    <button type="button" id="lessonNextBtn" onclick="${last ? 'finishLesson()' : `goToStep(${classroomStep + 1})`}" class="ml-auto px-6 py-3 rounded-2xl text-sm font-semibold text-white ${last ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-[#0A66C2] hover:bg-[#07408a]'}">${last ? (isLessonComplete(lesson.id) ? 'Continue' : 'Finish lesson') : 'Next'}</button>
+                </div>`);
+            if (step.kind === 'recall') hydrateLessonTools(lesson);
+            renderGuideChips();
+        }
+
+        function goToStep(step) {
+            const active = activeLesson();
+            if (!active) return;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            classroomStep = step;
+            renderLessonPanel(active.mod, active.lesson);
         }
 
         function selectLesson(modId, lessonId) {
+            const mod = currentCourse.modules.find((m) => m.id === modId);
+            const lesson = mod.lessons.find((l) => l.id === lessonId);
             currentModuleId = modId;
             currentLessonId = lessonId;
             currentQuizModuleId = null;
-            const mod = currentCourse.modules.find((m) => m.id === modId);
-            const lesson = mod.lessons.find((l) => l.id === lessonId);
+            classroomStep = 0;
             renderSidebar();
             updateProgressBar();
             renderLessonPanel(mod, lesson);
         }
 
+        function selectProject() {
+            currentLessonId = null;
+            currentQuizModuleId = null;
+            renderSidebar();
+            renderCapstonePanel();
+            showPanel('', 'project');
+            renderGuideChips();
+        }
+
+        async function saveWork(lessonId, work) {
+            Object.assign(lessonWork(lessonId), work);
+            await apiRequest(`/api/courses/${currentCourse.id}/lessons/${lessonId}/work`, { method: 'POST', body: JSON.stringify(work) });
+        }
+
+        function chooseDecision(choice) {
+            const active = activeLesson();
+            saveWork(active.lesson.id, { choice }).catch(() => { /* practice only: the feedback still shows */ });
+            const scroller = document.getElementById('classroomScroll');
+            const top = scroller.scrollTop;
+            renderLessonPanel(active.mod, active.lesson);
+            scroller.scrollTop = top;
+            const pressed = document.querySelector('#courseMainPanel [aria-pressed="true"]');
+            if (pressed) pressed.focus({ preventScroll: true });
+            document.getElementById('decisionFeedback').scrollIntoView({ block: 'nearest' });
+        }
+
+        function discussDecision() {
+            const { lesson } = activeLesson();
+            const chosen = lesson.decision.choices[lessonWork(lesson.id).choice];
+            askGuide('ask', `I chose “${chosen.text}”. When would this be the right choice, and when would it not?`);
+        }
+
+        async function submitTask(withFeedback) {
+            const { lesson } = activeLesson();
+            const status = document.getElementById('taskStatus');
+            const task = document.getElementById('taskInput').value.trim();
+            if (task.length < 20) {
+                status.textContent = 'Write a little more first: at least 20 characters.';
+                return;
+            }
+            status.textContent = 'Saving...';
+            try {
+                await saveWork(lesson.id, { task });
+                status.textContent = 'Saved to your account.';
+            } catch (err) {
+                status.textContent = 'Not saved to your account. Your draft is still on this device. Check your connection and try again.';
+            }
+            if (withFeedback) askGuide('task_review', 'Please review my work on this task.', task);
+        }
+
+        function submitTeachBack() {
+            const text = document.getElementById('teachBackInput').value.trim();
+            const status = document.getElementById('teachBackStatus');
+            status.textContent = text.length < 20 ? 'Write a little more first: at least 20 characters.' : '';
+            if (text.length >= 20) askGuide('teach_back', text);
+        }
+
+        // Where to go once this lesson is done.
+        function nextInCourse() {
+            const mod = currentCourse.modules.find((m) => m.id === currentModuleId);
+            const quizTaken = (m) => (currentCourse._progress.quizResults[m.quiz.id] || {}).passed;
+            const moduleDone = mod.lessons.every((l) => isLessonComplete(l.id));
+            if (currentLessonId && moduleDone && !quizTaken(mod)) return { label: 'Take the module quiz', open: () => selectQuiz(mod.id), title: `Quiz: ${mod.title}` };
+            const all = courseLessons();
+            const from = all.findIndex(({ lesson }) => lesson.id === (currentLessonId || mod.lessons[mod.lessons.length - 1].id));
+            const next = [...all.slice(from + 1), ...all.slice(0, from)].find(({ lesson }) => !isLessonComplete(lesson.id));
+            if (next) return { label: 'Next lesson', open: () => selectLesson(next.mod.id, next.lesson.id), title: next.lesson.title };
+            const quiz = currentCourse.modules.find((m) => !quizTaken(m));
+            if (quiz && quiz.id !== currentQuizModuleId) return { label: 'Take the next quiz', open: () => selectQuiz(quiz.id), title: `Quiz: ${quiz.title}` };
+            if (currentCourse.capstone || currentCourse.isCertified) return { label: 'See how to finish the course', open: selectProject, title: 'Final project and certificate' };
+            return null;
+        }
+
+        async function finishLesson() {
+            const { lesson } = activeLesson();
+            const wasDone = isLessonComplete(lesson.id);
+            let synced = true;
+            if (!wasDone) synced = await setLessonComplete(lesson.id, true);
+            if (!currentCourse || currentLessonId !== lesson.id) return;
+            const next = nextInCourse();
+            if (wasDone && next) {
+                next.open();
+                return;
+            }
+            const all = courseLessons();
+            const done = all.filter((item) => isLessonComplete(item.lesson.id)).length;
+            showPanel(`
+                <div class="text-center py-8">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500 text-white text-3xl flex items-center justify-center" aria-hidden="true">✓</div>
+                    <h4 class="text-2xl font-semibold mt-4">${done === all.length ? 'You finished every lesson' : 'Lesson finished'}</h4>
+                    <p class="text-slate-600 mt-2">${lessonHtml(lesson.title)}</p>
+                    <p class="text-slate-600 mt-1">${done} of ${all.length} lessons done.</p>
+                    ${synced ? '' : '<p class="text-amber-800 mt-3">This is saved on this device only. Check your connection, then open the lesson and finish it again, so that it counts towards your certificate.</p>'}
+                </div>
+                ${next ? `<button type="button" onclick="nextInCourse().open()" class="w-full text-left bg-white border-2 border-[#0A66C2] rounded-2xl p-5 hover:bg-blue-50">
+                    <span class="block text-sm font-semibold text-[#0A66C2]">${next.label}</span>
+                    <span class="block text-lg font-semibold mt-1">${lessonHtml(next.title)}</span>
+                </button>` : ''}
+                <div class="flex flex-wrap gap-3 mt-4">
+                    <button type="button" onclick="goToStep(0)" class="px-4 py-3 border bg-white rounded-2xl text-sm font-semibold text-slate-700">Read it again</button>
+                    <button type="button" onclick="undoLessonComplete('${lesson.id}')" class="px-4 py-3 text-sm font-semibold text-slate-600 underline">Mark as not finished</button>
+                </div>`);
+            guideSay(done === all.length
+                ? 'You have finished every lesson. Your final project is where it all comes together. Tell me what you plan to make, and I will help you to start.'
+                : `Well done. In one sentence, what will you do differently after “${lessonText(lesson.title)}”?`);
+        }
+
+        async function undoLessonComplete(lessonId) {
+            await setLessonComplete(lessonId, false);
+            goToStep(0);
+        }
+
+        // Returns false when the change reached this device but not the server.
+        async function setLessonComplete(lessonId, completed) {
+            const course = currentCourse;
+            const progress = course._progress;
+            progress.completedLessons = progress.completedLessons.filter((id) => id !== lessonId);
+            if (completed) progress.completedLessons.push(lessonId);
+            setLocalCourseProgress(course.id, progress);
+            updateProgressBar();
+            renderSidebar();
+            renderCapstonePanel();
+            try {
+                await apiRequest(`/api/courses/${course.id}/lessons/${lessonId}/complete`, { method: 'POST', body: JSON.stringify({ completed }) });
+                return true;
+            } catch (err) {
+                if (err.status === 402) showUpgradePrompt(err.message);
+                return false;
+            }
+        }
+
+        // ── Module quiz: one question at a time, marked together at the end ──
         function renderQuizPanel(mod) {
-            const quiz = mod.quiz;
-            document.getElementById('courseMainPanel').innerHTML = `
-                <h4 class="text-xl font-semibold mb-4">Module Quiz: ${mod.title}</h4>
-                <form id="quizForm" onsubmit="return handleQuizSubmit(event, '${quiz.id}')">
-                    ${quiz.questions.map((q, qi) => `
-                        <div class="mb-6">
-                            <p class="font-medium text-sm mb-2">${qi + 1}. ${q.question}</p>
-                            <div class="space-y-2">
+            const questions = mod.quiz.questions;
+            quizStep = 0;
+            showPanel(`
+                <p class="text-xs font-bold uppercase tracking-wide text-[#0A66C2]">Module quiz</p>
+                <h4 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">${lessonHtml(mod.title)}</h4>
+                <p id="quizCount" class="text-sm text-slate-600 mt-2" role="status"></p>
+                <form id="quizForm" class="mt-5" onsubmit="return handleQuizSubmit(event, '${mod.quiz.id}')">
+                    ${questions.map((q, qi) => `
+                        <fieldset data-question="${qi}" class="hidden">
+                            <legend class="text-lg font-semibold leading-snug">${lessonHtml(q.question)}</legend>
+                            <div class="space-y-3 mt-4">
                                 ${q.options.map((opt, oi) => `
-                                    <label class="flex items-center gap-x-2 text-sm bg-white border rounded-xl px-3 py-2 cursor-pointer">
-                                        <input type="radio" name="q-${qi}" value="${oi}" required>
-                                        <span>${opt}</span>
+                                    <label class="flex items-start gap-x-3 text-base bg-white border-2 border-slate-200 rounded-2xl px-4 py-3.5 cursor-pointer hover:border-[#0A66C2] has-[:checked]:border-[#0A66C2] has-[:checked]:bg-blue-50">
+                                        <input type="radio" name="q-${qi}" value="${oi}" class="mt-1.5" onchange="updateQuizButtons()">
+                                        <span>${lessonHtml(opt)}</span>
                                     </label>`).join('')}
                             </div>
-                        </div>`).join('')}
-                    <button type="submit" class="px-6 py-3 bg-[#0A66C2] text-white font-semibold rounded-2xl text-sm">
-                        Submit Quiz
-                    </button>
+                        </fieldset>`).join('')}
+                    <div class="flex items-center gap-3 mt-8 pt-5 border-t">
+                        <button type="button" id="quizBackBtn" onclick="goToQuestion(quizStep - 1)" class="px-4 py-3 border bg-white rounded-2xl text-sm font-semibold text-slate-700 disabled:opacity-40">Back</button>
+                        <button type="button" id="quizNextBtn" onclick="goToQuestion(quizStep + 1)" class="ml-auto px-6 py-3 bg-[#0A66C2] text-white font-semibold rounded-2xl text-sm disabled:opacity-40">Next question</button>
+                        <button type="submit" id="quizSubmitBtn" class="hidden ml-auto px-6 py-3 bg-emerald-600 text-white font-semibold rounded-2xl text-sm disabled:opacity-40">See my result</button>
+                    </div>
                 </form>
-                <div id="quizResult" class="mt-6"></div>`;
+                <div id="quizResult" class="mt-6"></div>`);
+            goToQuestion(0);
+            renderGuideChips();
+        }
+
+        function goToQuestion(step) {
+            const fields = [...document.querySelectorAll('#quizForm fieldset')];
+            quizStep = Math.max(0, Math.min(step, fields.length - 1));
+            fields.forEach((field, i) => field.classList.toggle('hidden', i !== quizStep));
+            document.getElementById('quizCount').textContent = `Question ${quizStep + 1} of ${fields.length}`;
+            updateQuizButtons();
+        }
+
+        function updateQuizButtons() {
+            const fields = document.querySelectorAll('#quizForm fieldset');
+            const last = quizStep === fields.length - 1;
+            const answered = Boolean(fields[quizStep].querySelector('input:checked'));
+            const next = document.getElementById('quizNextBtn');
+            const submit = document.getElementById('quizSubmitBtn');
+            document.getElementById('quizBackBtn').disabled = quizStep === 0;
+            next.classList.toggle('hidden', last);
+            submit.classList.toggle('hidden', !last);
+            next.disabled = !answered;
+            submit.disabled = !answered;
         }
 
         function selectQuiz(modId) {
@@ -3477,9 +3805,8 @@
             return lesson ? { mod, lesson } : null;
         }
 
-        function lessonStorageId() {
-            return currentCourse && currentLessonId ? `${currentCourse.id}:${currentLessonId}` : null;
-        }
+        // Notes written before accounts were kept apart used this shorter key.
+        function oldLessonStorageId() { return `${currentCourse.id}:${currentLessonId}`; }
 
         function saveLessonNote(value) {
             const id = lessonStorageId();
@@ -3491,46 +3818,55 @@
             if (status) status.textContent = 'Saved just now on this device.';
         }
 
+        // Hides the longest word of a key idea, so the learner has to recall it.
+        function clozeHTML(takeaway, reveal) {
+            const text = lessonText(takeaway);
+            const words = text.match(/[\p{L}][\p{L}'’-]{4,}/gu) || [];
+            const target = words.reduce((best, word) => (word.length > best.length ? word : best), '');
+            if (!target) return escapeHtml(text);
+            const at = text.indexOf(target);
+            return escapeHtml(text.slice(0, at))
+                + (reveal ? `<strong class="text-emerald-700">${escapeHtml(target)}</strong>` : '<span class="inline-block w-24 border-b-2 border-slate-500" aria-label="missing word">&nbsp;</span>')
+                + escapeHtml(text.slice(at + target.length));
+        }
+
         function hydrateLessonTools(lesson) {
             const id = lessonStorageId();
             const notes = readLocalObject(lessonNotesStoreKey());
+            const note = notes[id] || notes[oldLessonStorageId()];
             const notesInput = document.getElementById('lessonNotesInput');
-            if (notesInput) notesInput.value = (notes[id] && notes[id].value) || '';
+            if (notesInput) notesInput.value = (note && note.value) || '';
 
             const container = document.getElementById('lessonReviewCards');
             if (!container) return;
-            const takeaways = (lesson.keyTakeaways || []).slice(0, 5);
-            if (!takeaways.length) {
-                container.innerHTML = '<p class="text-xs text-slate-400">Review cards will appear when this lesson has key takeaways.</p>';
-                return;
-            }
             const review = readLocalObject(lessonReviewStoreKey());
-            container.innerHTML = takeaways.map((takeaway, index) => {
-                const cardId = `${id}:${index}`;
-                const state = review[cardId] || { level: 0, dueAt: null };
-                const dueLabel = !state.dueAt || new Date(state.dueAt) <= new Date()
-                    ? 'Due now'
-                    : `Review ${new Date(state.dueAt).toLocaleDateString()}`;
+            container.innerHTML = (lesson.keyTakeaways || []).slice(0, 5).map((takeaway, index) => {
+                const state = review[`${id}:${index}`];
+                const dueLabel = !state ? '' : new Date(state.dueAt) <= new Date()
+                    ? 'Review now' : `Review again on ${new Date(state.dueAt).toLocaleDateString()}`;
                 return `
-                    <div class="border rounded-xl p-3">
-                        <button onclick="flipReviewCard(${index})" class="w-full text-left">
-                            <span class="text-[10px] font-bold uppercase tracking-wide text-purple-600">Card ${index + 1} · ${dueLabel}</span>
-                            <p class="text-sm font-medium mt-1">Can you explain key idea ${index + 1} without looking?</p>
+                    <div class="bg-white border-2 rounded-2xl p-4">
+                        <button type="button" onclick="flipReviewCard(${index})" aria-expanded="false" id="reviewCard-${index}" class="w-full text-left text-base leading-relaxed">
+                            <span data-front>${clozeHTML(takeaway, false)}</span><span data-back class="hidden">${clozeHTML(takeaway, true)}</span>
                         </button>
-                        <div id="reviewAnswer-${index}" class="hidden mt-3 pt-3 border-t">
-                            <p class="text-sm text-slate-600">${escapeHtml(takeaway)}</p>
+                        <div id="reviewAnswer-${index}" class="hidden">
                             <div class="flex gap-2 mt-3">
-                                <button onclick="rateReviewCard(${index}, false)" class="px-3 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold">Again</button>
-                                <button onclick="rateReviewCard(${index}, true)" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-semibold">Got It</button>
+                                <button type="button" onclick="rateReviewCard(${index}, true)" class="px-4 py-2 bg-emerald-100 text-emerald-800 rounded-xl text-sm font-semibold">I knew it</button>
+                                <button type="button" onclick="rateReviewCard(${index}, false)" class="px-4 py-2 bg-amber-100 text-amber-900 rounded-xl text-sm font-semibold">Show it again soon</button>
                             </div>
                         </div>
+                        ${dueLabel ? `<p class="text-xs text-slate-600 mt-2">${dueLabel}</p>` : ''}
                     </div>`;
             }).join('');
         }
 
         function flipReviewCard(index) {
-            const answer = document.getElementById(`reviewAnswer-${index}`);
-            if (answer) answer.classList.toggle('hidden');
+            const card = document.getElementById(`reviewCard-${index}`);
+            const open = card.getAttribute('aria-expanded') !== 'true';
+            card.setAttribute('aria-expanded', String(open));
+            card.querySelector('[data-front]').classList.toggle('hidden', open);
+            card.querySelector('[data-back]').classList.toggle('hidden', !open);
+            document.getElementById(`reviewAnswer-${index}`).classList.toggle('hidden', !open);
         }
 
         function rateReviewCard(index, remembered) {
@@ -3547,7 +3883,9 @@
                 dueAt: new Date(Date.now() + intervalDays * 24 * 60 * 60 * 1000).toISOString(),
             };
             localStorage.setItem(lessonReviewStoreKey(), JSON.stringify(review));
+            const typed = document.getElementById('teachBackInput').value;
             hydrateLessonTools(active.lesson);
+            document.getElementById('teachBackInput').value = typed;
         }
 
         function readCurrentLessonAloud() {
@@ -3561,155 +3899,225 @@
                 window.speechSynthesis.cancel();
                 return;
             }
-            const holder = document.createElement('div');
-            holder.innerHTML = [active.lesson.title, ...(active.lesson.content || []), ...(active.lesson.keyTakeaways || [])].join('. ');
-            const speech = new SpeechSynthesisUtterance(holder.textContent || holder.innerText || '');
+            const step = lessonSteps(active.lesson)[classroomStep];
+            const speech = new SpeechSynthesisUtterance(lessonText(step.text || active.lesson.title));
             speech.rate = 0.95;
             window.speechSynthesis.speak(speech);
         }
 
-        async function runLessonReasoning() {
-            const output = document.getElementById('courseCoachOutput');
-            const active = activeLesson();
-            if (!output || !active || !currentCourse) return;
-            const question = document.getElementById('coachQuestionInput').value.trim();
-            if (question.length < 3 || question.length > 2000) {
-                output.classList.remove('hidden');
-                output.textContent = 'Enter a question about this lesson (3–2000 characters).';
-                return;
-            }
-            output.classList.remove('hidden');
-            output.textContent = 'Working through your question...';
-            try {
-                const result = await apiRequest(`/api/courses/${encodeURIComponent(currentCourse.id)}/reason`, {
-                    method: 'POST', body: JSON.stringify({ lessonId: active.lesson.id, question })
+        // ── AI guide ──
+        function scrollGuide() {
+            const log = document.getElementById('courseCoachOutput');
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Guide replies are plain text. Only **bold** and list lines are formatted.
+        function guideTextHTML(text) {
+            const bold = (line) => escapeHtml(line).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            return String(text).split(/\n{2,}/).map((block) => {
+                let html = '';
+                let list = [];
+                const flush = () => { if (list.length) html += `<ul class="list-disc pl-5 space-y-1">${list.map((line) => `<li>${bold(line)}</li>`).join('')}</ul>`; list = []; };
+                block.split('\n').forEach((line) => {
+                    const bullet = line.match(/^\s*[-•*]\s+(.*)/);
+                    if (bullet) { list.push(bullet[1]); return; }
+                    flush();
+                    if (line.trim()) html += `<p>${bold(line)}</p>`;
                 });
-                output.textContent = result.answer;
+                flush();
+                return html;
+            }).join('');
+        }
+
+        function renderGuide() {
+            const log = document.getElementById('courseCoachOutput');
+            log.innerHTML = guideChat.map((message) => message.role === 'user'
+                ? `<div class="ml-8 bg-[#0A66C2] text-white rounded-2xl rounded-br-md px-4 py-3 whitespace-pre-wrap [overflow-wrap:anywhere]"><span class="sr-only">You: </span>${escapeHtml(message.text)}</div>`
+                : `<div class="mr-4 bg-slate-100 text-slate-800 rounded-2xl rounded-bl-md px-4 py-3 space-y-2 leading-relaxed [overflow-wrap:anywhere]"><span class="sr-only">Guide: </span>${guideTextHTML(message.text)}
+                    ${message.note ? `<p class="text-xs text-slate-600">${escapeHtml(message.note)}</p>` : ''}
+                    ${(message.actions || []).map((action) => `<button type="button" data-guide-action="${escapeAttr(action.type)}" data-target="${escapeAttr(action.targetId)}" class="block w-full text-left bg-white border border-[#0A66C2] text-[#0A66C2] rounded-xl px-3 py-2 font-semibold">${escapeHtml(action.label)}</button>`).join('')}</div>`).join('')
+                + (guideBusy ? '<div class="mr-4 bg-slate-100 text-slate-600 rounded-2xl px-4 py-3 animate-pulse">Your guide is thinking...</div>' : '');
+            document.getElementById('guideSendBtn').disabled = guideBusy;
+            scrollGuide();
+        }
+        document.getElementById('courseCoachOutput').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-guide-action]');
+            if (!button || !currentCourse) return;
+            const target = button.dataset.target;
+            const mod = currentCourse.modules.find((m) => m.id === target || m.lessons.some((l) => l.id === target));
+            if (!mod) return;
+            if (button.dataset.guideAction === 'open_quiz') selectQuiz(mod.id);
+            else selectLesson(mod.id, target);
+            if (!window.matchMedia('(min-width: 1280px)').matches) toggleGuide(false);
+        });
+
+        function guideSay(text, note, actions) {
+            guideChat.push({ role: 'assistant', text, note, actions });
+            renderGuide();
+        }
+
+        function welcomeGuide() {
+            const user = authUser();
+            const name = user && user.name ? `, ${user.name.split(' ')[0]}` : '';
+            const all = courseLessons();
+            const done = all.filter(({ lesson }) => isLessonComplete(lesson.id)).length;
+            guideChat = [];
+            guideSay(done
+                ? `Welcome back${name}. You have finished ${done} of ${all.length} lessons. Ask me anything about this course, or ask me to test you on what you learned last time.`
+                : `Hello${name}. I am your AI guide for this course. I can explain a lesson, test you, plan your week and review your work. What do you hope to do with this skill?`);
+        }
+
+        function renderGuideChips() {
+            const active = activeLesson();
+            document.getElementById('guideContext').textContent = active ? `Lesson: ${lessonText(active.lesson.title)}` : currentQuizModuleId ? 'Module quiz' : 'Final project';
+            document.getElementById('guideChips').innerHTML = active
+                ? guideChipHTML('Test me', "askGuide('practice', 'Test me on this lesson.')")
+                    + guideChipHTML('Example', "askGuide('example', 'Give me an example.')")
+                    + guideChipHTML('Plan my week', "askGuide('plan', 'Plan my week.')")
+                : guideChipHTML('Plan my week', "askGuide('plan', 'Plan my week.')");
+        }
+
+        // The guide always answers from a lesson. In a quiz or the project, use the nearest one.
+        function guideLesson() {
+            const active = activeLesson();
+            if (active) return active.lesson;
+            const mod = currentCourse.modules.find((m) => m.id === currentModuleId) || currentCourse.modules[0];
+            return mod.lessons[mod.lessons.length - 1];
+        }
+
+        // `shown` is the learner's message. `detail` is longer text sent with it, such as a task answer.
+        async function askGuide(action, shown, detail) {
+            if (guideBusy || !currentCourse) { toggleGuide(true); return; }
+            const course = currentCourse;
+            const chat = guideChat;
+            const history = chat.slice(-8).map(({ role, text }) => ({ role, text: text.slice(0, 1500) }));
+            chat.push({ role: 'user', text: shown });
+            guideBusy = true;
+            toggleGuide(true);
+            renderGuide();
+            try {
+                const data = await apiRequest(`/api/courses/${course.id}/coach`, {
+                    method: 'POST',
+                    body: JSON.stringify({ action, lessonId: guideLesson().id, question: detail || (['ask', 'teach_back'].includes(action) ? shown : ''), history }),
+                });
+                chat.push({ role: 'assistant', text: data.reply, actions: data.actions, note: data.mode === 'offline' ? 'Written from the course text, without AI.' : '' });
             } catch (err) {
-                output.textContent = err.message || 'Reasoning is temporarily unavailable.';
+                chat.push({ role: 'assistant', text: err.status === 401 ? 'Please log in again to use your guide.'
+                    : err.status === 429 ? 'You have asked a lot in a short time. Please wait a few minutes, then ask again.'
+                    : `I could not answer: ${err.message}` });
+                if (err.status === 401) openAuthModal('login');
+                if (err.status === 402) showUpgradePrompt(err.message);
+            } finally {
+                guideBusy = false;
+                if (chat === guideChat) renderGuide();
             }
+        }
+
+        function askAboutStep(action) {
+            const { lesson } = activeLesson();
+            const step = lessonSteps(lesson)[classroomStep];
+            askGuide(action, action === 'explain' ? 'Explain this part more simply.' : 'Show me an example of this.', lessonText(step.text).slice(0, 1200));
+        }
+
+        function submitGuideQuestion(event) {
+            if (event) event.preventDefault();
+            const input = document.getElementById('coachQuestionInput');
+            const question = input.value.trim();
+            if (!question || guideBusy) return false;
+            input.value = '';
+            askGuide('ask', question);
+            return false;
+        }
+        function guideInputKey(event) {
+            if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) submitGuideQuestion(event);
+        }
+
+        // Runs one of the guide's extra tools and puts the answer in the conversation.
+        async function runGuideTool(shown, request) {
+            const chat = guideChat;
+            chat.push({ role: 'user', text: shown });
+            guideBusy = true;
+            renderGuide();
+            try {
+                chat.push({ role: 'assistant', text: (await request()).answer });
+            } catch (err) {
+                chat.push({ role: 'assistant', text: err.message || 'This tool is not available right now.' });
+            } finally {
+                guideBusy = false;
+                if (chat === guideChat) renderGuide();
+            }
+        }
+
+        async function runLessonReasoning() {
+            if (guideBusy || !currentCourse) return;
+            const input = document.getElementById('coachQuestionInput');
+            const question = input.value.trim();
+            if (question.length < 3) { guideSay('Type your question in the box first, then choose “Think longer about my question”.'); return; }
+            input.value = '';
+            await runGuideTool(question, () => apiRequest(`/api/courses/${encodeURIComponent(currentCourse.id)}/reason`, {
+                method: 'POST', body: JSON.stringify({ lessonId: guideLesson().id, question })
+            }));
         }
 
         async function runLessonVision(input) {
-            const output = document.getElementById('courseCoachOutput');
-            const active = activeLesson();
             const file = input.files && input.files[0];
-            if (!file || !output || !active || !currentCourse) return;
+            if (!file || guideBusy || !currentCourse) return;
             if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2000000) {
-                output.classList.remove('hidden');
-                output.textContent = 'Select a PNG, JPEG, or WebP image smaller than 2 MB.';
+                guideSay('Choose a PNG, JPEG or WebP picture smaller than 2 MB.');
                 input.value = '';
                 return;
             }
-            const question = document.getElementById('coachQuestionInput').value.trim() || 'Explain this educational image in the context of my lesson.';
-            output.classList.remove('hidden');
-            output.textContent = 'Interpreting the educational image...';
-            try {
+            const box = document.getElementById('coachQuestionInput');
+            const question = box.value.trim().slice(0, 1000) || 'Explain this picture and connect it to my lesson.';
+            box.value = '';
+            await runGuideTool(`${question} (picture: ${file.name})`, async () => {
                 const image = await new Promise((resolve, reject) => {
                     const reader = new FileReader();
-                    reader.onerror = () => reject(new Error('Could not read the image.'));
+                    reader.onerror = () => reject(new Error('Could not read the picture.'));
                     reader.onload = () => resolve(String(reader.result).split(',')[1]);
                     reader.readAsDataURL(file);
                 });
-                const result = await apiRequest(`/api/courses/${encodeURIComponent(currentCourse.id)}/vision`, {
-                    method: 'POST', body: JSON.stringify({ lessonId: active.lesson.id, question, mimeType: file.type, image })
+                return apiRequest(`/api/courses/${encodeURIComponent(currentCourse.id)}/vision`, {
+                    method: 'POST', body: JSON.stringify({ lessonId: guideLesson().id, question, mimeType: file.type, image })
                 });
-                output.textContent = result.answer;
-            } catch (err) {
-                output.textContent = err.message || 'Image interpretation is temporarily unavailable.';
-            } finally { input.value = ''; }
-        }
-
-        async function runCourseCoach(action) {
-            const output = document.getElementById('courseCoachOutput');
-            const active = activeLesson();
-            if (!output || !active) return;
-            let question = '';
-            if (action === 'teach_back') {
-                question = document.getElementById('teachBackInput').value.trim();
-                if (question.length < 20) {
-                    output.classList.remove('hidden');
-                    output.textContent = 'Write at least 20 characters so the coach has enough to evaluate.';
-                    return;
-                }
-            } else if (action === 'ask') {
-                question = document.getElementById('coachQuestionInput').value.trim();
-                if (question.length < 3) {
-                    output.classList.remove('hidden');
-                    output.textContent = 'Write a question about this lesson first.';
-                    return;
-                }
-            }
-            output.classList.remove('hidden');
-            output.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Your course coach is working with this lesson...';
-            try {
-                const data = await apiRequest(`/api/courses/${currentCourse.id}/coach`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        action,
-                        lessonId: active.lesson.id,
-                        question,
-                    }),
-                });
-                output.textContent = data.reply + (data.mode === 'offline'
-                    ? '\n\nOffline coach mode: this answer was generated from the verified course content without using paid AI.'
-                    : '');
-            } catch (err) {
-                if (err.status === 401) {
-                    output.textContent = 'Please log in to use the Course Coach.';
-                    openAuthModal('login');
-                    return;
-                }
-                if (err.status === 402) {
-                    output.textContent = err.message;
-                    showUpgradePrompt(err.message);
-                    return;
-                }
-                output.textContent = `The Course Coach could not respond: ${err.message}`;
-            }
-        }
-
-        async function toggleLessonComplete(lessonId) {
-            const progress = currentCourse._progress;
-            const completed = !progress.completedLessons.includes(lessonId);
-            if (completed) {
-                progress.completedLessons.push(lessonId);
-            } else {
-                progress.completedLessons = progress.completedLessons.filter((id) => id !== lessonId);
-            }
-            setLocalCourseProgress(currentCourse.id, progress);
-            updateProgressBar();
-            renderSidebar();
-            renderCapstonePanel();
-
-            const mod = currentCourse.modules.find((m) => m.lessons.some((l) => l.id === lessonId));
-            const lesson = mod.lessons.find((l) => l.id === lessonId);
-            renderLessonPanel(mod, lesson);
-
-            try {
-                await apiRequest(`/api/courses/${currentCourse.id}/lessons/${lessonId}/complete`, {
-                    method: 'POST',
-                    body: JSON.stringify({ completed }),
-                });
-            } catch (err) {
-                if (err.status === 402) showUpgradePrompt(err.message);
-                // otherwise best-effort sync; local progress already saved
-            }
+            });
+            input.value = '';
         }
 
         function renderQuizResults(data) {
             const pct = data.total > 0 ? Math.round((data.score / data.total) * 100) : 0;
+            const mod = currentCourse.modules.find((m) => m.id === currentQuizModuleId);
+            const next = data.passed ? nextInCourse() : null;
+            document.getElementById('quizForm').classList.add('hidden');
+            document.getElementById('quizCount').textContent = '';
             document.getElementById('quizResult').innerHTML = `
-                <div class="border rounded-2xl p-4 ${data.passed ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}">
-                    <p class="font-semibold mb-3">${data.passed ? 'Passed!' : 'Keep practicing'} — ${data.score}/${data.total} (${pct}%)</p>
+                <div class="rounded-2xl p-5 ${data.passed ? 'bg-emerald-50' : 'bg-amber-50'}">
+                    <p class="text-xl font-semibold">${data.passed ? 'Passed!' : 'Not yet. Read the reasons, then try again.'}</p>
+                    <p class="text-slate-700 mt-1">${data.score} of ${data.total} correct (${pct}%). You need 70% to pass.</p>
+                </div>
+                <div class="space-y-3 mt-4">
                     ${data.results.map((r, i) => `
-                        <div class="mb-3 text-sm">
-                            <p class="font-medium ${r.correct ? 'text-emerald-700' : 'text-red-600'}">
-                                <i class="fa-solid ${r.correct ? 'fa-check' : 'fa-xmark'} mr-2"></i>${i + 1}. ${r.question}
-                            </p>
-                            <p class="text-slate-500 mt-1 ml-6">${r.explanation}</p>
+                        <div class="bg-white border-2 rounded-2xl p-4 ${r.correct ? 'border-emerald-200' : 'border-amber-300'}">
+                            <p class="text-sm font-semibold ${r.correct ? 'text-emerald-700' : 'text-amber-800'}">${r.correct ? '✓ Correct' : 'Not correct'}</p>
+                            <p class="font-medium mt-1">${lessonHtml(r.question)}</p>
+                            ${mod.quiz.questions[i].options[r.selectedIndex] === undefined ? '' : `<p class="text-sm text-slate-600 mt-1">You chose: ${lessonHtml(mod.quiz.questions[i].options[r.selectedIndex])}</p>`}
+                            <p class="text-sm text-slate-700 mt-2">${lessonHtml(r.explanation)}</p>
+                            ${r.correct ? '' : `<div class="mt-3">${guideChipHTML('Help me understand this', `discussQuestion(${i})`)}</div>`}
                         </div>`).join('')}
+                </div>
+                <div class="flex flex-wrap gap-3 mt-5">
+                    ${next ? `<button type="button" onclick="nextInCourse().open()" class="px-6 py-3 bg-[#0A66C2] text-white rounded-2xl text-sm font-semibold">${next.label}</button>` : ''}
+                    <button type="button" onclick="selectQuiz('${mod.id}')" class="px-5 py-3 rounded-2xl text-sm font-semibold ${data.passed ? 'border bg-white text-slate-700' : 'bg-[#0A66C2] text-white'}">Try the quiz again</button>
                 </div>`;
+            currentCourse._lastQuiz = data;
+            document.getElementById('classroomScroll').scrollTop = 0;
+        }
+
+        function discussQuestion(index) {
+            const result = currentCourse._lastQuiz.results[index];
+            const mod = currentCourse.modules.find((m) => m.id === currentQuizModuleId);
+            const chosen = mod.quiz.questions[index].options[result.selectedIndex];
+            askGuide('ask', `I got this quiz question wrong: “${lessonText(result.question)}” I chose “${lessonText(chosen || 'nothing')}”. Help me to understand why.`);
         }
 
         async function handleQuizSubmit(event, quizId) {

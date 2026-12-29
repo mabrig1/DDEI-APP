@@ -11,6 +11,7 @@
 // tests, so a half-written lesson can never go on sale.
 const crypto = require('crypto');
 const { PROMO_COLLECTION, promoPriceNGN } = require('./promo');
+const { DECISIONS } = require('./decisions');
 
 const SOURCES = [
   require('./part1'), require('./part2'), require('./part3'), require('./part4'), require('./part5'),
@@ -70,7 +71,10 @@ function parseCourses(source) {
       course.modules.push(mod);
       lesson = question = null;
     } else if (mark === '###') {
-      lesson = { id: `${mod.id}-l${mod.lessons.length + 1}`, title: text, content: [], keyTakeaways: [] };
+      lesson = {
+        id: `${mod.id}-l${mod.lessons.length + 1}`, title: text, content: [], keyTakeaways: [],
+        decision: DECISIONS.get(`${course.id}/${text}`) || null,
+      };
       mod.lessons.push(lesson);
     } else if (mark === '@') {
       course.capstone = {
@@ -118,6 +122,9 @@ function courseProblems(course) {
     mod.lessons.forEach((lesson) => {
       expect(lesson.content.length === 4 && lesson.content[3].startsWith('<strong>Your task:'), `${lesson.title} needs three paragraphs and a task`);
       expect(lesson.keyTakeaways.length === 3, `${lesson.title} needs three takeaways`);
+      const choices = lesson.decision ? lesson.decision.choices : [];
+      expect(choices.length === 3 && lesson.decision.situation && choices.every((choice) => choice.text && choice.feedback)
+        && choices.filter((choice) => choice.best).length === 1, `${lesson.title} needs a decision with three explained choices and one best answer`);
     });
     expect(mod.quiz.questions.length === QUESTIONS_PER_MODULE, `${mod.title} has ${mod.quiz.questions.length} questions`);
     mod.quiz.questions.forEach((q) => {
