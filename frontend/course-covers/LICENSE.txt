@@ -1,4 +1,4 @@
-The course covers are built from Fluent Emoji artwork: https://github.com/microsoft/fluentui-emoji
+Two covers (AI automation, business and grants) use Fluent Emoji artwork: https://github.com/microsoft/fluentui-emoji. All other pictures here were supplied by the site owner. The licence below covers the Fluent Emoji artwork only.
 
     MIT License
 

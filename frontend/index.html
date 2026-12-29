@@ -635,13 +635,15 @@
             </a>
 
             <div class="ddei-menu hidden lg:flex items-center gap-1 text-sm font-medium">
-                <a href="#cybersecurity-featured" class="ddei-menu-featured"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Cybersecurity</a>
+                <a href="#master-2027" class="ddei-menu-featured whitespace-nowrap"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> 2027 Courses</a>
+                <span class="hidden xl:block"><a href="#cybersecurity-featured" class="ddei-menu-link">Cybersecurity</a></span>
 
                 <div class="ddei-dd">
                     <button type="button" class="ddei-menu-link" aria-expanded="false" aria-controls="ddLearn">Learn <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
                     <div id="ddLearn" class="ddei-dd-panel">
                         <a href="#skills" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span><span><strong>Skills</strong><small>Tier 1 &amp; Tier 2 skill tracks</small></span></a>
                         <a href="#courses" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><span><strong>Courses</strong><small>Interactive lessons and projects</small></span></a>
+                        <span class="xl:hidden"><a href="#cybersecurity-featured" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><span><strong>Cybersecurity</strong><small>Cyber Security of the Future</small></span></a></span>
                         <a href="#demo" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-circle-play" aria-hidden="true"></i></span><span><strong>See Demo</strong><small>Try the classroom — no sign-up</small></span></a>
                         <a href="#ai" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-robot" aria-hidden="true"></i></span><span><strong>AI Advisor</strong><small>Career and skills guidance</small></span></a>
                     </div>
@@ -687,12 +689,13 @@
 
         <div id="mobileMenu" class="ddei-mobile-menu lg:hidden" hidden>
             <div class="max-w-screen-xl mx-auto px-5 pb-6 pt-2">
-                <a href="#cybersecurity-featured" class="ddei-mobile-featured"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Cyber Security of the Future <span>Featured</span></a>
+                <a href="#master-2027" class="ddei-mobile-featured"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> 2027 Courses <span>New</span></a>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-4 mt-5">
                     <div>
                         <p class="ddei-mobile-heading">Learn</p>
                         <a href="#skills">Skills</a>
                         <a href="#courses">Courses</a>
+                        <a href="#cybersecurity-featured">Cybersecurity</a>
                         <a href="#demo">See Demo</a>
                         <a href="#ai">AI Advisor</a>
                     </div>
@@ -724,17 +727,22 @@
     <!-- 2027 courses lead the front page. Price, dates and course names are filled from the
          course list by renderMaster2027(), which hides this block if there are none. -->
     <section id="master2027Hero" class="bg-amber-400 text-slate-900" aria-labelledby="master2027HeroTitle">
-        <div class="max-w-screen-xl mx-auto px-5 sm:px-6 py-10">
-            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 lg:gap-12">
+        <div id="master-2027" class="scroll-mt-24"></div>
+        <div class="max-w-screen-xl mx-auto px-5 sm:px-6 py-8 lg:py-10">
+            <div class="grid lg:grid-cols-[1fr_26rem] gap-6 lg:gap-12 items-center">
                 <div>
-                    <h2 id="master2027HeroTitle" class="font-display text-4xl md:text-5xl font-bold tracking-tight leading-none">15 courses. Master one in 2027.</h2>
-                    <p id="master2027HeroText" class="text-lg mt-4 leading-relaxed">Written lessons, practical tasks, quizzes, a final project and a certificate.</p>
+                    <h2 id="master2027HeroTitle" class="font-display text-4xl md:text-5xl xl:text-6xl font-bold tracking-tight leading-none">15 courses.<br>Master one in 2027.</h2>
+                    <p class="text-lg mt-4 leading-relaxed max-w-xl">Written lessons, practical tasks, quizzes, a final project and a certificate. Tap a course to see what you will learn.</p>
+                    <p id="master2027HeroPrice" class="mt-5 min-h-[4.5rem]"></p>
                 </div>
-                <p id="master2027HeroPrice" class="min-h-[4.5rem] shrink-0"></p>
+                <img src="/course-covers/front-page.webp" alt="A smiling young woman in her home shop, with parcels on the shelves behind her" width="876" height="584" class="hidden lg:block w-full h-auto rounded-3xl shadow-xl">
             </div>
-            <ul id="master2027HeroList" class="mt-7 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 min-h-[36rem] content-start" aria-label="The 2027 courses"></ul>
+            <div id="master2027Goals" class="mt-6 flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap" role="group" aria-label="Show courses by goal"></div>
+            <ul id="master2027HeroList" class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 min-h-[36rem] content-start" aria-label="The 2027 courses"></ul>
         </div>
     </section>
+
+    <dialog id="master2027Dialog" class="w-[calc(100%-1.5rem)] max-w-2xl max-h-[92dvh] p-0 rounded-3xl bg-white text-slate-900 shadow-2xl backdrop:bg-slate-950/70" aria-labelledby="master2027DialogTitle" onclick="if (event.target === this) this.close()"></dialog>
 
     <!-- Second featured programme: DDEI discovery + independent AI University standalone enrolment -->
     <section id="cybersecurity-featured" data-featured-course="cyber-security-of-the-future"
@@ -1042,7 +1050,6 @@
                     <i class="fa-solid fa-list"></i> Browse the Complete Course Catalog
                 </button>
             </div>
-            <section id="master-2027" class="hidden mb-12 scroll-mt-24" aria-labelledby="master2027Title"></section>
             <div id="courseCatalogGrid" class="grid md:grid-cols-2 gap-6" aria-busy="true"><div class="ddei-skeleton h-48" aria-hidden="true"></div><div class="ddei-skeleton h-48" aria-hidden="true"></div></div>
         </div>
 
@@ -1780,9 +1787,12 @@
         function skillCardHTML(skill) {
             const color = skill.tier === 'tier1' ? 'emerald' : 'amber';
             return `
-                <div class="skill-card bg-white p-6 rounded-3xl border">
+                <div class="skill-card bg-white rounded-3xl border overflow-hidden">
+                    <img src="/course-covers/skill-${skill.id}.webp" alt="" width="600" height="400" class="w-full h-44 md:h-48 object-cover" loading="lazy" onerror="this.remove()">
+                    <div class="p-6">
                     <h4 class="font-semibold">${skill.name}</h4>
                     <p class="text-sm text-slate-500 mt-1">${skill.description}</p>
+                    </div>
                 </div>`;
         }
 
@@ -2851,68 +2861,81 @@
 
         // The picture only decorates the course name beside it, so it has no alt text.
         function courseCoverHTML(course) {
-            return `<img src="/course-covers/${course.id}.webp" alt="" width="720" height="480" class="w-full h-auto block" loading="lazy" onerror="this.remove()">`;
+            return `<img src="/course-covers/${course.id}.webp" alt="" width="800" height="450" class="w-full h-auto block" loading="lazy" onerror="this.remove()">`;
         }
 
-        function master2027CardHTML(course) {
+        const MASTER_2027_GOALS = {
+            'Sell and grow a business': ['ecommerce-and-dropshipping', 'digital-marketing-and-advertising', 'seo-and-ai-search', 'business-planning-and-grants'],
+            'Create content': ['youtube-channel-business', 'ai-content-and-storytelling', 'graphic-design-and-branding', 'ai-music-business', 'book-writing-and-publishing'],
+            'Serve clients from home': ['social-media-management', 'virtual-assistance', 'online-teaching-and-course-creation'],
+            'Work with technology': ['ai-automation-and-agents', 'data-analytics-and-research', 'ai-software-and-saas'],
+        };
+        let master2027Goal = '';
+
+        function ownsCourse(courseId) {
             const user = authUser();
-            const enrolled = user && (user.scholarship === 'full' || (user.purchasedCourses || []).some(p => p.courseId === course.id));
-            return `
-                <div data-course-id="${course.id}" class="bg-white border rounded-2xl overflow-hidden">
-                    ${courseCoverHTML(course)}
-                    <div class="p-5">
-                    <span class="text-xs font-bold text-[#0A66C2] uppercase tracking-wide">${course.category}</span>
-                    <h4 class="font-semibold text-base mt-1 leading-snug">${course.title}</h4>
-                    <button onclick="handleCatalogCourseClick('${course.id}')" class="mt-4 w-full py-3 font-bold rounded-2xl transition ${enrolled ? 'bg-[#0A66C2] text-white' : 'bg-amber-400 text-slate-900 hover:bg-amber-300'}">${enrolled ? 'Open Course' : `Enrol for ₦${course.price.toLocaleString()}`}</button>
-                    <details class="mt-3 text-sm text-slate-600">
-                        <summary class="cursor-pointer font-semibold text-slate-600 py-1">What you will learn</summary>
-                        <p class="mt-2">${course.description}</p>
-                        <ol class="mt-3 space-y-2">${(course.outline || []).map(mod => `<li><span class="font-semibold text-slate-700">${mod.title}</span><br>${mod.lessons.join(' · ')}</li>`).join('')}</ol>
-                    </details>
-                    </div>
-                </div>`;
+            return !!user && (user.scholarship === 'full' || (user.purchasedCourses || []).some(p => p.courseId === courseId));
         }
 
         function renderMaster2027() {
-            const section = document.getElementById('master-2027');
             const courses = cachedCourses.filter(isMaster2027);
-            section.classList.toggle('hidden', !courses.length);
             const first = courses[0];
             document.getElementById('master2027Hero').classList.toggle('hidden', !first);
-            if (!first) { section.innerHTML = ''; return; }
-            document.getElementById('master2027HeroTitle').textContent = `${courses.length} courses. Master one in 2027.`;
-            document.getElementById('master2027HeroPrice').innerHTML = `<span class="block text-4xl font-bold">₦${first.price.toLocaleString()} <span class="text-lg font-semibold">per course</span></span><span class="block font-semibold mt-1">${promoPriceNote(first)}</span>`;
-            document.getElementById('master2027HeroList').innerHTML = courses.map(course => `
-                <li class="max-sm:last:col-span-2"><a href="/course/${course.id}" onclick="showMaster2027(event, '${course.id}')" class="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg hover:bg-slate-900 hover:text-white focus-visible:ring-4 focus-visible:ring-slate-900">
+            if (!first) return;
+            const daysLeft = first.promoEndsAt ? Math.ceil((new Date(first.promoEndsAt) - Date.now()) / 86400000) : 0;
+            document.getElementById('master2027HeroTitle').innerHTML = `${courses.length} courses.<br>Master one in 2027.`;
+            document.getElementById('master2027HeroPrice').innerHTML = `<span class="block text-4xl font-bold">₦${first.price.toLocaleString()} <span class="text-lg font-semibold">per course</span></span><span class="block font-semibold mt-1">${promoPriceNote(first)}${daysLeft > 0 ? ` (${daysLeft} day${daysLeft === 1 ? '' : 's'} left)` : ''}</span>`;
+            document.getElementById('master2027Goals').innerHTML = ['', ...Object.keys(MASTER_2027_GOALS)].map(goal => `
+                <button type="button" aria-pressed="${goal === master2027Goal}" onclick="setMaster2027Goal('${goal}')" class="shrink-0 px-4 py-2.5 rounded-full text-sm font-semibold ${goal === master2027Goal ? 'bg-slate-900 text-white' : 'bg-white/70 hover:bg-white'}">${goal || 'All courses'}</button>`).join('');
+            const shown = master2027Goal ? courses.filter(course => MASTER_2027_GOALS[master2027Goal].includes(course.id)) : courses;
+            document.getElementById('master2027HeroList').innerHTML = shown.map(course => `
+                <li class="${shown.length % 2 ? 'max-sm:last:col-span-2' : ''}"><a href="/course/${course.id}" onclick="event.preventDefault(); openMaster2027('${course.id}')" class="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg hover:bg-slate-900 hover:text-white focus-visible:ring-4 focus-visible:ring-slate-900">
                     ${courseCoverHTML(course)}
-                    <span class="px-3 py-3 text-sm sm:text-base font-semibold leading-snug">${course.title.split(':')[0]}</span></a></li>`).join('');
-            section.innerHTML = `
-                <div class="bg-slate-900 text-white rounded-3xl p-6 md:p-10">
-                    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
-                        <div>
-                            <h3 id="master2027Title" class="text-3xl md:text-4xl font-bold leading-tight">${courses.length} courses. Master one in 2027.</h3>
-                            <p class="text-white/80 mt-3 max-w-xl text-sm leading-relaxed">Each course has ${first.lessonCount} lessons, ${first.moduleCount} quizzes, a practical task in every lesson, a final project and a certificate. Allow about ${first.estimatedHours} hours, including practice.</p>
-                        </div>
-                        <div class="shrink-0">
-                            <p class="text-4xl font-bold">₦${first.price.toLocaleString()} <span class="text-base font-semibold text-white/80">per course</span></p>
-                            <p class="text-sm text-amber-300 font-semibold mt-1">${promoPriceNote(first)}</p>
-                        </div>
-                    </div>
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start text-slate-900">${courses.map(master2027CardHTML).join('')}</div>
-                </div>`;
+                    <span class="px-3 pt-3 text-sm sm:text-base font-semibold leading-snug">${course.title.split(':')[0]}</span>
+                    <span class="px-3 pt-1 pb-3 mt-auto text-sm font-semibold text-[#0A66C2] group-hover:text-amber-300">${ownsCourse(course.id) ? 'Open course' : 'View course'}</span></a></li>`).join('');
         }
 
-        // Front-page links: go to the 2027 courses, or to one course's card with its outline open.
-        function showMaster2027(event, courseId) {
-            event.preventDefault();
-            if (!document.getElementById('courseDetailView').classList.contains('hidden')) closeCourseDetail();
-            if (!courseId) { document.getElementById('master-2027').scrollIntoView(); return; }
-            document.querySelector(`#master-2027 [data-course-id="${courseId}"] details`).open = true;
-            highlightCourseCard(courseId);
+        function setMaster2027Goal(goal) {
+            master2027Goal = goal;
+            renderMaster2027();
+            const pressed = document.querySelector('#master2027Goals [aria-pressed="true"]');
+            pressed.focus({ preventScroll: true });
+            pressed.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+
+        // One course's picture, outline and enrol button, over the page.
+        function openMaster2027(courseId) {
+            const course = cachedCourses.find(c => c.id === courseId);
+            const dialog = document.getElementById('master2027Dialog');
+            const owned = ownsCourse(courseId);
+            dialog.innerHTML = `
+                <div class="flex flex-col max-h-[92dvh]">
+                    <div class="overflow-y-auto">
+                        ${courseCoverHTML(course)}
+                        <div class="p-5 sm:p-7">
+                            <h3 id="master2027DialogTitle" class="text-2xl font-bold leading-tight">${course.title}</h3>
+                            <p class="mt-3 text-slate-600">${course.description}</p>
+                            <p class="mt-4 font-semibold">${course.lessonCount} lessons, ${course.moduleCount} quizzes, a final project and a certificate. About ${course.estimatedHours} hours, including practice.</p>
+                            <h4 class="mt-6 font-bold">What you will learn</h4>
+                            <ol class="mt-3 space-y-3 text-slate-600">${(course.outline || []).map(mod => `<li><span class="font-semibold text-slate-900">${mod.title}</span><br>${mod.lessons.join(' · ')}</li>`).join('')}</ol>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-4 border-t p-4 sm:px-7">
+                        <p class="leading-tight">${owned ? 'You are enrolled.' : `<span class="block text-xl font-bold">₦${course.price.toLocaleString()}</span><span class="text-xs text-slate-600">${promoPriceNote(course)}</span>`}</p>
+                        <button type="button" onclick="document.getElementById('master2027Dialog').close(); handleCatalogCourseClick('${course.id}')" class="shrink-0 px-6 py-3 font-bold rounded-2xl ${owned ? 'bg-[#0A66C2] text-white' : 'bg-amber-400 hover:bg-amber-300'}">${owned ? 'Open course' : 'Enrol now'}</button>
+                    </div>
+                    <button type="button" onclick="document.getElementById('master2027Dialog').close()" aria-label="Close" class="absolute top-3 right-3 w-11 h-11 rounded-full bg-slate-950/80 text-white text-2xl leading-none">&times;</button>
+                </div>`;
+            dialog.showModal();
         }
 
         function highlightCourseCard(courseId) {
-            const card = document.querySelector(`[data-course-id="${courseId}"]`);
+            let card = document.querySelector(`[data-course-id="${courseId}"]`);
+            if (!card && !showAllCourses) { // it may be behind "Show all courses"
+                showAllCourses = true;
+                renderCoursesSection();
+                card = document.querySelector(`[data-course-id="${courseId}"]`);
+            }
             if (!card) return;
             card.style.scrollMarginTop = '6rem'; // clears the sticky menu
             card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2983,6 +3006,15 @@
             renderCoursesSection();
         }
 
+        // Visitors see the special courses and the first few others until they ask for the rest.
+        let showAllCourses = false;
+        function showEveryCourse() {
+            const firstNew = cachedCourses.filter((c) => !isMaster2027(c) && !c.specialCourse)[4];
+            showAllCourses = true;
+            renderCoursesSection();
+            document.querySelector(`[data-course-id="${firstNew.id}"] button`)?.focus({ preventScroll: true });
+        }
+
         function renderCoursesSection() {
             const grid = document.getElementById('courseCatalogGrid');
             renderMaster2027();
@@ -3029,7 +3061,12 @@
                 return;
             }
 
-            grid.innerHTML = cachedCourses.filter((c) => !isMaster2027(c)).map(courseCardHTML).join('');
+            const others = cachedCourses.filter((c) => !isMaster2027(c));
+            let plain = 0;
+            const shown = others.filter((c) => showAllCourses || c.specialCourse || plain++ < 4);
+            grid.innerHTML = shown.map(courseCardHTML).join('') + (shown.length < others.length
+                ? `<div class="md:col-span-2 text-center"><button onclick="showEveryCourse()" class="px-8 py-3.5 bg-white border-2 border-[#0A66C2] text-[#0A66C2] font-bold rounded-2xl hover:bg-blue-50">Show all ${others.length} courses</button></div>`
+                : '');
         }
 
         function courseChooseCardHTML(course) {
@@ -3733,12 +3770,7 @@
         hydratePaymentReturn();
         loadSkills();
         loadOpportunities();
-        loadCourses().then(() => {
-            // The section is empty until the list loads, so a shared
-            // ddei.online/#master-2027 link has to scroll again here.
-            if (window.location.hash === '#master-2027') document.getElementById('master-2027').scrollIntoView();
-            return hydrateCourseFromLink();
-        });
+        loadCourses().then(hydrateCourseFromLink);
         loadBlogPosts();
         loadFooterPages();
         hydrateContentFromQuery();
@@ -3780,6 +3812,8 @@
             const course = resolveCourseFromLink();
             if (!course) return;
             const wantsEnroll = new URLSearchParams(window.location.search).get('enroll') === '1';
+
+            if (isMaster2027(course) && !wantsEnroll) return openMaster2027(course.id);
 
             document.getElementById('courses').scrollIntoView({ behavior: 'smooth' });
             setTimeout(() => {
