@@ -1253,8 +1253,8 @@
                 <div id="chatMessages" class="chat-scroll h-96 overflow-y-auto p-5 space-y-4"></div>
                 <form id="chatForm" class="flex items-center gap-x-2 border-t p-3" onsubmit="return handleChatSubmit(event)">
                     <input id="chatInput" type="text" placeholder="Ask about skills, earnings, or your career path..."
-                           class="flex-1 border rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A66C2]">
-                    <button type="submit" class="w-12 h-12 bg-[#0A66C2] text-white rounded-2xl flex items-center justify-center">
+                           class="flex-1 min-w-0 border rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A66C2]">
+                    <button type="submit" aria-label="Send" class="shrink-0 w-12 h-12 bg-[#0A66C2] text-white rounded-2xl flex items-center justify-center">
                         <i class="fa-solid fa-paper-plane"></i>
                     </button>
                 </form>
@@ -1313,14 +1313,22 @@
     <!-- WhatsApp direct message button -->
     <a href="https://wa.me/2347065342818?text=Hi%2C%20I%20have%20a%20question%20about%20Destiny%20Skills%20Bridge"
        target="_blank" rel="noopener"
-       class="fixed bottom-6 right-6 z-40 w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
+       class="holo-float fixed bottom-6 right-6 z-40 w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
        title="Chat with us on WhatsApp" aria-label="WhatsApp support: 07065342818">
         <i class="fa-brands fa-whatsapp text-2xl"></i>
     </a>
 
+    <!-- Phones: one bar at the bottom instead of floating buttons that cover the page -->
+    <nav id="phoneBar" aria-label="Quick actions">
+        <a href="#master2027Goals"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>Courses</a>
+        <button type="button" onclick="openAccount()"><i class="fa-solid fa-user" aria-hidden="true"></i><span id="phoneAccountLabel">Log in</span></button>
+        <button type="button" onclick="toggleHelpBot()"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i>Ask us</button>
+        <a href="https://wa.me/2347065342818?text=Hi%2C%20I%20have%20a%20question%20about%20Destiny%20Skills%20Bridge" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+    </nav>
+
     <!-- Help Bot widget -->
     <button id="helpBotToggleBtn" onclick="toggleHelpBot()"
-            class="fixed bottom-24 right-6 z-40 w-14 h-14 bg-[#0A66C2] text-white rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
+            class="holo-float fixed bottom-24 right-6 z-40 w-14 h-14 bg-[#0A66C2] text-white rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
             title="Ask a question about Destiny Skills Bridge">
         <i id="helpBotToggleIcon" class="fa-solid fa-comment-dots text-2xl"></i>
     </button>
@@ -1331,14 +1339,14 @@
                 <p class="font-display font-semibold leading-tight">Ask Us Anything</p>
                 <p class="text-xs text-white/80">We'll help you understand the platform</p>
             </div>
-            <button onclick="toggleHelpBot()" class="text-white/80 hover:text-white">
+            <button onclick="toggleHelpBot()" aria-label="Close" class="w-11 h-11 -mr-3 text-white/80 hover:text-white">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
         <div id="helpBotMessages" class="chat-scroll h-72 overflow-y-auto p-4 space-y-3"></div>
         <form id="helpBotForm" class="flex items-center gap-x-2 border-t p-3" onsubmit="return handleHelpBotSubmit(event)">
             <input id="helpBotInput" type="text" placeholder="e.g. How much does it cost?"
-                   class="flex-1 border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A66C2]">
+                   class="flex-1 min-w-0 border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A66C2]">
             <button type="submit" class="w-10 h-10 bg-[#0A66C2] text-white rounded-2xl flex items-center justify-center flex-shrink-0">
                 <i class="fa-solid fa-paper-plane text-sm"></i>
             </button>
@@ -1744,6 +1752,8 @@
         function refreshNavAuth() {
             const user = authUser();
             const btn = document.getElementById('navAuthBtn');
+            btn.classList.toggle('max-sm:hidden', !!user); // phones use the bar at the bottom
+            document.getElementById('phoneAccountLabel').textContent = user ? 'My courses' : 'Log in';
             if (user) {
                 btn.textContent = `Hi, ${user.name.split(' ')[0]} (Logout)`;
                 btn.onclick = () => { clearSession(); };
@@ -2944,6 +2954,25 @@
                     ${courseCoverHTML(course)}
                     <span class="px-2 pt-2.5 text-sm sm:text-base font-semibold leading-snug">${course.title.split(':')[0]}</span>
                     <span class="holo-tile-link">${ownsCourse(course.id) ? 'Open course' : 'View course'}</span></a></li>`).join('');
+        }
+
+        // The phone bar's account button: the learner's own courses, and Log out.
+        function openAccount() {
+            const user = authUser();
+            if (!user) return openAuthModal('login');
+            const premium = user.isPremium && (!user.premiumExpiresAt || new Date(user.premiumExpiresAt) > new Date());
+            const mine = cachedCourses.filter(course => ownsCourse(course.id) || (!course.paidOnly && (premium || user.scholarship === 'limited')));
+            const dialog = document.getElementById('master2027Dialog');
+            dialog.innerHTML = `
+                <div class="p-5 overflow-y-auto max-h-[88dvh]">
+                    <h3 id="master2027DialogTitle" class="text-2xl font-bold pr-12">My courses</h3>
+                    <p class="mt-1 text-slate-600">${escapeHtml(user.name)}</p>
+                    <div class="mt-4 space-y-2">${mine.map(course => `
+                        <button type="button" onclick="document.getElementById('master2027Dialog').close(); openCourse('${course.id}')" class="w-full min-h-[52px] px-4 py-3 text-left font-semibold rounded-2xl border bg-slate-50">${course.title.split(':')[0]}</button>`).join('') || '<p class="text-slate-600">You have no courses yet.</p><a href="#master2027Goals" onclick="document.getElementById(\'master2027Dialog\').close()" class="holo-btn-ink w-full mt-3">Choose your course</a>'}</div>
+                    <button type="button" onclick="document.getElementById('master2027Dialog').close(); clearSession()" class="mt-5 w-full min-h-[48px] font-semibold rounded-2xl border">Log out</button>
+                    <button type="button" onclick="document.getElementById('master2027Dialog').close()" aria-label="Close" class="absolute top-3 right-3 w-11 h-11 rounded-full bg-slate-950/80 text-white text-2xl leading-none">&times;</button>
+                </div>`;
+            dialog.showModal();
         }
 
         function setMaster2027Goal(goal) {

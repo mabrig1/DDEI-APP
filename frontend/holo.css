@@ -180,3 +180,44 @@ body.holo #courseCoachOutput .bg-slate-100 { background: #fff; box-shadow: 0 4px
 @media (prefers-reduced-motion: reduce) { .holo-tile, .holo-fan figure, .holo-btn-ink { transition: none; } .holo-tile { transform: none; } }
 
 .holo-slab-card { background: var(--deep); border: 1px solid rgba(255,255,255,.4); }
+
+/* ── Phones ── */
+#phoneBar { display: none; }
+@media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; } /* smaller text makes iPhones zoom in */
+    body.holo .ddei-footer nav a, body.holo footer a { display: inline-block; padding-block: .7rem; }
+    body.holo .ddei-footer nav a { display: block; }
+    body.holo.holo-light a.border.rounded-2xl { padding-block: .75rem; }
+}
+@media (max-width: 639px) {
+    #siteNav a > div:last-child span { display: block; line-height: 1.2; }
+    #phoneBar {
+        position: fixed; z-index: 40; left: .6rem; right: .6rem; bottom: calc(.6rem + env(safe-area-inset-bottom));
+        display: grid; grid-template-columns: repeat(4, 1fr); padding: .3rem; border-radius: 1.5rem;
+        border: 1px solid var(--glass-line); background: linear-gradient(120deg, rgba(255,255,255,.92), rgba(255,255,255,.78));
+        -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); box-shadow: 0 14px 36px rgba(58,44,154,.3), inset 0 1px 0 #fff;
+    }
+    #phoneBar > * { display: grid; justify-items: center; gap: .15rem; min-height: 52px; align-content: center; border-radius: 1.2rem; font-size: .75rem; font-weight: 700; color: var(--ink); }
+    #phoneBar > *:active { background: var(--foil); }
+    #phoneBar i { font-size: 1.15rem; color: var(--violet); }
+    .holo-float { display: none; }
+    #siteNav ~ .ddei-footer { margin-bottom: 5.6rem !important; }
+    body.holo #siteNav { background: linear-gradient(120deg, rgba(255,255,255,.9), rgba(255,255,255,.76)) !important; }
+    #phoneBar ~ #helpBotPanel { left: .6rem; right: .6rem; bottom: 5.2rem; width: auto; max-width: none; max-height: calc(100dvh - 11rem); }
+    #helpBotMessages { height: 30dvh; }
+
+    /* Less empty space, so there is less scrolling */
+    body.holo :is(#skills, #how, #courses, #earn-online, #opportunities, #blog, #portfolio, #ai) { padding-block: 2.25rem; }
+    body.holo :is(#demo, #premium, #work-with-us, #partners) { padding-block: 2.5rem !important; }
+    body.holo .visual-hero-content { padding: 2.25rem 1.25rem; }
+    #skills > .text-center, #how .text-center.mb-12, #courses > .text-center { margin-bottom: 1.5rem; }
+    #skills .grid, #how .grid { gap: .75rem; }
+    #skills .skill-card { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; padding: .5rem; }
+    #skills .skill-card > img { height: 100%; min-height: 6.5rem; border-radius: 1.1rem; }
+    #skills .skill-card > div { padding: .4rem .5rem .4rem 1rem; }
+    #how .ddei-step { display: grid; grid-template-columns: 3.25rem 1fr; column-gap: .75rem; padding: 1.1rem; text-align: left; }
+    #how .ddei-step-num { grid-row: 1 / span 2; margin: 0; font-size: 1.9rem; }
+    #how .ddei-step p { margin-top: .25rem; }
+    .ddei-eyebrow { font-size: .75rem; letter-spacing: .12em; }
+    .holo-fan { width: min(100%, 23rem); }
+}
