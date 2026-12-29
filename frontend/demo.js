@@ -208,7 +208,7 @@
         const course = typeof cachedCourses === 'undefined' ? null : cachedCourses.find((c) => c.id === lesson.courseId);
         row.append(button('holo-btn-ink', course && course.price ? `Enrol for ₦${course.price.toLocaleString()}` : 'See this course', () => openMaster2027(lesson.courseId)),
           button('demo-back', 'Try another skill', () => go(0)));
-        return [...heading('Finish with a certificate', 'You earn a real one by completing all 10 lessons and their quizzes. You also finish a project you can show.'), paper, label, row];
+        return [...heading('Finish with a certificate', 'You earn a real one by completing all 10 lessons. There are quizzes to practise with, and a final project you can show.'), paper, label, row];
       },
     ];
 
