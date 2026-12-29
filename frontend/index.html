@@ -605,7 +605,7 @@
             .holo-card { background: rgba(15,23,42,.85); }
             #impactMetrics > div { background: rgba(255,255,255,.14) !important; }
         }
-        @media (max-width: 899px) {
+        @media (hover: none), (max-width: 639px) {
             .visual-hero::before { animation: none; opacity: .62; filter: blur(54px) saturate(125%); }
             .hero-orb { display: none; }
             .skill-card { transform: none !important; will-change: auto; }
@@ -618,8 +618,9 @@
             .ddei-reveal { opacity: 1 !important; }
         }
     </style>
+    <link rel="stylesheet" href="/holo.css">
 </head>
-<body class="bg-slate-50 text-slate-900">
+<body class="holo">
 
     <!-- Navbar — holographic glass, grouped menus + mobile drawer -->
     <nav id="siteNav" class="ddei-glass-nav ddei-holo-nav bg-white border-b sticky top-0 z-50" aria-label="Main navigation">
@@ -726,19 +727,24 @@
 
     <!-- 2027 courses lead the front page. Price, dates and course names are filled from the
          course list by renderMaster2027(), which hides this block if there are none. -->
-    <section id="master2027Hero" class="bg-amber-400 text-slate-900" aria-labelledby="master2027HeroTitle">
+    <section id="master2027Hero" aria-labelledby="master2027HeroTitle">
         <div id="master-2027" class="scroll-mt-24"></div>
-        <div class="max-w-screen-xl mx-auto px-5 sm:px-6 py-8 lg:py-10">
-            <div class="grid lg:grid-cols-[1fr_26rem] gap-6 lg:gap-12 items-center">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 pt-6 md:pt-5 pb-10">
+            <div class="grid md:grid-cols-[1fr_minmax(0,1fr)] gap-6 lg:gap-12 items-center">
                 <div>
-                    <h2 id="master2027HeroTitle" class="font-display text-4xl md:text-5xl xl:text-6xl font-bold tracking-tight leading-none">15 courses.<br>Master one in 2027.</h2>
-                    <p class="text-lg mt-4 leading-relaxed max-w-xl">Written lessons, practical tasks, quizzes, a final project and a certificate. Tap a course to see what you will learn.</p>
-                    <p id="master2027HeroPrice" class="mt-5 min-h-[4.5rem]"></p>
+                    <h2 id="master2027HeroTitle" class="font-bold">15 courses.<br><span class="holo-ink">Master one</span><br>in 2027.</h2>
+                    <p class="text-lg mt-4 leading-relaxed max-w-md font-medium" style="color:var(--ink-soft)">Written lessons, real-life practice, an AI guide, a final project and a certificate.</p>
+                    <a href="#master2027Goals" class="holo-btn-ink mt-5">Choose your course</a>
                 </div>
-                <img src="/course-covers/front-page.webp" alt="A smiling young woman in her home shop, with parcels on the shelves behind her" width="876" height="584" class="hidden lg:block w-full h-auto rounded-3xl shadow-xl">
+                <div id="holoFan" class="holo-fan">
+                    <figure><img src="/course-covers/graphic-design-and-branding.webp" alt="" width="800" height="450"></figure>
+                    <figure><img src="/course-covers/youtube-channel-business.webp" alt="" width="800" height="450"></figure>
+                    <figure><img src="/course-covers/front-page.webp" alt="A smiling young woman in her home shop, with parcels on the shelves behind her" width="876" height="584"></figure>
+                    <p id="master2027HeroPrice" class="holo-price leading-tight"></p>
+                </div>
             </div>
-            <div id="master2027Goals" class="mt-6 flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap" role="group" aria-label="Show courses by goal"></div>
-            <ul id="master2027HeroList" class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 min-h-[36rem] content-start" aria-label="The 2027 courses"></ul>
+            <div id="master2027Goals" class="scroll-mt-24 mt-7 flex gap-2 overflow-x-auto py-1 -mx-4 px-4 sm:-mx-6 sm:px-6" role="group" aria-label="Show courses by goal"></div>
+            <ul id="master2027HeroList" class="mt-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 lg:gap-4 min-h-[36rem] content-start" aria-label="The 2027 courses"></ul>
         </div>
     </section>
 
@@ -889,7 +895,7 @@
     </div>
 
     <!-- Skills Section -->
-    <div id="skills" class="max-w-screen-xl mx-auto px-6 py-16">
+    <div id="skills" class="holo-light max-w-screen-xl mx-auto px-6 py-16">
         <div class="text-center mb-10">
             <span class="ddei-eyebrow">SKILLS THAT PAY IN DOLLARS</span>
             <h2 class="text-4xl font-semibold tracking-tight mt-2">Choose Your Global Path</h2>
@@ -911,7 +917,7 @@
     </div>
 
     <!-- How it Works -->
-    <div id="how" class="bg-white py-16 border-y">
+    <div id="how" class="holo-light py-16">
         <div class="max-w-screen-xl mx-auto px-6">
             <div class="text-center mb-12">
                 <span class="ddei-eyebrow">YOUR PATH</span>
@@ -1041,7 +1047,7 @@
     </section>
 
     <!-- Interactive Courses -->
-    <div id="courses" class="max-w-screen-xl mx-auto px-6 py-16">
+    <div id="courses" class="holo-light max-w-screen-xl mx-auto px-6 py-16">
         <div id="courseCatalogView">
             <div class="text-center mb-10">
                 <span class="ddei-eyebrow">SKILLS INTERACTIVE COURSES</span>
@@ -1057,8 +1063,8 @@
     </div>
 
     <!-- Earn Online Now teaser (full menu moved to earn-online.html) -->
-    <div id="earn-online" class="max-w-screen-xl mx-auto px-6 py-16">
-        <div class="bg-gradient-to-br from-[#0A66C2] to-[#07408a] text-white rounded-3xl p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div id="earn-online" class="holo-light max-w-screen-xl mx-auto px-6 py-16">
+        <div class="holo-slab-card text-white rounded-3xl p-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
                 <span class="text-xs font-bold bg-white/20 uppercase tracking-widest px-3 py-1 rounded-full">No Sign-Up Required</span>
                 <h2 class="text-3xl font-semibold tracking-tight mt-3">Earn Online Now — Free Menu for Nigerians</h2>
@@ -1074,7 +1080,7 @@
     </div>
 
     <!-- Opportunity Matching -->
-    <div id="opportunities" class="max-w-screen-xl mx-auto px-6 py-16">
+    <div id="opportunities" class="holo-light max-w-screen-xl mx-auto px-6 py-16">
         <div class="text-center mb-10">
             <span class="ddei-eyebrow">JOB OPENINGS</span>
             <h2 class="text-4xl font-semibold tracking-tight mt-2">Vacancies From Employers We Have Checked</h2>
@@ -1084,7 +1090,7 @@
     </div>
 
     <!-- Blog -->
-    <div id="blog" class="max-w-screen-xl mx-auto px-6 py-16">
+    <div id="blog" class="holo-light max-w-screen-xl mx-auto px-6 py-16">
         <div id="blogListView">
             <div class="text-center mb-10">
                 <span class="ddei-eyebrow">FROM THE BLOG</span>
@@ -1149,7 +1155,7 @@
     </div>
 
     <!-- Portfolio Builder -->
-    <div id="portfolio" class="max-w-screen-xl mx-auto px-6 py-16">
+    <div id="portfolio" class="holo-light max-w-screen-xl mx-auto px-6 py-16">
         <div class="text-center mb-10">
             <span class="ddei-eyebrow">PREMIUM FEATURE</span>
             <h2 class="text-4xl font-semibold tracking-tight mt-2">AI-Powered Portfolio Builder</h2>
@@ -1236,7 +1242,7 @@
     </section>
 
     <!-- AI Advisor Chat -->
-    <div id="ai" class="max-w-screen-xl mx-auto px-6 py-16">
+    <div id="ai" class="holo-light max-w-screen-xl mx-auto px-6 py-16">
         <div class="max-w-2xl mx-auto">
             <div class="text-center mb-8">
                 <span class="ddei-eyebrow">AI GUIDANCE</span>
@@ -1388,7 +1394,7 @@
             <div class="relative flex-1 min-h-0 grid lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_23rem]">
                 <nav id="courseSidebar" aria-label="Lessons" class="hidden lg:block absolute lg:static inset-0 z-20 bg-white border-r overflow-y-auto p-4 space-y-5"></nav>
                 <main id="classroomScroll" class="overflow-y-auto min-h-0" tabindex="-1">
-                    <div class="max-w-2xl mx-auto px-4 sm:px-8 pt-6 pb-10">
+                    <div class="holo-sheet max-w-2xl mx-auto px-4 sm:px-8 pt-6 pb-10">
                         <div id="courseBanner"></div>
                         <div id="courseMainPanel"></div>
                         <div id="courseCapstonePanel" class="hidden"></div>
@@ -2870,7 +2876,7 @@
                 ? `<span class="text-xs font-bold bg-white/20 text-white uppercase tracking-wide px-3 py-1 rounded-full"><i class="fa-regular fa-calendar mr-1"></i>${course.durationDays}-Day Intensive</span>`
                 : '';
             return `
-                <div data-course-id="${course.id}" class="md:col-span-2 skill-card bg-gradient-to-br from-[#0A66C2] to-[#07408a] text-white rounded-3xl p-8 flex flex-col md:flex-row gap-8 items-start">
+                <div data-course-id="${course.id}" class="md:col-span-2 skill-card holo-slab-card text-white rounded-3xl p-8 flex flex-col md:flex-row gap-8 items-start">
                     <div class="flex-1">
                         <div class="flex flex-wrap items-center gap-2 mb-3">
                             <span class="text-xs font-bold bg-white/20 text-white uppercase tracking-wide px-3 py-1 rounded-full">${course.category}</span>
@@ -2928,16 +2934,16 @@
             document.getElementById('master2027Hero').classList.toggle('hidden', !first);
             if (!first) return;
             const daysLeft = first.promoEndsAt ? Math.ceil((new Date(first.promoEndsAt) - Date.now()) / 86400000) : 0;
-            document.getElementById('master2027HeroTitle').innerHTML = `${courses.length} courses.<br>Master one in 2027.`;
-            document.getElementById('master2027HeroPrice').innerHTML = `<span class="block text-4xl font-bold">₦${first.price.toLocaleString()} <span class="text-lg font-semibold">per course</span></span><span class="block font-semibold mt-1">${promoPriceNote(first)}${daysLeft > 0 ? ` (${daysLeft} day${daysLeft === 1 ? '' : 's'} left)` : ''}</span>`;
+            document.getElementById('master2027HeroTitle').innerHTML = `${courses.length} courses.<br><span class="holo-ink">Master one</span><br>in 2027.`;
+            document.getElementById('master2027HeroPrice').innerHTML = `<span class="block text-xl sm:text-2xl font-bold tracking-tight">₦${first.price.toLocaleString()} per course</span><span class="block text-sm font-semibold mt-1">${promoPriceNote(first)}${daysLeft > 0 ? `<br>${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : ''}</span>`;
             document.getElementById('master2027Goals').innerHTML = ['', ...Object.keys(MASTER_2027_GOALS)].map(goal => `
-                <button type="button" aria-pressed="${goal === master2027Goal}" onclick="setMaster2027Goal('${goal}')" class="shrink-0 px-4 py-2.5 rounded-full text-sm font-semibold ${goal === master2027Goal ? 'bg-slate-900 text-white' : 'bg-white/70 hover:bg-white'}">${goal || 'All courses'}</button>`).join('');
+                <button type="button" aria-pressed="${goal === master2027Goal}" onclick="setMaster2027Goal('${goal}')" class="holo-pill">${goal || 'All courses'}</button>`).join('');
             const shown = master2027Goal ? courses.filter(course => MASTER_2027_GOALS[master2027Goal].includes(course.id)) : courses;
             document.getElementById('master2027HeroList').innerHTML = shown.map(course => `
-                <li class="${shown.length % 2 ? 'max-sm:last:col-span-2' : ''}"><a href="/course/${course.id}" onclick="event.preventDefault(); openMaster2027('${course.id}')" class="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg hover:bg-slate-900 hover:text-white focus-visible:ring-4 focus-visible:ring-slate-900">
+                <li class="${shown.length % 2 ? 'max-md:last:col-span-2' : ''}"><a href="/course/${course.id}" onclick="event.preventDefault(); openMaster2027('${course.id}')" class="holo-tile">
                     ${courseCoverHTML(course)}
-                    <span class="px-3 pt-3 text-sm sm:text-base font-semibold leading-snug">${course.title.split(':')[0]}</span>
-                    <span class="px-3 pt-1 pb-3 mt-auto text-sm font-semibold text-[#0A66C2] group-hover:text-amber-300">${ownsCourse(course.id) ? 'Open course' : 'View course'}</span></a></li>`).join('');
+                    <span class="px-2 pt-2.5 text-sm sm:text-base font-semibold leading-snug">${course.title.split(':')[0]}</span>
+                    <span class="holo-tile-link">${ownsCourse(course.id) ? 'Open course' : 'View course'}</span></a></li>`).join('');
         }
 
         function setMaster2027Goal(goal) {
@@ -3186,7 +3192,7 @@
         }
 
         const VAULT_BANNER_HTML = `
-                <div class="bg-gradient-to-r from-[#0A66C2] to-[#07408a] text-white rounded-3xl p-5 mb-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="holo-slab-card text-white rounded-3xl p-5 mb-4 flex flex-col md:flex-row items-center justify-between gap-4">
                     <div>
                         <p class="font-semibold">🎬 Student Exclusive: AI Filmmaking Resources Vault</p>
                         <p class="text-sm text-white/80 mt-1">Curated free-tier, trial and open-source resources — each with how-to-use steps and a copy-paste example prompt. Check provider terms.</p>
@@ -4309,7 +4315,7 @@
         (function initDdeiVisualSystem() {
             var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             var saveData = !!(navigator.connection && navigator.connection.saveData);
-            var allowPointerDepth = !reduceMotion && !saveData && window.innerWidth >= 900;
+            var allowPointerDepth = !reduceMotion && !saveData && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
             var revealTargets = document.querySelectorAll(
                 '#skills, #how, #courses, #earn-online, #opportunities, #blog, #premium, #portfolio, #work-with-us, #ai, #partners'
@@ -4333,10 +4339,17 @@
 
             if (!allowPointerDepth) return;
 
+            // The front page photos shift slightly with the pointer, the nearest one most.
+            var fan = document.getElementById('holoFan');
+            document.getElementById('master2027Hero').addEventListener('pointermove', function (event) {
+                fan.style.setProperty('--fx', (event.clientX / window.innerWidth - 0.5).toFixed(3));
+                fan.style.setProperty('--fy', (event.clientY / window.innerHeight - 0.5).toFixed(3));
+            }, { passive: true });
+
             var frame = 0;
             var activeCard = null;
             document.addEventListener('pointermove', function (event) {
-                var card = event.target.closest && event.target.closest('.skill-card, .holo-card');
+                var card = event.target.closest && event.target.closest('.skill-card, .holo-card, .holo-tile');
                 if (!card) return;
                 activeCard = card;
                 if (frame) cancelAnimationFrame(frame);
@@ -4352,7 +4365,7 @@
             }, { passive: true });
 
             document.addEventListener('pointerout', function (event) {
-                var card = event.target.closest && event.target.closest('.skill-card, .holo-card');
+                var card = event.target.closest && event.target.closest('.skill-card, .holo-card, .holo-tile');
                 if (!card || (event.relatedTarget && card.contains(event.relatedTarget))) return;
                 card.style.setProperty('--ddei-rx', '0deg');
                 card.style.setProperty('--ddei-ry', '0deg');
