@@ -7,7 +7,7 @@ async function sendApplicationNotification(application) {
     await axios.post(
       'https://api.resend.com/emails',
       {
-        from: 'Destiny Skills Bridge <onboarding@resend.dev>',
+        from: process.env.RESEND_FROM_EMAIL || 'Destiny Skills Bridge <onboarding@resend.dev>',
         to: [process.env.ADMIN_NOTIFY_EMAIL],
         subject: `New application: ${application.fullName} (${application.track})`,
         html: `
@@ -34,7 +34,7 @@ async function sendRecruitmentNotification(application) {
     await axios.post(
       'https://api.resend.com/emails',
       {
-        from: 'Destiny Skills Bridge <onboarding@resend.dev>',
+        from: process.env.RESEND_FROM_EMAIL || 'Destiny Skills Bridge <onboarding@resend.dev>',
         to: [process.env.ADMIN_NOTIFY_EMAIL],
         subject: `New Work With Us application: ${escapeHtml(application.fullName)}`,
         html: `
@@ -76,7 +76,7 @@ async function sendScholarshipEmail(application, level, tempPassword) {
     await axios.post(
       'https://api.resend.com/emails',
       {
-        from: 'Destiny Skills Bridge <onboarding@resend.dev>',
+        from: process.env.RESEND_FROM_EMAIL || 'Destiny Skills Bridge <onboarding@resend.dev>',
         to: [application.email],
         subject: 'You have been awarded a Destiny Skills Bridge scholarship',
         html: `<p>Hi ${application.fullName},</p><p>${accessLine}</p>${credentialsBlock}`,
@@ -98,7 +98,7 @@ async function sendPasswordResetEmail(user, resetUrl) {
     await axios.post(
       'https://api.resend.com/emails',
       {
-        from: 'Destiny Skills Bridge <onboarding@resend.dev>',
+        from: process.env.RESEND_FROM_EMAIL || 'Destiny Skills Bridge <onboarding@resend.dev>',
         to: [user.email],
         subject: 'Reset your Destiny Skills Bridge password',
         html: `

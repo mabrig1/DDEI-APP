@@ -4,7 +4,7 @@ const Subscription = require('../models/Subscription');
 const User = require('../models/User');
 const { logActivity } = require('../utils/activityLogger');
 const { allowedOrigins } = require('../config/cors');
-const { normalizeEmail, isValidEmail } = require('../utils/validation');
+const { normalizeEmail, isValidEmail, cleanTrafficSource } = require('../utils/validation');
 const { PROMO_PLANS } = require('../data/promoCourses');
 const { reportMabrigConversion } = require('../utils/mabrigGrowth');
 const { sendCustomEmail } = require('../utils/mailer');
@@ -207,6 +207,7 @@ async function initializePayment(req, res) {
       referralCode,
       customerEmail: email,
       attributionToken,
+      trafficSource: cleanTrafficSource(req.body.trafficSource),
       amount: amountNGN,
       currency: 'NGN',
       status: 'pending',

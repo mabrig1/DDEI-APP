@@ -52,6 +52,7 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, minlength: 6 },
     phone: { type: String, default: null, trim: true },
     track: { type: String, default: null },
+    trafficSource: { type: String, default: null, maxlength: 80 },
     activeCourseId: { type: String, default: null },
     isPremium: { type: Boolean, default: false },
     premiumExpiresAt: { type: Date, default: null },

@@ -45,7 +45,7 @@ test('the promo price ends at midnight on 31 January 2027 in Lagos', () => {
 });
 
 test('checkout, the course list and the date agree on the price', (t) => {
-  const list = () => { let body; listCourses({}, { json: (data) => { body = data; } }); return body.courses.filter((c) => c.collection === 'master-2027'); };
+  const list = () => { let body; listCourses({}, { setHeader() {}, json: (data) => { body = data; } }); return body.courses.filter((c) => c.collection === 'master-2027'); };
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2027-01-15T12:00:00Z') });
   PROMO_COURSES.forEach((course) => {
     const plan = PLANS[course.purchasePlan];

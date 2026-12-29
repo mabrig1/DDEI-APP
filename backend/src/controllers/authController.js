@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const User = require('../models/User');
 const { sendPasswordResetEmail, sendLearnerOnboarding } = require('../utils/mailer');
 const { logActivity, requestClientInfo } = require('../utils/activityLogger');
-const { normalizeEmail, isValidEmail, passwordError, cleanText } = require('../utils/validation');
+const { normalizeEmail, isValidEmail, passwordError, cleanText, cleanTrafficSource } = require('../utils/validation');
 
 const RESET_TOKEN_DURATION_MS = 60 * 60 * 1000;
 
@@ -32,7 +32,7 @@ async function register(req, res) {
       return res.status(409).json({ message: 'An account with this email already exists' });
     }
 
-    const user = await User.create({ name, email, password, track });
+    const user = await User.create({ name, email, password, track, trafficSource: cleanTrafficSource(req.body.trafficSource) });
     const token = signToken(user);
     logActivity(user._id, user.name, 'signup', requestClientInfo(req));
     // Transactional message, not a marketing subscription.

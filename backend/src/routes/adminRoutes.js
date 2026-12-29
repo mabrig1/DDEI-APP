@@ -21,6 +21,7 @@ const {
   userAnalytics,
   activityFeed,
   learnerBoard,
+  trafficSources,
 } = require('../controllers/analyticsController');
 const { requireAdmin } = require('../middleware/adminAuth');
 const { asyncHandler, asyncRouter } = require('../middleware/asyncHandler');
@@ -75,6 +76,7 @@ router.post('/users/:id/message', requireAdmin, messageUser);
 router.post('/broadcast', requireAdmin, broadcastMessage);
 router.get('/service-update', requireAdmin, getServiceUpdateAdmin);
 router.post('/service-update', requireAdmin, postServiceUpdate);
+router.get('/analytics/sources', requireAdmin, asyncHandler(trafficSources));
 router.get('/analytics/overview', requireAdmin, asyncHandler(overview));
 router.get('/analytics/courses', requireAdmin, asyncHandler(courseAnalytics));
 router.get('/analytics/user/:id', requireAdmin, asyncHandler(userAnalytics));

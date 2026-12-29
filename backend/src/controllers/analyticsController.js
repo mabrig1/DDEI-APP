@@ -377,4 +377,22 @@ async function activityFeed(req, res) {
   res.json({ feed: logs });
 }
 
-module.exports = { overview, courseAnalytics, userAnalytics, activityFeed, learnerBoard };
+/** Sign-ups and paid sales by where the visitor came from, over the last 90 days. */
+async function trafficSources(req, res) {
+  const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+  const source = { $ifNull: ['$trafficSource', 'unknown'] };
+  const [signups, sales] = await Promise.all([
+    User.aggregate([{ $match: { createdAt: { $gte: since } } }, { $group: { _id: source, count: { $sum: 1 } } }]),
+    Subscription.aggregate([
+      { $match: { status: 'success', createdAt: { $gte: since } } },
+      { $group: { _id: source, count: { $sum: 1 }, amountNGN: { $sum: '$amount' } } },
+    ]),
+  ]);
+  const rows = new Map();
+  const row = (id) => rows.get(id) || rows.set(id, { source: id, signups: 0, sales: 0, amountNGN: 0 }).get(id);
+  for (const item of signups) row(item._id).signups = item.count;
+  for (const item of sales) Object.assign(row(item._id), { sales: item.count, amountNGN: item.amountNGN });
+  res.json({ sources: [...rows.values()].sort((a, b) => b.amountNGN - a.amountNGN || b.signups - a.signups) });
+}
+
+module.exports = { trafficSources, overview, courseAnalytics, userAnalytics, activityFeed, learnerBoard };

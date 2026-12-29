@@ -6,7 +6,7 @@ const { rateLimit } = require('../middleware/security');
 
 const router = asyncRouter();
 
-router.post('/chat', rateLimit({ windowMs: 15 * 60 * 1000, max: 40, namespace: 'help-chat' }), chat);
+router.post('/chat', rateLimit({ windowMs: 15 * 60 * 1000, max: 400, namespace: 'help-chat' }), chat);
 router.post('/tickets', requireAuth,
   rateLimit({ windowMs: 60 * 60 * 1000, max: 8, namespace: 'help-ticket' }), asyncHandler(createTicket));
 router.get('/tickets', requireAuth, asyncHandler(listMyTickets));

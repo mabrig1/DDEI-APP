@@ -39,8 +39,6 @@ function improveHomepage(html) {
 
   html = html
     .replace('Global Platform • Built for African Youth', 'PRACTICAL DIGITAL SKILLS TRAINING • BUILT FOR AFRICAN YOUTH')
-    .replace('Global Skills.<br>\n                    <span class="text-[#60A5FA]">Dollar Opportunities.</span><br>\n                    African Futures.', 'Learn a Digital Skill.<br>\n                    <span class="text-[#60A5FA]">Build Real Projects.</span><br>\n                    Create Your Future.')
-    .replace(/We bridge the gap between African youth and global economic opportunity — learn in-demand digital\s*skills, build an AI-powered international portfolio, and get matched to freelance gigs and remote\s*jobs that pay in dollars\./, 'Start from beginner level and learn practical digital skills at your own pace. Complete real lessons, build projects, track your progress, and prepare for freelance, remote-work and entrepreneurial opportunities.')
   ;
 
   html = html.replace(
@@ -84,6 +82,9 @@ fs.copyFileSync(path.join(__dirname, 'demo.css'), path.join(outDir, 'demo.css'))
 fs.copyFileSync(path.join(__dirname, 'holo.css'), path.join(outDir, 'holo.css'));
 fs.copyFileSync(path.join(__dirname, 'swarm-cinema.js'), path.join(outDir, 'swarm-cinema.js'));
 fs.copyFileSync(path.join(__dirname, 'admin-work.js'), path.join(outDir, 'admin-work.js'));
+fs.cpSync(path.join(__dirname, 'share'), path.join(outDir, 'share'), { recursive: true });
+fs.writeFileSync(path.join(outDir, 'robots.txt'), 'User-agent: *\nDisallow: /admin\nSitemap: https://ddei.online/sitemap.xml\n');
+fs.writeFileSync(path.join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'affiliates', 'partners', 'earn-online', 'cybersecurity-future', 'cybersecurity-labs'].map((page) => `  <url><loc>https://ddei.online/${page}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.cpSync(path.join(__dirname, 'course-covers'), path.join(outDir, 'course-covers'), { recursive: true });
 fs.mkdirSync(path.join(outDir, 'vendor'), { recursive: true });
 for (const file of ['anime.min.js','anime.LICENSE.txt']) fs.copyFileSync(path.join(__dirname,'vendor',file),path.join(outDir,'vendor',file));
@@ -102,15 +103,49 @@ let courseLinkCount = 0;
   const courseDir = path.join(outDir, 'course');
   fs.mkdirSync(courseDir, { recursive: true });
   const links = { ...COURSE_LINK_ALIASES };
+  const courses = new Map();
   try {
     const { COURSES } = require('../backend/src/data/courseCatalog.js');
-    for (const course of COURSES) links[course.slug || course.id] = course.id;
+    for (const course of COURSES) {
+      links[course.slug || course.id] = course.id;
+      courses.set(course.id, course);
+    }
   } catch (err) {
     console.warn('Full course list unavailable at build time; generating alias links only:', err.message);
   }
 
+  const attr = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   for (const [slug, courseId] of Object.entries(links)) {
-    const stub = `<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <title>Destiny Skills Bridge — Course</title>\n    <script>\n        var extra = window.location.search.replace(/^\\?/, '');\n        window.location.replace('/?course=${courseId}' + (extra ? '&' + extra : ''));\n    <\/script>\n    <meta http-equiv="refresh" content="0;url=/?course=${courseId}">\n</head>\n<body>Taking you to the course…</body>\n</html>\n`;
+    // WhatsApp, Facebook and others read this page to draw the link preview, so
+    // it names the course and its picture. People are sent on to the course.
+    const course = courses.get(courseId);
+    const title = attr(course ? course.title : 'Destiny Skills Bridge — Course');
+    const description = attr(course ? course.description : 'Practical digital skills courses at ddei.online.');
+    const picture = fs.existsSync(path.join(__dirname, 'share', `${courseId}.jpg`)) ? courseId : 'home';
+    const stub = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${title}</title>
+    <meta name="description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Destiny Skills Bridge">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:url" content="https://ddei.online/course/${slug}">
+    <meta property="og:image" content="https://ddei.online/share/${picture}.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>
+        var extra = window.location.search.replace(/^\\?/, '');
+        window.location.replace('/?course=${courseId}' + (extra ? '&' + extra : ''));
+    </script>
+    <noscript><meta http-equiv="refresh" content="0;url=/?course=${courseId}"></noscript>
+</head>
+<body><a href="/?course=${courseId}">Open the course</a></body>
+</html>
+`;
     fs.writeFileSync(path.join(courseDir, `${slug}.html`), stub);
     courseLinkCount += 1;
   }
