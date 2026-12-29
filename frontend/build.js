@@ -83,6 +83,7 @@ fs.copyFileSync(path.join(__dirname, 'demo.js'), path.join(outDir, 'demo.js'));
 fs.copyFileSync(path.join(__dirname, 'demo.css'), path.join(outDir, 'demo.css'));
 fs.copyFileSync(path.join(__dirname, 'swarm-cinema.js'), path.join(outDir, 'swarm-cinema.js'));
 fs.copyFileSync(path.join(__dirname, 'admin-work.js'), path.join(outDir, 'admin-work.js'));
+fs.cpSync(path.join(__dirname, 'course-covers'), path.join(outDir, 'course-covers'), { recursive: true });
 fs.mkdirSync(path.join(outDir, 'vendor'), { recursive: true });
 for (const file of ['anime.min.js','anime.LICENSE.txt']) fs.copyFileSync(path.join(__dirname,'vendor',file),path.join(outDir,'vendor',file));
 
