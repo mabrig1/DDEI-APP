@@ -79,3 +79,10 @@ test('every promo course has a cover picture for the front page', () => {
   const covers = require('node:path').join(__dirname, '../../frontend/course-covers');
   for (const course of PROMO_COURSES) assert.ok(require('node:fs').existsSync(`${covers}/${course.id}.webp`), course.id);
 });
+
+test('every promo course sits under exactly one goal button on the front page', () => {
+  const site = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../frontend/index.html'), 'utf8');
+  const block = site.match(/const MASTER_2027_GOALS = \{([\s\S]*?)\};/)[1];
+  const ids = [...block.matchAll(/'([a-z0-9-]+)'(?!:)/g)].map((m) => m[1]);
+  assert.deepEqual(ids.sort(), PROMO_COURSES.map((c) => c.id).sort());
+});
