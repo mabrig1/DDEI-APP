@@ -74,3 +74,8 @@ test('opening a promo course does not send the quiz answers', async () => {
   await getCourse({ params: { id: PROMO_COURSES[0].id } }, { json: (data) => { body = data; } });
   assert.doesNotMatch(JSON.stringify(body), /correctIndex|"explanation"/);
 });
+
+test('every promo course has a cover picture for the front page', () => {
+  const covers = require('node:path').join(__dirname, '../../frontend/course-covers');
+  for (const course of PROMO_COURSES) assert.ok(require('node:fs').existsSync(`${covers}/${course.id}.webp`), course.id);
+});
