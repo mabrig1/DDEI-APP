@@ -62,6 +62,10 @@ function courseSummary(course) {
 }
 
 function listCourses(req, res) {
+  // The same public list for every visitor. One stored copy a minute keeps the
+  // site quick during a promotion; `*` lets that copy serve both site addresses.
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
   res.json({ courses: COURSES.map(courseSummary) });
 }
 

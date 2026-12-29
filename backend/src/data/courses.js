@@ -5,11 +5,11 @@ const COURSES = [
   {
     id: 'affiliate-marketing-mastery',
     slug: 'affiliate-marketing-mastery',
-    title: 'Affiliate Marketing Mastery: A Complete Beginner-to-Earner Course',
+    title: 'Affiliate Marketing Mastery: A Complete Beginner Course',
     description:
-      'Earn in dollars promoting other people\'s products — niche selection, traffic, funnels, and your first sale.',
+      'Learn to promote other people\'s products honestly — niche selection, traffic, funnels, and tracking your results.',
     skillIds: [],
-    category: 'Affiliate Marketing & Passive Income',
+    category: 'Affiliate Marketing',
     estimatedHours: 18,
     modules: [
       {
@@ -20,9 +20,9 @@ const COURSES = [
             id: 'amm-m1-l1',
             title: 'What Is Affiliate Marketing?',
             content: [
-              'Affiliate marketing is the business of recommending other people\'s products and earning a commission every time someone buys through your unique link. You don\'t need to create a product, manage inventory, handle customer complaints, or worry about delivery — your only job is to connect the right buyer with the right offer. This makes it one of the lowest-risk ways for a Nigerian with a smartphone and internet access to start earning in dollars, because the heavy lifting (product creation, payment processing, fulfillment) is already done by someone else.',
+              'Affiliate marketing is the business of recommending other people\'s products and earning a commission every time someone buys through your unique link. You don\'t need to create a product, manage inventory, handle customer complaints, or worry about delivery — your only job is to connect the right buyer with the right offer. It costs little to start, because product creation, payment processing and fulfilment are done by someone else. It is not guaranteed income: many people who try it earn little or nothing, and results depend on your audience, your offer and steady work.',
               'Here is how it works in six simple steps: you join an affiliate program, you get a unique tracking link for a product, you share that link with people who might be interested, an interested person clicks your link and visits the seller\'s page, that person buys the product, and the tracking system credits you with a commission — usually paid out weekly or monthly. The entire cycle runs on tracking cookies and unique codes baked into your link, so the seller always knows a sale came from you, even if the buyer takes a few days to make up their mind.',
-              'Consider a real example: if a digital course sells for $100 and the commission rate is 40%, you earn $40 every single time your link leads to a sale — with zero product creation, no customer support, and no shipping. Promote that same link to ten different interested buyers across a month and you have earned $400, working only from your phone or laptop. As your first assignment, write down three products or types of products you already use, love, or believe in — because the strongest affiliate businesses start from genuine enthusiasm, not random product-hunting.',
+              'Consider a real example: if a digital course sells for $100 and the commission rate is 40%, you earn $40 every single time your link leads to a sale — with zero product creation, no customer support, and no shipping. This example only shows how a commission is calculated. It does not predict what you will earn, because most people who click a link do not buy. As your first assignment, write down three products or types of products you already use, love, or believe in — because the strongest affiliate businesses start from genuine enthusiasm, not random product-hunting.',
             ],
             keyTakeaways: [
               'Affiliate marketing means earning a commission for sending buyers to someone else\'s product — no product creation, inventory, or delivery required.',
@@ -838,15 +838,15 @@ const COURSES = [
       },
       {
         id: 'amm-m15',
-        title: 'Module 15: First $100 to First $1,000 Blueprint',
+        title: 'Module 15: Your 90-Day Plan',
         lessons: [
           {
             id: 'amm-m15-l1',
-            title: 'Your 90-Day Roadmap to Consistent Income',
+            title: 'Your 90-Day Roadmap',
             content: [
               'With every skill from this course in place, the final piece is a realistic timeline that turns scattered effort into a focused 90-day push. In Week 1, choose your niche, join one affiliate network and one direct program, and set up your primary platform. In Week 2, publish your first content using the Problem-Solution-Proof-Call-to-Action structure and start your free traffic channel of choice. In Week 3, set up your email funnel (free gift, value emails, affiliate offer) and your first simple landing page. In Week 4, aim explicitly for your first sale — review every piece of content and outreach against the lessons in this course, and adjust anything that isn\'t generating clicks.',
-              'From Month 2 onward, the goal shifts from "first sale" to compounding: aim for $100 in monthly commissions by consistently repeating the content formula that produced your first sale, then $500 as you add a second traffic channel and begin authority-building (Module 13), and $1,000 as you introduce a small, tested paid ad budget (Module 11) behind your now-proven organic formula. Each milestone is simply "do more of what is already working," not "find something completely new."',
-              'Before you consider this course complete, finish the capstone project: select your niche, join an affiliate program, build your platform, create at least 30 pieces of content, build one landing page, create one email sequence, and generate at least one real sale. As a final self-assessment, confirm honestly that you have completed every module, submitted real work for every assignment, can explain the core ideas of each module in your own words, finished the capstone project above, and have a genuinely functioning affiliate funnel running — content driving traffic, a landing page or email list capturing interest, and a tracked affiliate link converting that interest into commissions. Meeting all five of these standards means you have moved from student to working affiliate marketer, ready to scale your first $1,000 month into a sustainable income.',
+              'From Month 2 onward, the goal shifts from "first sale" to compounding: repeat the content formula that produced results, then add a second traffic channel and begin authority-building (Module 13), and only then test a small paid ad budget (Module 11) that you can afford to lose. Set your own targets from the clicks and sales you have actually recorded. Each step is simply "do more of what is already working," not "find something completely new." Some learners will not make a sale in 90 days; if that happens, use your numbers to decide what to change.',
+              'Before you consider this course complete, finish the capstone project: select your niche, join an affiliate program, build your platform, create at least 30 pieces of content, build one landing page, create one email sequence, and generate at least one real sale. As a final self-assessment, confirm honestly that you have completed every module, submitted real work for every assignment, can explain the core ideas of each module in your own words, finished the capstone project above, and have a genuinely functioning affiliate funnel running — content driving traffic, a landing page or email list capturing interest, and a tracked affiliate link converting that interest into commissions. Meeting all five of these standards means you have moved from student to working affiliate marketer, ready to keep improving with your own results as the guide.',
             ],
             keyTakeaways: [
               'Weeks 1-4 take you from niche selection through your first content, funnel, and first sale.',
@@ -872,7 +872,7 @@ const COURSES = [
             },
             {
               id: 'amm-m15-q2',
-              question: 'How does the blueprint describe scaling from $100 to $500 to $1,000 per month?',
+              question: 'How does the plan describe growing after your first results?',
               options: [
                 'By abandoning what worked and starting over each time',
                 'By doing more of what is already working — repeating, adding channels, then adding tested paid ads',
@@ -880,7 +880,7 @@ const COURSES = [
                 'By skipping straight to paid ads in Week 1',
               ],
               correctIndex: 1,
-              explanation: 'Each income milestone builds on repeating and scaling the proven formula, not reinventing it.',
+              explanation: 'Each step builds on repeating and scaling what your own results show is working, not reinventing it.',
             },
             {
               id: 'amm-m15-q3',
@@ -889,7 +889,7 @@ const COURSES = [
                 'Only watching all the lessons without doing any assignments',
                 'Completing all modules and assignments, explaining core ideas, finishing the capstone, and having a genuinely functioning affiliate funnel',
                 'Spending a specific amount of money on ads',
-                'Reaching exactly $1,000 in the first week',
+                'Reaching a fixed income in the first week',
               ],
               correctIndex: 1,
               explanation: 'The self-assessment checklist covers completed modules and assignments, understanding, the capstone project, and a working funnel.',
@@ -907,7 +907,7 @@ const COURSES = [
     id: 'content-marketing-mastery',
     slug: 'content-marketing-mastery',
     title: 'Content Creation & Digital Marketing Mastery',
-    description: 'Plan, write, and grow content that builds an audience and pays in dollars — copywriting, social, SEO, and email.',
+    description: 'Plan, write, and grow content that builds an audience — copywriting, social, SEO, and email.',
     skillIds: ['digital-marketing', 'content-writing'],
     category: 'Content & Marketing',
     estimatedHours: 20,
@@ -2300,7 +2300,7 @@ const COURSES = [
     id: 'freelancing-mastery',
     slug: 'freelancing-mastery',
     title: 'Freelancing & Remote Work Mastery',
-    description: 'Go from zero to booked — winning profiles, portfolios, proposals that convert, and confident pricing.',
+    description: 'Learn how freelancing works — clear profiles, portfolios, client proposals, and fair pricing.',
     skillIds: ['virtual-assistance'],
     category: 'Freelancing',
     estimatedHours: 14,
@@ -2314,7 +2314,7 @@ const COURSES = [
             title: 'The Freelance Opportunity & Mindset Shift',
             content: [
               'Freelancing requires a fundamental mindset shift from "employee" to "business owner" — you are now responsible for finding clients, managing finances, and delivering results without a manager directing your day.',
-              'Global platforms like Upwork and Fiverr have made it genuinely possible for skilled people anywhere in the world, including across Africa, to earn in dollars by serving international clients.',
+              'Global platforms like Upwork and Fiverr have made it genuinely possible for skilled people anywhere in the world, including across Africa, to offer services to international clients. Competition is strong, and many new freelancers wait months for a first client.',
               'Income inconsistency is a normal part of early freelancing, not a sign of failure — building toward more predictable income (retainers, repeat clients) takes deliberate strategy over time, covered later in this course.',
             ],
             keyTakeaways: [
@@ -2760,7 +2760,7 @@ const COURSES = [
             content: [
               'Every business, government, and individual that uses the internet is a potential target — and the cost of getting security wrong is rising every year, from stolen customer data to ransomware payments that can shut a company down overnight. Cybersecurity is the practice of protecting systems, networks, and data from unauthorized access, damage, or theft, and it sits at the intersection of technology, psychology, and risk management, because most successful attacks exploit human behavior just as much as technical flaws.',
               'Three core principles, often called the CIA triad, anchor almost every security decision: Confidentiality (only authorized people can see the data), Integrity (the data has not been tampered with), and Availability (the data and systems are accessible when needed). A ransomware attack, for example, primarily violates Availability by locking you out of your own files, while a data breach primarily violates Confidentiality by exposing information to people who should never have seen it.',
-              'For Nigerians and Africans entering tech, cybersecurity is one of the fastest-growing, most remote-friendly fields available — companies worldwide are short-staffed on security talent and routinely hire remote analysts, testers, and engineers regardless of location, because the work (monitoring systems, testing defenses, responding to incidents) can be done entirely online. This course builds your foundation from the ground up, with no assumed prior technical background.',
+              'For Nigerians and Africans entering tech, cybersecurity is a field where much of the work (monitoring systems, testing defenses, responding to incidents) can be done online. Entry-level roles are competitive, and employers usually look for proof of practical skill, so treat this course as a starting point and keep building projects. This course builds your foundation from the ground up, with no assumed prior technical background.',
             ],
             keyTakeaways: [
               'Cybersecurity protects systems, networks, and data from unauthorized access, damage, or theft.',
@@ -3463,7 +3463,7 @@ const COURSES = [
     slug: 'web-development-fundamentals',
     title: 'Web Development Fundamentals: Build, Style, and Ship Real Websites',
     description:
-      'A beginner-to-job-ready path through HTML, CSS, JavaScript, Git, and deployment to build real websites.',
+      'A beginner path through HTML, CSS, JavaScript, Git, and deployment to build real websites.',
     skillIds: ['web-development'],
     category: 'Web Development',
     estimatedHours: 20,
@@ -4052,9 +4052,9 @@ const COURSES = [
   {
     id: 'ui-ux-graphic-design',
     slug: 'ui-ux-graphic-design',
-    title: 'UI/UX & Graphic Design: From First Principles to Paid Client Work',
+    title: 'UI/UX & Graphic Design: From First Principles to Client-Ready Work',
     description:
-      'Design principles, color, Figma prototyping, and branding — build a portfolio that lands paying clients.',
+      'Design principles, color, Figma prototyping, and branding — build a portfolio you can show to clients.',
     skillIds: ['ui-ux-design'],
     category: 'UI/UX & Graphic Design',
     estimatedHours: 20,
@@ -4546,9 +4546,9 @@ const COURSES = [
   {
     id: 'ai-tools-automation-mastery',
     slug: 'ai-tools-automation-mastery',
-    title: 'AI Tools & Automation: Build Workflows Businesses Will Pay For',
+    title: 'AI Tools & Automation: Build Workflows Businesses Can Use',
     description:
-      'Prompt engineering, AI content tools, and no-code automation — build workflows you can sell to clients.',
+      'Prompt engineering, AI content tools, and no-code automation — build useful workflows for real business tasks.',
     skillIds: ['ai-tools-automation'],
     category: 'AI Tools & Automation',
     estimatedHours: 18,
@@ -7137,7 +7137,7 @@ const COURSES = [
             id: 'mpe-m7-l2',
             title: 'Monetising Prompt Engineering as a Digital Business',
             content: [
-              'Prompt engineering is one of the fastest-emerging digital skills with direct monetisation pathways that do not require a computer science degree or any coding experience. The five primary monetisation models for prompt engineers are: (1) Prompt Libraries & Digital Products — package your best prompts into themed collections (e.g., "50 Cold Email Prompts for SaaS Sales") and sell them on Gumroad, Payhip, or PromptBase. A well-packaged prompt pack can sell at $5-$25 per download with zero marginal cost; (2) AI Content Services — offer content creation, SEO article writing, or social media management for businesses using AI-assisted workflows, charging for the output rather than the tool usage; (3) Custom AI Agent Building — build specialised GPT Custom Models or system-prompt-driven tools for businesses (e.g., an HR policy chatbot, a product description generator for e-commerce), charging ₦50,000-₦500,000 per custom build; (4) AI Consulting & Training — workshop delivery for SMEs, NGOs, and government agencies on integrating AI tools into their workflows; (5) AI-Driven Media & Content Studios — use your multimedia prompting skills (text-to-image, text-to-video, AI music) to build an agency that produces marketing assets at a fraction of traditional production costs.',
+              'Prompt engineering is a digital skill you can practise without a computer science degree or coding experience. None of the models below guarantees income. The five primary monetisation models for prompt engineers are: (1) Prompt Libraries & Digital Products — package your best prompts into themed collections (e.g., "50 Cold Email Prompts for SaaS Sales") and sell them on Gumroad, Payhip, or PromptBase. Buyers can find many free prompts, so a pack needs to solve a specific problem; (2) AI Content Services — offer content creation, SEO article writing, or social media management for businesses using AI-assisted workflows, charging for the output rather than the tool usage; (3) Custom AI Agent Building — build specialised GPT Custom Models or system-prompt-driven tools for businesses (e.g., an HR policy chatbot, a product description generator for e-commerce), with a price agreed for the work involved; (4) AI Consulting & Training — workshop delivery for SMEs, NGOs, and government agencies on integrating AI tools into their workflows; (5) AI-Driven Media & Content Studios — use your multimedia prompting skills (text-to-image, text-to-video, AI music) to build an agency that produces marketing assets at a fraction of traditional production costs.',
               'The West African market is specifically underserved in all five categories. Local businesses are beginning to adopt AI but lack the technical know-how to deploy it effectively, creating an immediate and growing demand for skilled prompt engineers who understand both the technology and the local business context. You do not need to compete globally on day one — starting with five clients within your own network who need AI content, AI chatbots, or AI training workshops is enough to generate ₦200,000-₦500,000 per month while building case studies and a reputation. The students who graduate from this programme with a completed capstone project — a working multi-agent workflow system — have a portfolio piece that can be demonstrated to any potential client, converting the knowledge from this course into immediate commercial opportunity.',
             ],
             keyTakeaways: [

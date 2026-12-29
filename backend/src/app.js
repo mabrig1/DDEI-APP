@@ -59,7 +59,9 @@ app.use(express.json({
     if (req.originalUrl === '/api/payments/webhook') req.rawBody = Buffer.from(buffer);
   },
 }));
-app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, max: 300, namespace: 'api' }));
+const apiLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 3000, namespace: 'api' });
+// Paystack confirms every sale from a few fixed addresses and signs each message.
+app.use('/api', (req, res, next) => (req.path === '/payments/webhook' ? next() : apiLimit(req, res, next)));
 
 // Safety net: never leave a request hanging without a response — a hung
 // request surfaces in the browser as a bare "Failed to fetch" with no

@@ -20,8 +20,7 @@ function buildReply(message, history = []) {
   if (mentioned) {
     return (
       `${mentioned.name} is a great choice. Most learners finish the core track in about ${mentioned.durationWeeks} weeks, ` +
-      `and global clients in this field typically pay ${mentioned.earningPotential.usdMonthly} per month ` +
-      `(roughly ${mentioned.earningPotential.ngnMonthly} at local rates). ` +
+      `and you practise on real tasks as you go. What you earn afterwards depends on your work, your clients and the market, so we do not promise an amount. ` +
       `Want me to show you the application steps, or compare it with another skill track?`
     );
   }
@@ -29,7 +28,7 @@ function buildReply(message, history = []) {
   if (GREETING.test(text) && history.length === 0) {
     return (
       "Hi, I'm your Destiny Skills Bridge AI Advisor. Tell me a bit about your goals — for example, " +
-      "\"I want to earn in dollars within 3 months\" or \"I'm a complete beginner, what should I learn?\" — and I'll point you to the right skill track."
+      "\"I want a skill I can offer to local businesses\" or \"I'm a complete beginner, what should I learn?\" — and I'll point you to the right skill track."
     );
   }
 
@@ -39,28 +38,28 @@ function buildReply(message, history = []) {
     const weeks = starter.map((s) => s.durationWeeks);
     return (
       `No experience needed to start. Our Tier 1 — Fast Start tracks (${names}) are designed for complete beginners ` +
-      `and take ${Math.min(...weeks)}-${Math.max(...weeks)} weeks. They're the fastest path to your first dollar-paying client.`
+      `and take ${Math.min(...weeks)}-${Math.max(...weeks)} weeks.`
     );
   }
 
   if (SKILL_CHOICE.test(text)) {
     return (
-      'It depends on your timeline. If you want income fast, start with Tier 1 (Digital Marketing, Virtual Assistance, or Content Writing) — ' +
-      'these have shorter learning curves. If you want higher long-term earning potential and can invest more time, Tier 2 ' +
-      '(AI Tools & Automation, UI/UX Design, or Web Development) pays significantly more. What matters more to you right now: speed or long-term growth?'
+      'It depends on your time and interests. If you want a shorter course of study, start with Tier 1 (Digital Marketing, Virtual Assistance, or Content Writing) — ' +
+      'these have shorter learning curves. If you enjoy technical work and can invest more time, look at Tier 2 ' +
+      '(AI Tools & Automation, UI/UX Design, or Web Development), which goes deeper. Which kind of work do you enjoy more?'
     );
   }
 
   if (EARNING.test(text)) {
     return (
-      'Earning potential ranges from $350-$2,000/month in Tier 1 skills up to $800-$5,000/month in Tier 2 skills, paid in dollars via platforms ' +
-      'like Upwork, Fiverr, or direct remote contracts (often settled through Payoneer). Which skill would you like exact numbers for?'
+      'We do not promise an income, because it depends on your skill, your portfolio, your clients and the market. Some learners offer services to local businesses, ' +
+      'and others apply for jobs or freelance work. To judge a skill, look at current adverts for that work and see what they pay. Which skill are you considering?'
     );
   }
 
   if (TIME.test(text)) {
     return (
-      'Tier 1 tracks take 6-8 weeks to job-ready. Tier 2 tracks take 10-12 weeks since they cover more technical depth. ' +
+      'Tier 1 tracks take 6-8 weeks. Tier 2 tracks take 10-12 weeks since they cover more technical depth. ' +
       'Either way, you can apply for gigs as soon as you complete your first project-based milestone — you do not need to finish the whole track first.'
     );
   }
@@ -80,7 +79,7 @@ function buildReply(message, history = []) {
   }
 
   return (
-    "Got it. I can help you pick a skill track, estimate your earning potential in dollars, explain timelines, or guide you on building a portfolio. " +
+    "Got it. I can help you pick a skill track, explain timelines, or guide you on building a portfolio. " +
     "What would be most useful right now?"
   );
 }

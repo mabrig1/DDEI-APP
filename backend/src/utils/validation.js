@@ -23,4 +23,11 @@ function cleanText(value, maxLength) {
   return String(value || '').trim().slice(0, maxLength);
 }
 
-module.exports = { MIN_USER_PASSWORD_LENGTH, normalizeEmail, isValidEmail, passwordError, cleanText };
+// Where a visitor came from, such as "whatsapp/january". Self-reported by the
+// site for the owner's reports, so it is kept short and plain.
+function cleanTrafficSource(value) {
+  return String(typeof value === 'string' ? value : '').toLowerCase().replace(/[^a-z0-9/_. -]/g, '').trim().slice(0, 80) || null;
+}
+
+module.exports = {
+  cleanTrafficSource, MIN_USER_PASSWORD_LENGTH, normalizeEmail, isValidEmail, passwordError, cleanText };

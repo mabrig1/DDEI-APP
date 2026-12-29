@@ -186,6 +186,12 @@
         <div id="tab-overview" class="tab-panel hidden">
             <div id="overviewStats" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6"></div>
 
+            <div class="bg-white border rounded-3xl p-6 mb-6">
+                <h3 class="font-semibold text-sm text-slate-700">Where sign-ups and sales come from — last 90 days</h3>
+                <p class="text-xs text-slate-500 mt-1 mb-4">Add ?utm_source=whatsapp&amp;utm_campaign=january to a link to see it here by name.</p>
+                <div id="trafficSources" class="text-sm overflow-x-auto"></div>
+            </div>
+
             <!-- Learner Status Board: WHO is active / inactive / completed, by name -->
             <div class="bg-white border rounded-3xl p-6 mb-6">
                 <div class="flex items-center justify-between mb-1">
@@ -1102,6 +1108,9 @@
             statsEl.innerHTML = skeletonCards(12);
             loadActivityFeed();
             loadLearnerBoard();
+            adminRequest('/api/admin/analytics/sources').then(({ sources }) => {
+                document.getElementById('trafficSources').innerHTML = sources.length ? `<table class="w-full text-left"><thead class="text-xs text-slate-500"><tr><th class="py-2">Source</th><th>Sign-ups</th><th>Sales</th><th>Amount</th></tr></thead><tbody class="divide-y">${sources.map((s) => `<tr><td class="py-2 font-medium">${escapeHtml(s.source)}</td><td>${s.signups}</td><td>${s.sales}</td><td>₦${s.amountNGN.toLocaleString()}</td></tr>`).join('')}</tbody></table>` : '<p class="text-slate-500">Nothing recorded yet.</p>';
+            }).catch((err) => { document.getElementById('trafficSources').textContent = err.message; });
 
             let data;
             try {

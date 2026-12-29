@@ -18,11 +18,14 @@ function sweepExpired(now) {
   }
 }
 
-function rateLimit({ windowMs = 15 * 60 * 1000, max = 100, namespace = 'api' } = {}) {
+// Mobile networks put many people behind one address, so a limit that protects a
+// person or an account names it with `by`. Limits without `by` count the address.
+function rateLimit({ windowMs = 15 * 60 * 1000, max = 100, namespace = 'api', by } = {}) {
   return function rateLimitMiddleware(req, res, next) {
     const now = Date.now();
     sweepExpired(now);
-    const key = `${namespace}:${clientKey(req)}`;
+    const who = by ? crypto.createHash('sha256').update(String(by(req) || '').trim().toLowerCase().slice(0, 320)).digest('hex').slice(0, 24) : '';
+    const key = `${namespace}:${clientKey(req)}:${who}`;
     let bucket = buckets.get(key);
     if (!bucket || bucket.resetAt <= now) {
       bucket = { count: 0, resetAt: now + windowMs };

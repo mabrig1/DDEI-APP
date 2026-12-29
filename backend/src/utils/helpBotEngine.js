@@ -8,6 +8,7 @@ const APPLY = /\b(apply|application|sign up|signup|register|join|get started|enr
 const SKILLS_Q = /\b(skills?|tracks?|courses?|learn|what can i study|what do you teach)\b/i;
 const TIME_Q = /\b(how long|duration|weeks|months|time.?frame)\b/i;
 const EARNING_Q = /\b(earn|salary|pay|income|dollar|money)\b/i;
+const INCOME_AMOUNT_Q = /\bhow much\b.*\b(earn|make|salary|income)\b/i;
 const AI_ADVISOR_Q = /\b(ai advisor|advisor)\b/i;
 const PORTFOLIO_Q = /\b(portfolio)\b/i;
 const AFFILIATE_Q = /\b(affiliates?|referrals?|commissions?|promoters?)\b/i;
@@ -19,8 +20,16 @@ const PAYMENT_Q = /\b(?:payment|paid|paystack|charged|receipt|transaction|activa
 const TICKET_Q = /\b(?:ticket|complaint|customer support|support request|case number|human support)\b/i;
 const CONTACT_Q = /\b(contact|support|human|talk to someone|whatsapp|help me|reach you)\b/i;
 
+const INCOME_REPLY =
+  'We teach skills you can use for jobs, freelance work or your own business, but we do not promise an income. What you earn depends on your work, your clients and the market. ' +
+  'Would you like to know what a specific course teaches?';
+
 function buildHelpReply(message, history = []) {
   const text = message.trim();
+  // "How much can I earn?" is about income, not our prices.
+  const asksIncome = INCOME_AMOUNT_Q.test(text) && !AFFILIATE_Q.test(text) && !RECRUITMENT_Q.test(text);
+
+  if (asksIncome) return INCOME_REPLY;
 
   if (MISSING_ACCESS.test(text)) {
     return 'You should never need administrator approval after a verified payment. Log in to the account you used at checkout, open this Help panel and choose My Payments, then Check with Paystack. If payment was successful but access is missing, choose Support Ticket and include the payment reference. Please do not pay a second time.';
@@ -116,12 +125,7 @@ function buildHelpReply(message, history = []) {
     );
   }
 
-  if (EARNING_Q.test(text)) {
-    return (
-      'Earning potential ranges from $350-$2,000/month in Tier 1 skills to $800-$5,000/month in Tier 2 skills, paid in dollars via platforms like Upwork, Fiverr, ' +
-      'or direct remote contracts. Want a breakdown for a specific skill?'
-    );
-  }
+  if (EARNING_Q.test(text)) return INCOME_REPLY;
 
   if (SKILLS_Q.test(text)) {
     return (
@@ -140,8 +144,8 @@ function buildHelpReply(message, history = []) {
 
   if (WHAT_IS.test(text)) {
     return (
-      'Destiny Skills Bridge helps African youth learn in-demand digital skills (like Digital Marketing, AI Tools & Automation, or Web Development) and connect with global, ' +
-      'dollar-paying clients and remote opportunities. You get courses, an AI Advisor, a Portfolio Builder, and job openings from employers we have checked.'
+      'Destiny Skills Bridge helps African youth learn in-demand digital skills (like Digital Marketing, AI Tools & Automation, or Web Development) and use them for work or business. ' +
+      'You get courses, an AI Advisor, a Portfolio Builder, and job openings from employers we have checked.'
     );
   }
 

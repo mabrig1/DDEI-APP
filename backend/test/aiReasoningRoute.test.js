@@ -6,7 +6,7 @@ const path = require('node:path');
 const routes = fs.readFileSync(path.join(__dirname, '../src/routes/courseRoutes.js'), 'utf8');
 const controller = fs.readFileSync(path.join(__dirname, '../src/controllers/courseController.js'), 'utf8');
 test('reasoning route is guarded by authentication and course access', () => {
-  assert.match(routes, /router\.post\('\/:id\/reason', coachRateLimit, requireAuth, requireActiveAccess, reasonAboutLesson\)/);
+  assert.match(routes, /router\.post\('\/:id\/reason', requireAuth, coachRateLimit, requireActiveAccess, reasonAboutLesson\)/);
 });
 test('reasoning controller validates lesson and uses server-side reasoning task', () => {
   assert.match(controller, /async function reasonAboutLesson/);

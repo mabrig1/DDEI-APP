@@ -12,6 +12,7 @@ const subscriptionSchema = new mongoose.Schema(
     reference: { type: String, required: true, unique: true },
     referralCode: { type: String, default: null, index: true, maxlength: 64 },
     customerEmail: { type: String, default: null, lowercase: true, trim: true, maxlength: 254 },
+    trafficSource: { type: String, default: null, maxlength: 80 },
     attributionToken: { type: String, default: null, maxlength: 2048 },
     amount: { type: Number, required: true },
     currency: { type: String, default: 'NGN' },
