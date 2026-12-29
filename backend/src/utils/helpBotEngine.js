@@ -1,3 +1,4 @@
+const { promoPriceNGN, IN_PERSON } = require('../data/promoCourses/promo');
 const GREETING = /\b(hi|hello|hey|good morning|good afternoon|good evening)\b/i;
 const WHAT_IS = /\b(what is|what's|explain|about this|what does .*do|what do you do)\b/i;
 const COST = /\b(cost|price|pricing|fee|how much|naira|₦|expensive|free)\b/i;
@@ -77,7 +78,9 @@ function buildHelpReply(message, history = []) {
 
   if (COST.test(text)) {
     return (
-      "You can explore the interactive demonstration for free without signing up. Full training is available through Premium at ₦2,000/month or ₦24,000/year, " +
+      `The 2027 courses cost ₦${promoPriceNGN().toLocaleString()} each online. The same course with in-person classes is ₦${IN_PERSON.priceNGN.toLocaleString()}` +
+      (IN_PERSON.details ? ` (${IN_PERSON.details}). ` : '; message us on WhatsApp for the place and dates. ') +
+      "You can explore the interactive demonstration for free without signing up. For our other courses, full training is available through Premium at ₦2,000/month or ₦24,000/year, " +
       "eligible one-time course purchases, or an approved scholarship. Visit ddei.online/#demo to try a lesson and quiz before enrolling."
     );
   }

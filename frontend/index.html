@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>15 Digital Skills Courses for 2027 | Destiny Skills Bridge</title>
+    <title>20 Digital Skills Courses for 2027 | Destiny Skills Bridge</title>
     <meta name="author" content="MABRIG Technologies">
     <meta name="ddei-release" content="demo-no-trial-20261114">
     <meta name="description" content="Learn e-commerce, AI, design, data, video and more with written lessons, real-life practice, an AI guide, a final project and a certificate. Built for African youth.">
@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="/share/icon.png">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Destiny Skills Bridge">
-    <meta property="og:title" content="15 courses. Master one in 2027.">
+    <meta property="og:title" content="20 courses. Master one in 2027.">
     <meta property="og:description" content="Written lessons, real-life practice, an AI guide, a final project and a certificate. Choose your course at ddei.online.">
     <meta property="og:image" content="https://ddei.online/share/home.jpg">
     <meta property="og:image:width" content="1200">
@@ -722,7 +722,7 @@
         <div class="max-w-screen-xl mx-auto px-4 sm:px-6 pt-6 md:pt-5 pb-10">
             <div class="grid md:grid-cols-[1fr_minmax(0,1fr)] gap-6 lg:gap-12 items-center">
                 <div>
-                    <h2 id="master2027HeroTitle" class="font-bold">15 courses.<br><span class="holo-ink">Master one</span><br>in 2027.</h2>
+                    <h2 id="master2027HeroTitle" class="font-bold">20 courses.<br><span class="holo-ink">Master one</span><br>in 2027.</h2>
                     <p class="text-lg mt-4 leading-relaxed max-w-md font-medium" style="color:var(--ink-soft)">Written lessons, real-life practice, an AI guide, a final project and a certificate.</p>
                     <div class="mt-5 flex flex-wrap gap-2 sm:gap-3"><a href="#master2027Goals" class="holo-btn-ink !px-4 sm:!px-6">Choose your course</a><a href="#demo" class="holo-pill inline-flex items-center min-h-[52px]">Try a lesson</a></div>
                 </div>
@@ -2109,10 +2109,13 @@
                 }
                 if (pendingCourseSelection) {
                     const courseId = pendingCourseSelection;
-                    pendingCourseSelection = null;
+                    const plan = pendingCoursePlan;
+                    pendingCourseSelection = pendingCoursePlan = null;
                     // They already chose to buy, so go straight to payment. A second
                     // pop-up can be blocked inside the TikTok or Instagram app.
-                    if (cachedCourses.find((course) => course.id === courseId)?.paidOnly) await handleCatalogCourseClick(courseId);
+                    const chosen = cachedCourses.find((course) => course.id === courseId);
+                    if (plan && plan === chosen?.inPerson?.purchasePlan && !ownsCourse(courseId)) await startCoursePurchase(plan, courseId);
+                    else if (chosen?.paidOnly) await handleCatalogCourseClick(courseId);
                     else await chooseCourse(courseId);
                 } else if (!data.user.activeCourseId) {
                     await ensureCoursesLoaded();
@@ -2387,6 +2390,7 @@
             const user = authUser();
             if (!user) {
                 pendingCourseSelection = courseId;
+                pendingCoursePlan = plan;
                 openAuthModal('register');
                 return;
             }
@@ -2827,10 +2831,10 @@
         }
 
         const MASTER_2027_GOALS = {
-            'Sell and grow a business': ['ecommerce-and-dropshipping', 'digital-marketing-and-advertising', 'seo-and-ai-search', 'business-planning-and-grants'],
+            'Sell and grow a business': ['ecommerce-and-dropshipping', 'digital-marketing-and-advertising', 'seo-and-ai-search', 'business-planning-and-grants', 'importing-from-china'],
             'Create content': ['youtube-channel-business', 'ai-content-and-storytelling', 'graphic-design-and-branding', 'ai-music-business', 'book-writing-and-publishing'],
             'Serve clients from home': ['social-media-management', 'virtual-assistance', 'online-teaching-and-course-creation'],
-            'Work with technology': ['ai-automation-and-agents', 'data-analytics-and-research', 'ai-software-and-saas'],
+            'Work with technology': ['ai-automation-and-agents', 'data-analytics-and-research', 'ai-software-and-saas', 'build-apps-with-ai', 'cloud-computing-for-beginners', 'ethical-hacking-for-beginners', 'scam-and-deepfake-protection'],
         };
         let master2027Goal = '';
 
@@ -2846,7 +2850,7 @@
             if (!first) return;
             const daysLeft = first.promoEndsAt ? Math.ceil((new Date(first.promoEndsAt) - Date.now()) / 86400000) : 0;
             document.getElementById('master2027HeroTitle').innerHTML = `${courses.length} courses.<br><span class="holo-ink">Master one</span><br>in 2027.`;
-            document.getElementById('master2027HeroPrice').innerHTML = `<span class="block text-xl sm:text-2xl font-bold tracking-tight">₦${first.price.toLocaleString()} per course</span><span class="block text-sm font-semibold mt-1">${promoPriceNote(first)}${daysLeft > 0 ? `<br>${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : ''}</span>`;
+            document.getElementById('master2027HeroPrice').innerHTML = `<span class="block text-xl sm:text-2xl font-bold tracking-tight">₦${first.price.toLocaleString()} per course online</span><span class="block text-sm font-semibold mt-1">${promoPriceNote(first)}${daysLeft > 0 ? `<br>${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : ''}</span>${first.inPerson ? `<span class="block text-sm font-semibold mt-2 pt-2 border-t border-[#14103D]/15">With in-person classes: ₦${first.inPerson.priceNGN.toLocaleString()}</span>` : ''}`;
             document.getElementById('master2027Goals').innerHTML = ['', ...Object.keys(MASTER_2027_GOALS)].map(goal => `
                 <button type="button" aria-pressed="${goal === master2027Goal}" onclick="setMaster2027Goal('${goal}')" class="holo-pill">${goal || 'All courses'}</button>`).join('');
             const shown = master2027Goal ? courses.filter(course => MASTER_2027_GOALS[master2027Goal].includes(course.id)) : courses;
@@ -2884,7 +2888,23 @@
             pressed.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
 
-        // One course's picture, outline and enrol button, over the page.
+        // "Online + in-person classes". The server sends a plan to buy only once the
+        // place and dates are set; before that, people ask on WhatsApp.
+        function inPersonHTML(course, owned) {
+            const { priceNGN, details, purchasePlan } = course.inPerson || {};
+            if (!priceNGN) return '';
+            const canBuy = purchasePlan && !owned;
+            const ask = `https://wa.me/2347065342818?text=${encodeURIComponent(`Hello, I want the in-person classes for ${course.title.split(':')[0]}. Where and when are they?`)}`;
+            return `
+                        <div class="flex items-center justify-between gap-4 py-3">
+                            <p class="leading-tight"><span class="block text-sm font-semibold">Online + in-person classes</span><span class="block text-xl font-bold">₦${priceNGN.toLocaleString()}</span><span class="text-xs text-slate-600">${escapeHtml(details || 'Ask us for the place and dates')}</span></p>
+                            ${canBuy
+                                ? `<button type="button" onclick="document.getElementById('master2027Dialog').close(); startCoursePurchase('${purchasePlan}', '${course.id}')" class="shrink-0 px-6 py-3 font-bold rounded-2xl border-2 border-[#14103D]">Enrol now</button>`
+                                : `<a href="${ask}" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center gap-2 px-5 py-3 font-bold rounded-2xl border-2 border-[#14103D]"><i class="fa-brands fa-whatsapp text-[#128C4B] text-xl" aria-hidden="true"></i>Ask us</a>`}
+                        </div>`;
+        }
+
+        // One course's picture, outline and enrol buttons, over the page.
         function openMaster2027(courseId) {
             const course = cachedCourses.find(c => c.id === courseId);
             const dialog = document.getElementById('master2027Dialog');
@@ -2902,9 +2922,12 @@
                             <a href="https://wa.me/?text=${encodeURIComponent(`${course.title}\n\nSee the lessons and price: https://ddei.online/course/${course.id}?utm_source=share`)}" target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-2 min-h-[48px] px-5 font-semibold rounded-2xl border"><i class="fa-brands fa-whatsapp text-[#128C4B] text-xl" aria-hidden="true"></i>Share with a friend</a>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between gap-4 border-t p-4 sm:px-7">
-                        <p class="leading-tight">${owned ? 'You are enrolled.' : `<span class="block text-xl font-bold">₦${course.price.toLocaleString()}</span><span class="text-xs text-slate-600">${promoPriceNote(course)}</span>`}</p>
-                        <button type="button" onclick="document.getElementById('master2027Dialog').close(); handleCatalogCourseClick('${course.id}')" class="shrink-0 px-6 py-3 font-bold rounded-2xl ${owned ? 'bg-[#0A66C2] text-white' : 'bg-amber-400 hover:bg-amber-300'}">${owned ? 'Open course' : 'Enrol now'}</button>
+                    <div class="border-t px-4 sm:px-7 divide-y">
+                        <div class="flex items-center justify-between gap-4 py-3">
+                            <p class="leading-tight">${owned ? 'You are enrolled.' : `<span class="block text-sm font-semibold">Online only</span><span class="block text-xl font-bold">₦${course.price.toLocaleString()}</span><span class="text-xs text-slate-600">${promoPriceNote(course)}</span>`}</p>
+                            <button type="button" onclick="document.getElementById('master2027Dialog').close(); handleCatalogCourseClick('${course.id}')" class="shrink-0 px-6 py-3 font-bold rounded-2xl ${owned ? 'bg-[#0A66C2] text-white' : 'bg-amber-400 hover:bg-amber-300'}">${owned ? 'Open course' : 'Enrol now'}</button>
+                        </div>
+                        ${inPersonHTML(course, owned)}
                     </div>
                     <button type="button" onclick="document.getElementById('master2027Dialog').close()" aria-label="Close" class="absolute top-3 right-3 w-11 h-11 rounded-full bg-slate-950/80 text-white text-2xl leading-none">&times;</button>
                 </div>`;
@@ -2945,6 +2968,7 @@
 
         let cachedCourses = [];
         let pendingCourseSelection = null;
+        let pendingCoursePlan = null;
 
         function handleStartCourseClick(courseId) {
             const course = cachedCourses.find(item => item.id === courseId);

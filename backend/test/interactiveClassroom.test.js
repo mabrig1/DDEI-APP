@@ -45,7 +45,7 @@ async function withFakeAI(replies, run) {
 
 test('every 2027 lesson has a decision with three explained choices', () => {
   const lessons = PROMO_COURSES.flatMap((item) => item.modules.flatMap((mod) => mod.lessons));
-  assert.equal(lessons.length, 150);
+  assert.equal(lessons.length, 200);
   lessons.forEach(({ title, decision }) => {
     assert.equal(decision.choices.length, 3, title);
     assert.equal(decision.choices.filter((choice) => choice.best).length, 1, title);

@@ -1,4 +1,4 @@
-// Turns the plain-text lessons in part1.js … part5.js into catalogue courses.
+// Turns the plain-text lessons in part1.js … part7.js into catalogue courses.
 //
 //   # id | CERT | Title | Category | skillId,skillId     starts a course
 //   > description
@@ -10,11 +10,12 @@
 // A course that breaks the format stops the server at start-up and fails the
 // tests, so a half-written lesson can never go on sale.
 const crypto = require('crypto');
-const { PROMO_COLLECTION, promoPriceNGN } = require('./promo');
+const { PROMO_COLLECTION, promoPriceNGN, IN_PERSON } = require('./promo');
 const { DECISIONS } = require('./decisions');
 
 const SOURCES = [
   require('./part1'), require('./part2'), require('./part3'), require('./part4'), require('./part5'),
+  require('./part6'), require('./part7'),
 ];
 
 const MODULES_PER_COURSE = 5;
@@ -147,4 +148,17 @@ const PROMO_PLANS = Object.fromEntries(PROMO_COURSES.map((course) => [course.pur
   courseId: course.id,
 }]));
 
-module.exports = { PROMO_COURSES, PROMO_PLANS };
+// "Online + in-person" gives the same online access. Payments in the admin show
+// this plan name, so the team can see who has a place in the classes.
+function inPersonPlans({ priceNGN, details } = IN_PERSON) {
+  if (!details) return {};
+  return Object.fromEntries(PROMO_COURSES.map((course) => [`${course.purchasePlan}-in-person`, {
+    amountNGN: priceNGN,
+    label: `${course.title} — Online + In-person Classes (${details}) + Certificate`,
+    type: 'course',
+    courseId: course.id,
+  }]));
+}
+Object.assign(PROMO_PLANS, inPersonPlans());
+
+module.exports = { PROMO_COURSES, PROMO_PLANS, inPersonPlans };
