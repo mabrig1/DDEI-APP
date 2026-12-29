@@ -58,10 +58,10 @@ body.holo-deep::before { display: none; }
 /* ── Buttons ── */
 body.holo .bg-\[\#0A66C2\] { background-image: linear-gradient(100deg, #0A66C2, #5B3DF5); }
 body.holo :is(a, button).bg-\[\#0A66C2\]:hover { background-image: linear-gradient(100deg, #0A56A6, #4A2BD9); }
-body.holo :is(a, button):is(.bg-amber-400, .bg-amber-300), body.holo #demo .demo-primary {
+body.holo :is(a, button):is(.bg-amber-400, .bg-amber-300) {
     color: var(--ink); background: var(--foil); box-shadow: 0 10px 30px rgba(139,108,255,.35), inset 0 1px 0 #fff; --tw-ring-color: transparent;
 }
-body.holo :is(a, button):is(.bg-amber-400, .bg-amber-300):hover, body.holo #demo .demo-primary:hover { filter: brightness(1.06) saturate(1.2); }
+body.holo :is(a, button):is(.bg-amber-400, .bg-amber-300):hover { filter: brightness(1.06) saturate(1.2); }
 .holo-btn-ink {
     display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
     padding: .95rem 1.6rem; border-radius: 999px; font-weight: 700; color: #fff;
@@ -135,23 +135,22 @@ body.holo :is(a, button):is(.bg-amber-400, .bg-amber-300):hover, body.holo #demo
 #master2027Dialog :focus:not(:focus-visible), #master2027Dialog .overflow-y-auto { outline: none; }
 
 /* ── Dark sections: one deep glass colour, set into the page as rounded panels ── */
-body.holo :is(.visual-hero, #cybersecurity-featured, #demo, #premium, #work-with-us, #partners, .ddei-footer, .holo-slab) {
+body.holo :is(.visual-hero, #cybersecurity-featured, #premium, #work-with-us, #partners, .ddei-footer, .holo-slab) {
     margin: 1rem clamp(.6rem, 1.8vw, 1.5rem); border-radius: clamp(1.75rem, 3.6vw, 3rem); overflow: hidden;
     background: var(--deep) !important; border: 1px solid rgba(255,255,255,.4) !important;
     box-shadow: 0 30px 70px rgba(58,44,154,.3), inset 0 1px 0 rgba(255,255,255,.35);
 }
 body.holo .visual-hero::before, body.holo .ddei-footer::before, body.holo .ddei-premium-aurora { display: none; }
-body.holo :is(.visual-hero, #demo, #premium, #work-with-us, #partners, .ddei-footer) :is(.text-slate-400, .text-slate-500, .ddei-plan-price span) { color: #CFCBEF; }
+body.holo :is(.visual-hero, #premium, #work-with-us, #partners, .ddei-footer) :is(.text-slate-400, .text-slate-500, .ddei-plan-price span) { color: #CFCBEF; }
 body.holo :is(#work-with-us, #partners) .bg-white { background: linear-gradient(140deg, rgba(255,255,255,.97), rgba(255,255,255,.88)); }
 body.holo :is(#work-with-us, #partners) .bg-white :is(.text-slate-400, .text-slate-500, .text-slate-600) { color: var(--ink-soft); }
 body.holo #partners a.bg-emerald-700 { background: linear-gradient(100deg, #0A66C2, #5B3DF5); }
 body.holo .ddei-footer :is(nav a, .ddei-footer-base) { color: #CFCBEF; }
-body.holo #demo .demo-shell, body.holo #demo .demo-feature, body.holo .ddei-plan { border-color: rgba(255,255,255,.24); background: rgba(255,255,255,.1); }
-body.holo #demo :is(.demo-sidebar, .demo-content) { background: rgba(20,16,61,.34); }
+body.holo .ddei-plan { border-color: rgba(255,255,255,.24); background: rgba(255,255,255,.1); }
 
 /* ── Light sections: clear glass on the holographic page ── */
 body.holo :is(#how, .holo-strip) { background: none; border: 0; }
-.holo-light .bg-white, body.holo .ddei-step, body.holo .ddei-glass-card, body.holo .skill-card.bg-white {
+.holo-light .bg-white, body.holo .ddei-glass-card, body.holo .skill-card.bg-white {
     background: var(--glass); border-color: var(--glass-line); box-shadow: var(--glass-shadow);
 }
 .holo-light :is(input, select, textarea) { background: rgba(255,255,255,.86); border-color: rgba(61,34,196,.28); }
@@ -208,16 +207,13 @@ body.holo #courseCoachOutput .bg-slate-100 { background: #fff; box-shadow: 0 4px
 
     /* Less empty space, so there is less scrolling */
     body.holo :is(#skills, #how, #courses, #earn-online, #opportunities, #blog, #portfolio, #ai) { padding-block: 2.25rem; }
-    body.holo :is(#demo, #premium, #work-with-us, #partners) { padding-block: 2.5rem !important; }
+    body.holo :is(#premium, #work-with-us, #partners) { padding-block: 2.5rem !important; }
     body.holo .visual-hero-content { padding: 2.25rem 1.25rem; }
-    #skills > .text-center, #how .text-center.mb-12, #courses > .text-center { margin-bottom: 1.5rem; }
-    #skills .grid, #how .grid { gap: .75rem; }
+    #skills > .text-center, #courses > .text-center { margin-bottom: 1.5rem; }
+    #skills .grid { gap: .75rem; }
     #skills .skill-card { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; padding: .5rem; }
     #skills .skill-card > img { height: 100%; min-height: 6.5rem; border-radius: 1.1rem; }
     #skills .skill-card > div { padding: .4rem .5rem .4rem 1rem; }
-    #how .ddei-step { display: grid; grid-template-columns: 3.25rem 1fr; column-gap: .75rem; padding: 1.1rem; text-align: left; }
-    #how .ddei-step-num { grid-row: 1 / span 2; margin: 0; font-size: 1.9rem; }
-    #how .ddei-step p { margin-top: .25rem; }
     .ddei-eyebrow { font-size: .75rem; letter-spacing: .12em; }
     .holo-fan { width: min(100%, 23rem); }
 }
