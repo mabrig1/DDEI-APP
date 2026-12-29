@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const User = require('../models/User');
 const { COURSES } = require('../data/courseCatalog');
-const { PROMO_COLLECTION, PROMO_ENDS_AT, REGULAR_PRICE_NGN, promoIsActive } = require('../data/promoCourses/promo');
+const { PROMO_COLLECTION, PROMO_ENDS_AT, REGULAR_PRICE_NGN, promoIsActive, IN_PERSON } = require('../data/promoCourses/promo');
 const { logActivity } = require('../utils/activityLogger');
 const { COACH_ACTIONS, questionLimit, runCourseCoach } = require('../utils/courseCoachAgent');
 const { generateTutorReply } = require('../utils/aiTutorInference');
@@ -33,6 +33,11 @@ function promoSummary(course) {
   if (course.collection !== PROMO_COLLECTION) return {};
   return {
     collection: course.collection,
+    inPerson: {
+      priceNGN: IN_PERSON.priceNGN,
+      details: IN_PERSON.details || null,
+      purchasePlan: IN_PERSON.details ? `${course.purchasePlan}-in-person` : null,
+    },
     outline: course.modules.map((mod) => ({ title: mod.title, lessons: mod.lessons.map((lesson) => lesson.title) })),
     ...(promoIsActive() ? { promoEndsAt: PROMO_ENDS_AT, priceAfterPromo: REGULAR_PRICE_NGN } : {}),
   };

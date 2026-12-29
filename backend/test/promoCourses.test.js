@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { PROMO_COURSES, PROMO_PLANS } = require('../src/data/promoCourses');
+const { PROMO_COURSES, PROMO_PLANS, inPersonPlans } = require('../src/data/promoCourses');
 const { promoPriceNGN, promoIsActive } = require('../src/data/promoCourses/promo');
 const { COURSES } = require('../src/data/courseCatalog');
 const { SKILLS } = require('../src/data/skills');
@@ -8,8 +8,8 @@ const { PLANS } = require('../src/controllers/paymentController');
 const { listCourses, getCourse } = require('../src/controllers/courseController');
 const { entitlementForPlan } = require('../src/utils/paymentEntitlements');
 
-test('the 2027 collection has fifteen complete courses with unique ids', () => {
-  assert.equal(PROMO_COURSES.length, 15);
+test('the 2027 collection has twenty complete courses with unique ids', () => {
+  assert.equal(PROMO_COURSES.length, 20);
   assert.equal(new Set(COURSES.map((c) => c.id)).size, COURSES.length);
   const codes = COURSES.map((c) => c.certCode).filter(Boolean);
   assert.equal(new Set(codes).size, codes.length, 'certificate codes must not clash');
@@ -52,9 +52,9 @@ test('checkout, the course list and the date agree on the price', (t) => {
     assert.equal(plan.amountNGN, 10000);
     assert.deepEqual(entitlementForPlan(course.purchasePlan, PLANS), { type: 'course', courseId: course.id });
   });
-  assert.equal(Object.keys(PROMO_PLANS).length, 15);
+  assert.equal(Object.keys(PROMO_PLANS).length, 20);
   let courses = list();
-  assert.equal(courses.length, 15);
+  assert.equal(courses.length, 20);
   courses.forEach((c) => {
     assert.deepEqual([c.price, c.earlyBirdPrice, c.priceAfterPromo, c.paidOnly], [10000, null, 15000, true]);
     assert.equal(c.outline.length, 5);
@@ -85,4 +85,18 @@ test('every promo course sits under exactly one goal button on the front page', 
   const block = site.match(/const MASTER_2027_GOALS = \{([\s\S]*?)\};/)[1];
   const ids = [...block.matchAll(/'([a-z0-9-]+)'(?!:)/g)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), PROMO_COURSES.map((c) => c.id).sort());
+});
+
+test('in-person classes cost 50,000 and can be bought only once the place and dates are known', () => {
+  let body;
+  listCourses({}, { setHeader() {}, json: (data) => { body = data; } });
+  const { inPerson } = body.courses.find((c) => c.id === PROMO_COURSES[0].id);
+  assert.equal(inPerson.priceNGN, 50000);
+  const plan = `${PROMO_COURSES[0].purchasePlan}-in-person`;
+  assert.equal(Boolean(PLANS[plan]), Boolean(inPerson.details));
+  assert.deepEqual(inPersonPlans({ priceNGN: 50000, details: '' }), {});
+  const open = inPersonPlans({ priceNGN: 50000, details: 'Saturdays, Example Hall' });
+  assert.equal(Object.keys(open).length, PROMO_COURSES.length);
+  assert.equal(open[plan].amountNGN, 50000);
+  assert.deepEqual(entitlementForPlan(plan, open), { type: 'course', courseId: PROMO_COURSES[0].id });
 });
