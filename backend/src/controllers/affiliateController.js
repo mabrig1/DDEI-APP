@@ -344,6 +344,7 @@ async function voidCommission(req, res) {
 
 module.exports = {
   apply,
+  commissionTotals,
   listAffiliateCommissions,
   listAffiliates,
   myAffiliate,

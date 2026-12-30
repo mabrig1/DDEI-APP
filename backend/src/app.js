@@ -34,6 +34,7 @@ const vaultRoutes = require('./routes/vaultRoutes');
 const partnerRoutes = require('./routes/partnerRoutes');
 const recruitmentRoutes = require('./routes/recruitmentRoutes');
 const affiliateRoutes = require('./routes/affiliateRoutes');
+const agentosRoutes = require('./routes/agentosRoutes');
 const { rateLimit, securityHeaders } = require('./middleware/security');
 
 const app = express();
@@ -138,6 +139,7 @@ app.use('/api/tools-vault', vaultRoutes);
 app.use('/api/partners', partnerRoutes);
 app.use('/api/recruitment', recruitmentRoutes);
 app.use('/api/affiliates', affiliateRoutes);
+app.use('/api/agentos', agentosRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
