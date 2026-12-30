@@ -43,6 +43,7 @@ const {
   createPlacement,
   deletePlacement,
 } = require('../controllers/opportunityController');
+const { getMemberWork, listTeam, reviewReport } = require('../controllers/teamController');
 const { adminRateLimit } = require('../middleware/adminRateLimit');
 const { listAdminTickets, replyToTicket, changeTicketStatus } = require('../controllers/supportController');
 
@@ -98,6 +99,10 @@ router.get('/affiliates/:id/commissions', requireAdmin, listAffiliateCommissions
 router.post('/affiliates/:id/payouts', requireAdmin, recordPayout);
 router.put('/affiliates/:id/field-role', requireAdmin, setFieldRole);
 router.post('/affiliates/:id/salaries', requireAdmin, recordSalary);
+// Work reports, pitches and follow-ups of the people who hold a team role.
+router.get('/team', requireAdmin, listTeam);
+router.get('/team/:id', requireAdmin, getMemberWork);
+router.patch('/team/reports/:id', requireAdmin, reviewReport);
 router.post('/affiliate-commissions/:id/void', requireAdmin, voidCommission);
 
 module.exports = router;

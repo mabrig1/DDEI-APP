@@ -1,17 +1,11 @@
 const crypto = require('crypto');
+const { TEAM_ROLES } = require('../data/roles');
 const Affiliate = require('../models/Affiliate');
 const Application = require('../models/Application');
 const RecruitmentApplication = require('../models/RecruitmentApplication');
 const { newReference } = require('./applicationReference');
 
-const WORK_TITLES = {
-  'learning-support': 'Learning Support Assistant',
-  'content-marketing': 'Content & Digital Marketing Trainee',
-  'web-development': 'Web Development Trainee',
-  'research-data': 'Research & Data Assistant',
-  'community-success': 'Community Success Assistant',
-  'sales-partnerships': 'Sales & Partnerships Ambassador',
-};
+const WORK_TITLES = Object.fromEntries(TEAM_ROLES.map((role) => [role.id, role.title]));
 
 const RECEIVED = 'We have your application. The team will read it. Your progress will show here.';
 
@@ -38,7 +32,7 @@ const KINDS = {
       reviewing: { step: 1, label: 'Being reviewed', message: 'The team is reading your application now.' },
       shortlisted: { step: 2, label: 'Shortlisted', message: 'You are on the shortlist. Keep your phone on, because we will contact you.' },
       interview: { step: 2, label: 'Interview stage', message: 'You have reached the interview stage. We will agree a time with you.' },
-      hired: { step: 3, done: true, label: 'Selected', message: 'You were selected. Read the role, the work and the pay before you accept.' },
+      hired: { step: 3, done: true, label: 'Selected', message: 'You were selected. Agree the work and the pay in writing before you start. Then open your work dashboard.' },
       'not-selected': { step: 3, done: true, label: 'Not selected', message: 'You were not selected this time. You can apply for another track.' },
     },
   },

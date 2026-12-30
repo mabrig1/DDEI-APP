@@ -1,13 +1,7 @@
+const { TEAM_ROLES } = require('../data/roles');
 const { cleanText, isValidEmail, normalizeEmail } = require('./validation');
 
-const RECRUITMENT_ROLES = [
-  'learning-support',
-  'content-marketing',
-  'web-development',
-  'research-data',
-  'community-success',
-  'sales-partnerships',
-];
+const RECRUITMENT_ROLES = TEAM_ROLES.map((role) => role.id);
 
 const EDUCATION_LEVELS = ['secondary', 'undergraduate', 'graduate', 'postgraduate', 'other'];
 const AVAILABILITY_OPTIONS = ['5-hours', '10-hours', '20-hours', 'flexible'];

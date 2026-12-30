@@ -138,6 +138,7 @@ app.use('/api/activity', activityRoutes);
 app.use('/api/tools-vault', vaultRoutes);
 app.use('/api/partners', partnerRoutes);
 app.use('/api/recruitment', recruitmentRoutes);
+app.use('/api/team', require('./routes/teamRoutes'));
 app.use('/api/affiliates', affiliateRoutes);
 app.use('/api/agentos', agentosRoutes);
 

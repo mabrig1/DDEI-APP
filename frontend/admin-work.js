@@ -337,5 +337,53 @@
     }
   }
 
-  window.DDEIWork = { loadJobs, loadAffiliates };
+  // ── Team ───────────────────────────────────────────────────────────────────
+
+  const totalsText = (totals) => `Hours: ${totals.hours}<br>Daily reports: ${totals.daysReported}<br>Pitches: ${totals.pitch}<br>Follow-ups: ${totals.followup}<br>Sales closed: ${totals.won}`;
+  const box = (html) => { const item = document.createElement('article'); item.className = 'border rounded-2xl p-4 text-sm whitespace-pre-line break-words'; item.innerHTML = html; return item; };
+  const none = (text) => box(escapeHtml(text));
+
+  async function showMember(member) {
+    const { reports, leads } = await adminRequest(`/api/admin/team/${member.id}`);
+    el('teamWorkTitle').textContent = `${member.name}: ${member.roles.join(', ')}`;
+    el('teamWork').classList.remove('hidden');
+    const PERIODS = { day: 'Day', week: 'Week from', month: 'Month from' };
+    el('teamReports').replaceChildren(...(reports.length ? reports.map((report) => {
+      const item = box(`<strong>${PERIODS[report.period]} ${day(report.startsOn)}</strong>${report.reviewedAt ? ' · read' : ''}${report.period === 'day' ? `\n${report.hours} hours, ${report.count} visits or tasks` : ''}\n${escapeHtml(report.done)}${report.problems ? `\n<strong>Problems:</strong> ${escapeHtml(report.problems)}` : ''}${report.next ? `\n<strong>Plan:</strong> ${escapeHtml(report.next)}` : ''}`);
+      const note = document.createElement('textarea');
+      note.className = `${INPUT} mt-2`; note.rows = 2; note.maxLength = 2000; note.value = report.managerNote;
+      note.setAttribute('aria-label', 'Your note to them'); note.placeholder = 'Your note to them (optional)';
+      item.append(note, actionButton(report.reviewedAt ? 'Save note' : 'Mark as read', async () => {
+        await send(`/api/admin/team/reports/${report.id}`, 'PATCH', { managerNote: note.value });
+        await loadTeam();
+        await showMember(member);
+      }));
+      return item;
+    }) : [none('No reports yet.')]));
+    const STAGES = { pitched: 'Not decided yet', interested: 'Interested', won: 'Sale closed', lost: 'Said no' };
+    el('teamLeads').replaceChildren(...(leads.length ? leads.map((lead) => box(`<strong>${escapeHtml(lead.name)}</strong> · ${STAGES[lead.stage]}\n${escapeHtml([lead.place, lead.contact].filter(Boolean).join(', '))}${lead.followUpOn ? `\nFollow up ${day(lead.followUpOn)}` : ''}\n<strong>Pitch:</strong> ${escapeHtml(lead.pitch)}${lead.history.filter((event) => event.note).map((event) => `\n${day(event.on)}: ${escapeHtml(event.note)}`).join('')}`)) : [none('No pitches recorded yet.')]));
+    el('teamWork').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function loadTeam() {
+    const { errorEl } = resetListUI();
+    el('teamWork').classList.add('hidden');
+    try {
+      const { team, unlinked } = await adminRequest('/api/admin/team');
+      const body = el('teamBody');
+      body.innerHTML = '';
+      el('teamUnlinked').textContent = unlinked.length ? `Hired without an account: ${unlinked.map(({ name, reference }) => `${name}${reference ? ` (${reference})` : ''}`).join(', ')}. Ask them to log in at ddei.online/team and enter their reference.` : '';
+      if (!team.length) emptyRow(body, 7, 'Nobody holds a team role yet. Choose “hired” in Work With Us, or make an affiliate a field marketer.');
+      for (const member of team) {
+        addRow(body, [
+          `<strong>${escapeHtml(member.name)}</strong><br><span class="text-slate-600">${escapeHtml(member.roles.join(', '))}<br>${escapeHtml(member.phone)}</span>`,
+          member.lastDaily ? day(member.lastDaily) : 'None yet', totalsText(member.week), totalsText(member.month), member.overdue, member.unread,
+        ], [actionButton('Open', () => showMember(member))]);
+      }
+    } catch (err) {
+      handleListError(err, errorEl);
+    }
+  }
+
+  window.DDEIWork = { loadJobs, loadAffiliates, loadTeam };
 })();

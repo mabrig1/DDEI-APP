@@ -114,6 +114,7 @@
                 <button data-tab="recruitment" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Work With Us</button>
                 <button data-tab="jobs" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Jobs &amp; Placements</button>
                 <button data-tab="affiliates" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Affiliates</button>
+                <button data-tab="team" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Team</button>
                 <button data-tab="users" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Users</button>
                 <button data-tab="subscriptions" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">Payments</button>
                 <button data-tab="support" class="tab-btn px-4 py-2 text-sm font-semibold rounded-xl">🎧 Customer Support</button>
@@ -314,7 +315,7 @@
         <div id="tab-recruitment" class="tab-panel hidden bg-white border rounded-3xl overflow-x-auto">
             <div class="p-5 border-b">
                 <h3 class="font-display text-lg font-semibold">Work With Us Applications</h3>
-                <p class="text-xs text-slate-500 mt-1">Review skills and availability, record internal notes, and move each candidate through the recruitment pipeline.</p>
+                <p class="text-xs text-slate-500 mt-1">Review skills and availability, record internal notes, and move each candidate through the recruitment pipeline. Choosing “hired” opens a work dashboard for that person. <a href="/roles.html" class="underline">See the duties of each role</a>.</p>
             </div>
             <table class="w-full min-w-[1500px] text-sm text-left">
                 <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
@@ -354,6 +355,15 @@
                 <h3 class="font-display text-lg font-semibold p-5 border-b">Confirmed placements</h3>
                 <table class="w-full min-w-[800px] text-sm text-left"><thead class="bg-slate-50 text-slate-500 uppercase text-xs"><tr><th class="px-4 py-3">Person</th><th class="px-4 py-3">Job</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Started</th><th class="px-4 py-3">Evidence</th><th class="px-4 py-3">Actions</th></tr></thead><tbody id="placementsBody"></tbody></table>
             </section>
+        </div>
+
+        <!-- Team tab (rendered by admin-work.js) -->
+        <div id="tab-team" class="tab-panel hidden space-y-6">
+            <section class="bg-white border rounded-3xl overflow-x-auto">
+                <div class="p-5 border-b"><h3 class="font-display text-lg font-semibold">Team</h3><p class="text-sm text-slate-600 mt-1">People hired from Work With Us, and active field marketers. AgentOS reminds them and reports to you. Open a person to read their reports, pitches and follow-ups.</p><p id="teamUnlinked" class="text-sm font-semibold mt-2"></p></div>
+                <table class="w-full min-w-[900px] text-sm text-left"><thead class="bg-slate-50 text-slate-600"><tr><th class="px-4 py-3">Person</th><th class="px-4 py-3">Last daily report</th><th class="px-4 py-3">This week</th><th class="px-4 py-3">This month</th><th class="px-4 py-3">Late follow-ups</th><th class="px-4 py-3">Reports to read</th><th class="px-4 py-3"></th></tr></thead><tbody id="teamBody"></tbody></table>
+            </section>
+            <section id="teamWork" class="hidden bg-white border rounded-3xl p-5"><h3 id="teamWorkTitle" class="font-display text-lg font-semibold"></h3><div class="grid lg:grid-cols-2 gap-6 mt-4"><div><h4 class="font-semibold">Reports</h4><div id="teamReports" class="space-y-3 mt-2"></div></div><div><h4 class="font-semibold">Pitches and follow-ups</h4><div id="teamLeads" class="space-y-3 mt-2"></div></div></div></section>
         </div>
 
         <!-- Affiliates tab (rendered by admin-work.js) -->
@@ -677,6 +687,7 @@
             recruitment: { load: loadRecruitmentApplications },
             jobs: { load: () => DDEIWork.loadJobs() },
             affiliates: { load: () => DDEIWork.loadAffiliates() },
+            team: { load: () => DDEIWork.loadTeam() },
             users: { load: loadUsers },
             subscriptions: { load: loadSubscriptions },
             support: { load: loadSupportTickets },

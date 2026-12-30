@@ -137,6 +137,7 @@
             el('div', { class: 'apply-actions' },
                 copyButton(application.reference, 'Copy reference'),
                 whatsappLink(application),
+                application.kind === 'work' && application.status === 'Selected' && el('a', { class: 'holo-btn-ink', href: 'team.html', text: 'Open my work dashboard' }),
                 application.kind === 'affiliate' && el('a', { class: 'apply-quiet', href: 'affiliates.html', text: 'Open the affiliate page' })));
     }
 
@@ -204,9 +205,9 @@
     }
 
     /** "Check my answer": tips on one answer. The applicant still writes it themselves. */
-    function answerHelper(field, { form, role = () => '' }) {
+    function answerHelper(field, { form, role = () => '', note = 'Optional. Your answer goes to our AI service for tips. It does not affect your application.' }) {
         const output = el('div', { class: 'apply-tips', 'aria-live': 'polite', hidden: true });
-        const button = el('button', { type: 'button', class: 'apply-check', text: '✨ Check my answer with AI' });
+        const button = el('button', { type: 'button', class: 'apply-check', text: form === 'pitch' ? '✨ Check my pitch with AI' : '✨ Check my answer with AI' });
         button.addEventListener('click', async () => {
             const label = button.textContent;
             button.disabled = true;
@@ -223,7 +224,7 @@
             }
         });
         const box = el('div', { class: 'apply-helper' }, button,
-            el('p', { class: 'guide-note', text: 'Optional. Your answer goes to our AI service for tips. It does not affect your application.' }), output);
+            el('p', { class: 'guide-note', text: note }), output);
         // Outside the label, so pressing the button does not move into the text box.
         (field.closest('label') || field).after(box);
         field.form.addEventListener('reset', () => { output.hidden = true; output.replaceChildren(); });
@@ -248,5 +249,40 @@
         return update;
     }
 
-    window.DDEIApply = { applicationCard, answerHelper, chat, el, formProgress, receipt, request };
+    // ── Roles ─────────────────────────────────────────────────────────────
+    let rolesRequest = null;
+    /** Every role and its duties. Asked for once; a failed request can be tried again. */
+    function loadRoles() {
+        rolesRequest = rolesRequest || request('/api/recruitment/roles').then(({ roles }) => roles).catch((error) => { rolesRequest = null; throw error; });
+        return rolesRequest;
+    }
+
+    function roleDetails(role) {
+        const list = (title, items) => [el('h4', { text: title }), el('ul', {}, ...items.map((text) => el('li', { text })))];
+        const facts = [['Pay', role.pay], ['Hours', role.hours], ['Reports to', role.reportsTo]];
+        return el('div', { class: 'role-duties' },
+            ...list('Your duties', role.duties),
+            ...list('How we judge the work', role.results),
+            ...list('What you need', role.needs),
+            ...list('What you must not do', role.mustNot),
+            el('dl', {}, ...facts.flatMap(([name, text]) => [el('dt', { text: name }), el('dd', { text })])));
+    }
+
+    /** Shows the duties of the role chosen in a form. The form still works without them. */
+    function rolePreview(select) {
+        const box = el('details', { class: 'role-inline', hidden: true });
+        select.after(box);
+        const update = async () => {
+            box.hidden = true;
+            const chosen = select.value;
+            const role = chosen && (await loadRoles().catch(() => [])).find((item) => item.id === chosen);
+            if (!role || select.value !== chosen) return;
+            box.replaceChildren(el('summary', { text: `Duties of a ${role.title}` }), el('p', { text: role.summary }), roleDetails(role));
+            box.hidden = false;
+        };
+        select.addEventListener('change', update);
+        return update;
+    }
+
+    window.DDEIApply = { API, applicationCard, answerHelper, chat, el, formProgress, loadRoles, receipt, request, roleDetails, rolePreview };
 }());
