@@ -4,7 +4,8 @@ const AffiliateClick = require('../models/AffiliateClick');
 const AffiliateCommission = require('../models/AffiliateCommission');
 const SalaryPayment = require('../models/SalaryPayment');
 const User = require('../models/User');
-const { sendCustomEmail } = require('../utils/mailer');
+const { sendApplicationReceipt, sendCustomEmail } = require('../utils/mailer');
+const { trackingView } = require('../utils/applicationTracking');
 const { FIELD_TERMS, fieldRecords } = require('../utils/fieldMarketers');
 const { cleanText } = require('../utils/validation');
 const {
@@ -103,9 +104,19 @@ async function apply(req, res) {
   if (existing && existing.status !== 'rejected') {
     return res.status(409).json({ message: 'You already have an affiliate application on this account.' });
   }
-  if (existing) await existing.set({ ...details, status: 'pending' }).save();
-  else await Affiliate.create({ ...details, user: user._id });
-  res.status(201).json({ message: 'Application received. We will review it and email you the decision.' });
+  const affiliate = existing
+    ? await existing.set({ ...details, status: 'pending' }).save()
+    : await Affiliate.create({ ...details, user: user._id });
+  const tracking = trackingView('affiliate', affiliate);
+  const [receipt] = await Promise.all([
+    sendApplicationReceipt(affiliate.email, tracking),
+    process.env.ADMIN_NOTIFY_EMAIL && sendCustomEmail(
+      process.env.ADMIN_NOTIFY_EMAIL,
+      'New affiliate application',
+      `${affiliate.fullName} (${affiliate.location}) applied to be an affiliate. Reference: ${tracking.reference}.\n\nPhone: ${affiliate.phone}\n\nPlan: ${affiliate.promotionPlan}\n\nReview it in the DDEI admin dashboard or in AgentOS.`
+    ),
+  ]);
+  res.status(201).json({ message: 'Application received.', tracking, emailSent: receipt.ok });
 }
 
 async function myAffiliate(req, res) {
@@ -124,6 +135,7 @@ async function myAffiliate(req, res) {
       fullName: affiliate.fullName,
       status: affiliate.status,
       appliedAt: affiliate.createdAt,
+      tracking: trackingView('affiliate', affiliate),
       referralCode: approved ? affiliate.referralCode : null,
       links,
       ratePercent,

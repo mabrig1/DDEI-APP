@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications — Destiny Skills Bridge</title>
+    <meta name="author" content="MABRIG Technologies">
+    <meta name="description" content="Check the progress of your training, work or affiliate application to Destiny Skills Bridge.">
+    <meta name="robots" content="noindex">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/holo.css">
+    <link rel="stylesheet" href="/applications.css">
+    <!-- DSB_RUNTIME_CONFIG -->
+    <script src="/applications.js"></script>
+</head>
+<body class="holo holo-light">
+    <nav class="bg-white border-b">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center gap-4">
+            <a href="/" class="font-bold text-xl">Destiny Skills <span class="text-[#0A66C2]">Bridge</span></a>
+            <a href="/?login=1&amp;next=applications" id="loginLink" class="hidden text-sm font-semibold text-[#0A66C2]">Log in</a>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-5 py-10">
+        <h1 class="text-4xl font-bold leading-tight">My applications</h1>
+        <p class="text-lg text-slate-600 mt-3 max-w-2xl">See whether we received your application and how far it has got.</p>
+
+        <div class="mt-8 grid lg:grid-cols-[1.35fr_1fr] gap-8 items-start">
+            <div>
+                <div id="results" aria-live="polite"></div>
+                <form id="lookup" class="bg-white border rounded-3xl p-6 mt-6">
+                    <h2 class="text-xl font-bold">Find an application</h2>
+                    <p class="text-slate-600 mt-1">Use the reference you were given and the email you applied with.</p>
+                    <label class="block mt-4 font-medium">Reference
+                        <input name="reference" required maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="JOB-7KQ2MXRA" class="mt-1 w-full border rounded-xl px-4 py-2.5 font-normal"></label>
+                    <label class="block mt-4 font-medium">Email
+                        <input name="email" type="email" required maxlength="320" autocomplete="email" class="mt-1 w-full border rounded-xl px-4 py-2.5 font-normal"></label>
+                    <p id="lookupMessage" role="alert" class="mt-3 text-red-700"></p>
+                    <button type="submit" class="holo-btn-ink mt-3 w-full">Check progress</button>
+                </form>
+            </div>
+            <aside class="bg-white border rounded-3xl p-6">
+                <h2 class="text-xl font-bold">Ask the AI guide</h2>
+                <p class="text-slate-600 mt-1">It can check your application, find a course or open the right page.</p>
+                <div id="guide"></div>
+            </aside>
+        </div>
+
+        <section class="mt-10">
+            <h2 class="text-xl font-bold">Not applied yet?</h2>
+            <div class="mt-4 flex flex-wrap gap-3">
+                <a class="apply-quiet" href="/?apply=1">Apply for training</a>
+                <a class="apply-quiet" href="/?work=1">Apply to work with us</a>
+                <a class="apply-quiet" href="affiliates.html">Become an affiliate</a>
+            </div>
+            <p class="text-slate-600 mt-4">Applying is free. We never ask applicants for money, a password or an OTP.</p>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const { applicationCard, chat, el, request } = window.DDEIApply;
+            const results = document.getElementById('results');
+            const form = document.getElementById('lookup');
+            const message = document.getElementById('lookupMessage');
+            const loggedIn = Boolean(localStorage.getItem('dsb_token'));
+            const reference = new URLSearchParams(location.search).get('ref') || '';
+            let found = null;
+            form.elements.reference.value = reference;
+
+            const notice = (title, text) => results.replaceChildren(el('div', { class: 'apply-notice' }, el('strong', { text: title }), el('p', { text })));
+            const showLogin = () => {
+                document.getElementById('loginLink').classList.remove('hidden');
+                notice('Log in to see everything you sent', 'Log in, or find one application below.');
+            };
+
+            async function loadMine() {
+                if (!loggedIn) return showLogin();
+                results.replaceChildren(el('p', { text: 'Loading your applications…' }));
+                try {
+                    const { applications } = await request('/api/applications/all');
+                    if (!applications.length) return notice('No applications on this account yet', 'Creating an account is not the same as applying. If you applied without logging in, find it below with your reference.');
+                    results.replaceChildren(...applications.map(applicationCard));
+                } catch (error) {
+                    if (error.status === 401) return showLogin();
+                    notice('We could not load your applications', error.message);
+                }
+            }
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const button = form.querySelector('[type=submit]');
+                const details = { reference: form.elements.reference.value, email: form.elements.email.value };
+                message.textContent = '';
+                button.disabled = true;
+                try {
+                    const { application } = await request('/api/applications/track', details);
+                    found = details;
+                    results.replaceChildren(applicationCard(application));
+                    results.scrollIntoView({ block: 'center' });
+                } catch (error) {
+                    message.textContent = error.message;
+                } finally {
+                    button.disabled = false;
+                }
+            });
+
+            chat(document.getElementById('guide'), {
+                greeting: 'Hello. What would you like to know?',
+                suggestions: ['Did you receive my application?', 'Which course should I take?', 'How do affiliates earn?'],
+                context: () => found || {},
+            });
+            loadMine();
+        }());
+    </script>
+</body>
+</html>

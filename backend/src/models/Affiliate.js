@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { referenceField } = require('../utils/applicationReference');
 
 const AFFILIATE_BACKGROUNDS = ['graduate', 'nysc', 'postgraduate', 'undergraduate', 'other'];
 const AFFILIATE_STATUSES = ['pending', 'approved', 'rejected', 'suspended'];
@@ -7,6 +8,7 @@ const AFFILIATE_STATUSES = ['pending', 'approved', 'rejected', 'suspended'];
 // affiliate is not an employee and is never counted as a job.
 const affiliateSchema = new mongoose.Schema(
   {
+    reference: referenceField('AFF'),
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
     fullName: { type: String, required: true, trim: true, maxlength: 120 },
     email: { type: String, required: true, lowercase: true, trim: true, maxlength: 320 },

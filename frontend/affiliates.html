@@ -8,12 +8,14 @@
     <meta name="description" content="Nigerian graduates can earn commission by referring learners to Destiny Skills Bridge and traders to HostRx. Free to join. Commission only, not a salaried job.">
     <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="/holo.css">
+<link rel="stylesheet" href="/applications.css">
 </head>
 <body class="holo holo-light">
     <nav class="bg-white border-b">
         <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center gap-4">
             <a href="/" class="font-bold text-xl">Destiny Skills <span class="text-[#0A66C2]">Bridge</span></a>
-            <button id="logoutBtn" type="button" class="hidden text-sm font-semibold text-[#0A66C2]">Log out</button>
+            <div class="flex items-center gap-5 text-sm font-semibold"><a href="applications.html" class="hidden sm:inline text-[#0A66C2]">My applications</a>
+            <button id="logoutBtn" type="button" class="hidden whitespace-nowrap text-sm font-semibold text-[#0A66C2]">Log out</button></div>
         </div>
     </nav>
 
@@ -72,6 +74,11 @@
         </section>
 
         <section id="panel" class="bg-white border rounded-3xl p-6 md:p-8" aria-live="polite">
+            <ol id="stages" class="apply-steps is-row hidden" aria-label="How to join" style="margin-top:0">
+                <li><span class="apply-dot" aria-hidden="true"></span><span><strong>Account</strong></span></li>
+                <li><span class="apply-dot" aria-hidden="true"></span><span><strong>Application</strong></span></li>
+                <li><span class="apply-dot" aria-hidden="true"></span><span><strong>Submitted</strong></span></li>
+            </ol>
             <p id="loading" class="text-slate-500">Loading…</p>
 
             <div id="loadError" class="hidden">
@@ -81,7 +88,7 @@
 
             <form id="accountForm" class="hidden space-y-4 text-sm">
                 <h2 class="text-2xl font-bold" id="accountTitle">Step 1: create a free account</h2>
-                <p class="text-slate-600">Your account keeps your referral link and earnings private to you.</p>
+                <p class="text-slate-600" id="accountText">Then you fill in a short application. Your account keeps your referral link and earnings private to you.</p>
                 <label class="block" id="nameField"><span class="font-medium">Full name</span><input name="name" autocomplete="name" maxlength="120" class="mt-1 w-full border rounded-xl px-4 py-2.5"></label>
                 <label class="block"><span class="font-medium">Email</span><input name="email" type="email" required autocomplete="email" maxlength="320" class="mt-1 w-full border rounded-xl px-4 py-2.5"></label>
                 <label class="block"><span class="font-medium">Password</span><input name="password" type="password" required class="mt-1 w-full border rounded-xl px-4 py-2.5"><span id="passwordHint" class="block text-xs text-slate-500 mt-1">At least 10 characters, with a letter and a number.</span></label>
@@ -92,7 +99,8 @@
             </form>
 
             <form id="applyForm" class="hidden space-y-4 text-sm">
-                <h2 class="text-2xl font-bold">Apply to become an affiliate</h2>
+                <p id="notYet" class="apply-notice text-base" tabindex="-1"></p>
+                <h2 class="text-2xl font-bold" id="applyTitle">Step 2: send your application</h2>
                 <p id="rejectedNote" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3">Your last application was not approved. You can update your details and apply again.</p>
                 <label class="block"><span class="font-medium">Full name</span><input name="fullName" required autocomplete="name" maxlength="120" class="mt-1 w-full border rounded-xl px-4 py-2.5"></label>
                 <label class="block"><span class="font-medium">Phone or WhatsApp</span><input name="phone" type="tel" required autocomplete="tel" maxlength="40" placeholder="+234…" class="mt-1 w-full border rounded-xl px-4 py-2.5"></label>
@@ -119,6 +127,7 @@
                 <h2 class="text-2xl font-bold" id="statusTitle"></h2>
                 <p class="text-slate-600 mt-2" id="statusText"></p>
             </div>
+            <div id="receiptPanel" class="hidden"></div>
 
             <div id="dashboard" class="hidden">
                 <h2 class="text-2xl font-bold">Your referral links</h2>
@@ -156,19 +165,29 @@
     </footer>
 
     <!-- DSB_RUNTIME_CONFIG -->
+    <script src="/applications.js"></script>
     <script>
         const API_BASE_URL = window.DSB_API_BASE_URL
             || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:5000' : 'https://ddei-app-kh6q.vercel.app');
         const el = (id) => document.getElementById(id);
-        const VIEWS = ['loading', 'loadError', 'accountForm', 'applyForm', 'statusPanel', 'dashboard'];
+        const VIEWS = ['loading', 'loadError', 'accountForm', 'applyForm', 'statusPanel', 'receiptPanel', 'dashboard'];
+        // How far along the three steps each view is.
+        const STAGE = { accountForm: 0, applyForm: 1, receiptPanel: 3 };
         let registering = true;
 
         const token = () => localStorage.getItem('dsb_token');
         function show(view) {
             VIEWS.forEach((id) => el(id).classList.toggle('hidden', id !== view));
             el('logoutBtn').classList.toggle('hidden', !token());
+            el('stages').classList.toggle('hidden', !(view in STAGE));
+            [...el('stages').children].forEach((step, index) => {
+                const done = index < STAGE[view];
+                step.className = done ? 'is-done' : index === STAGE[view] ? 'is-current' : 'is-next';
+                step.firstElementChild.textContent = done ? '✓' : '';
+                step.toggleAttribute('aria-current', index === STAGE[view]);
+            });
             // On phones, returning affiliates see their status before the terms.
-            ['order-first', 'lg:order-none'].forEach((name) => el('panel').classList.toggle(name, view === 'dashboard' || view === 'statusPanel'));
+            ['order-first', 'lg:order-none'].forEach((name) => el('panel').classList.toggle(name, !['loading', 'loadError', 'accountForm'].includes(view)));
         }
         function logOut() {
             localStorage.removeItem('dsb_token');
@@ -203,6 +222,7 @@
         function setMode(isRegistering) {
             registering = isRegistering;
             const form = el('accountForm');
+            el('accountText').classList.toggle('hidden', !registering);
             el('accountTitle').textContent = registering ? 'Step 1: create a free account' : 'Log in to your account';
             el('nameField').classList.toggle('hidden', !registering);
             form.elements.name.required = registering;
@@ -298,7 +318,7 @@
             show('dashboard');
         }
 
-        async function load() {
+        async function load({ justRegistered = false, emailSent = false } = {}) {
             if (!token()) return show('accountForm');
             show('loading');
             try {
@@ -306,9 +326,8 @@
                 const status = data.affiliate?.status;
                 if (status === 'approved') return renderDashboard(data);
                 if (status === 'pending') {
-                    el('statusTitle').textContent = 'Application received';
-                    el('statusText').textContent = `You applied on ${day(data.affiliate.appliedAt)}. We will email you once we have reviewed it, and your link will appear here.`;
-                    return show('statusPanel');
+                    show('receiptPanel');
+                    return window.DDEIApply.receipt(el('receiptPanel'), data.affiliate.tracking, { emailSent });
                 }
                 if (status === 'suspended') {
                     el('statusTitle').textContent = 'Your affiliate account is suspended';
@@ -318,7 +337,16 @@
                 const form = el('applyForm');
                 el('rejectedNote').classList.toggle('hidden', status !== 'rejected');
                 try { form.elements.fullName.value = JSON.parse(localStorage.getItem('dsb_user')).name || ''; } catch (_) { /* leave blank */ }
+                el('notYet').replaceChildren();
+                add(el('notYet'), 'strong', justRegistered ? 'Your account is ready, but you have not applied yet. ' : 'You are logged in, but you have not applied yet. ');
+                el('notYet').append('Fill in this form and press Submit application.');
+                el('notYet').classList.toggle('hidden', status === 'rejected');
                 show('applyForm');
+                updateProgress();
+                if (justRegistered) {
+                    el('panel').scrollIntoView({ block: 'start' });
+                    el('notYet').focus({ preventScroll: true });
+                }
             } catch (err) {
                 if (err.status === 401) return logOut();
                 el('loadError').querySelector('p').textContent = err.message;
@@ -331,14 +359,17 @@
                 event.preventDefault();
                 const message = form.querySelector('[data-message]');
                 const button = form.querySelector('[type=submit]');
+                const label = button.textContent;
                 message.textContent = '';
                 button.disabled = true;
+                button.textContent = 'Sending…';
                 try {
                     await action(Object.fromEntries(new FormData(form)));
                 } catch (err) {
                     message.textContent = err.message;
                 } finally {
                     button.disabled = false;
+                    if (button.textContent === 'Sending…') button.textContent = label;
                 }
             });
         }
@@ -348,15 +379,15 @@
             localStorage.setItem('dsb_token', session.token);
             localStorage.setItem('dsb_user', JSON.stringify(session.user));
             el('accountForm').reset();
-            await load();
+            await load({ justRegistered: true });
         });
         onSubmit(el('applyForm'), async (values) => {
             const form = el('applyForm');
-            await request('/api/affiliates/apply', {
+            const { emailSent } = await request('/api/affiliates/apply', {
                 method: 'POST',
                 body: JSON.stringify({ ...values, wantsFieldRole: form.elements.wantsFieldRole.checked, isAdult: form.elements.isAdult.checked, acceptTerms: form.elements.acceptTerms.checked }),
             });
-            await load();
+            await load({ emailSent });
         });
         el('switchMode').addEventListener('click', () => setMode(!registering));
         el('logoutBtn').addEventListener('click', logOut);
@@ -372,6 +403,9 @@
             el('payoutForm').elements.bankName.focus();
         });
 
+        window.DDEIApply.answerHelper(el('applyForm').elements.promotionPlan, { form: 'affiliate' });
+        const updateProgress = window.DDEIApply.formProgress(el('applyForm'));
+        el('applyForm').prepend(el('notYet'));
         setMode(true);
         load();
     </script>

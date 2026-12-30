@@ -229,3 +229,28 @@ async function sendLearnerOnboarding(user, application = null) {
 }
 module.exports.sendLearnerOnboarding = sendLearnerOnboarding;
 module.exports.learnerOnboardingMessage = learnerOnboardingMessage;
+
+// Tells an applicant that we have their application. The form can be sent by
+// anyone, so nothing they typed goes into this email.
+async function sendApplicationReceipt(to, { reference, label, title }) {
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!process.env.RESEND_API_KEY || !from || /@resend\.dev\b/i.test(from)) return { ok: false };
+  const text = [
+    'Hello,',
+    `We have received your application (${label}: ${title}).`,
+    `Your reference is ${reference}. Keep it. You can check progress at https://ddei.online/applications with this reference and your email address.`,
+    'Applying is free. We never ask applicants for money, a password or an OTP.',
+    'Destiny Skills Bridge',
+  ].join('\n\n');
+  try {
+    const response = await axios.post('https://api.resend.com/emails', {
+      from, to: [to], subject: `Application received: ${reference}`, text,
+      html: `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`,
+    }, { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Idempotency-Key': `application-receipt/${reference}` }, timeout: 8000 });
+    return { ok: Boolean(response.data?.id) };
+  } catch (_) {
+    console.warn('Application receipt email not accepted; the application remains saved.');
+    return { ok: false };
+  }
+}
+module.exports.sendApplicationReceipt = sendApplicationReceipt;

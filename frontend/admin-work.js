@@ -325,7 +325,7 @@
         if (affiliate.status === 'approved' && (!affiliate.fieldStartedAt || affiliate.fieldEndedAt)) buttons.push(actionButton('Make field marketer', () => setField(affiliate, true)));
         if (affiliate.referralCode) buttons.push(actionButton('Sales', () => showSales(affiliate)));
         addRow(body, [
-          `<strong>${escapeHtml(affiliate.fullName)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(affiliate.email)}<br>${escapeHtml(affiliate.phone)}<br>${escapeHtml(affiliate.location)}</span>`,
+          `<strong>${escapeHtml(affiliate.fullName)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(affiliate.email)}<br>${escapeHtml(affiliate.phone)}<br>${escapeHtml(affiliate.location)}${affiliate.reference ? `<br>Ref: ${escapeHtml(affiliate.reference)}` : ''}</span>`,
           `${BACKGROUNDS[affiliate.background]}<br><span class="text-xs text-slate-500">${escapeHtml(affiliate.institution)}</span>`,
           `<p class="text-xs max-w-xs whitespace-pre-wrap">${escapeHtml(affiliate.promotionPlan)}</p>${affiliate.wantsFieldRole ? '<p class="text-xs font-semibold mt-1">Wants to be a field marketer</p>' : ''}`,
           `${escapeHtml(affiliate.status)}<br><span class="text-xs text-slate-500">${escapeHtml(affiliate.referralCode || '')}</span>`,

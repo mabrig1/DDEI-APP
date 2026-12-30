@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const Application = require('../models/Application');
 const User = require('../models/User');
 const { sendApplicationNotification, sendLearnerOnboarding } = require('../utils/mailer');
+const { applicationsOf, findByReference, trackingView } = require('../utils/applicationTracking');
 const { normalizeEmail, isValidEmail, passwordError, cleanText } = require('../utils/validation');
 
 function signToken(user) {
@@ -70,14 +71,15 @@ async function createApplication(req, res) {
 
     // Use the authenticated account email, not an arbitrary address supplied
     // in the application form. The application is already saved.
+    let emailSent = false;
     try {
       const learner = user || await User.findById(userId);
-      if (learner) await sendLearnerOnboarding(learner, application);
+      if (learner) emailSent = (await sendLearnerOnboarding(learner, application)).ok === true;
     } catch (_) {
       console.warn('Learner application email unavailable; application remains saved.');
     }
 
-    const response = { application };
+    const response = { application, tracking: trackingView('course', application), emailSent };
     if (token) {
       response.token = token;
       response.user = user;
@@ -97,4 +99,17 @@ async function listMyApplications(req, res) {
   res.json({ applications });
 }
 
-module.exports = { createApplication, listMyApplications };
+/** Every kind of application sent from this account. */
+async function listAllMine(req, res) {
+  res.json({ applications: await applicationsOf(req.userId) });
+}
+
+async function trackApplication(req, res) {
+  const application = await findByReference(req.body.reference, req.body.email);
+  if (!application) {
+    return res.status(404).json({ message: 'We found no application with that reference and email. Check both, or message us on WhatsApp.' });
+  }
+  res.json({ application });
+}
+
+module.exports = { createApplication, listAllMine, listMyApplications, trackApplication };

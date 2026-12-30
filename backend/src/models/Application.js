@@ -1,8 +1,10 @@
 const mongoose = require('mongoose');
+const { referenceField } = require('../utils/applicationReference');
 const { attachAppwriteMirror } = require('../utils/appwriteMirrorHooks');
 
 const applicationSchema = new mongoose.Schema(
   {
+    reference: referenceField('APP'),
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     fullName: { type: String, required: true, trim: true },
     email: { type: String, required: true, lowercase: true, trim: true },
