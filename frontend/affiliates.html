@@ -36,13 +36,13 @@
                 <ol class="mt-4 space-y-4">
                     <li class="flex gap-4"><span class="shrink-0 w-8 h-8 rounded-full bg-[#0A66C2] text-white font-bold grid place-items-center">1</span><span><strong>Affiliate.</strong> Share your link and earn commission. Not sure how to start? <a href="/#demo" class="underline font-semibold">Try a free lesson</a> so you know what you are selling.</span></li>
                     <li class="flex gap-4"><span class="shrink-0 w-8 h-8 rounded-full bg-[#0A66C2] text-white font-bold grid place-items-center">2</span><span><strong>Field marketer.</strong> Ask for this role on the form. We choose from approved affiliates, and good months also pay a salary.</span></li>
-                    <li class="flex gap-4"><span class="shrink-0 w-8 h-8 rounded-full bg-[#0A66C2] text-white font-bold grid place-items-center">3</span><span><strong>Other paid roles.</strong> Apply for the roles under <a href="/#work-with-us" class="underline font-semibold">Work With Us</a>. Your sales record helps us judge your application, but a place is not guaranteed.</span></li>
+                    <li class="flex gap-4"><span class="shrink-0 w-8 h-8 rounded-full bg-[#0A66C2] text-white font-bold grid place-items-center">3</span><span><strong>Other paid roles.</strong> Apply for the roles under <a href="/#work-with-us" class="underline font-semibold">Work With Us</a>. Your sales record helps us judge your application, but a place is not guaranteed. <a href="roles.html" class="underline font-semibold">See every role and its duties</a>.</span></li>
                 </ol>
             </section>
 
             <section id="field" class="mt-8 bg-white border rounded-2xl p-5">
                 <h2 class="text-xl font-bold">Full-time field marketers</h2>
-                <p class="text-slate-600 mt-2">Visit traders and sell HostRx shops in person. We choose field marketers from approved affiliates and sign a written agreement with them first.</p>
+                <p class="text-slate-600 mt-2">Visit traders and sell HostRx shops in person. <a href="roles.html#field-marketer" class="underline font-semibold">See all the duties</a>. We choose field marketers from approved affiliates and sign a written agreement with them first.</p>
                 <ul class="mt-3 space-y-2 text-slate-600 list-disc pl-5">
                     <li>You earn commission on every sale you close.</li>
                     <li>In a month with 4 or more sales, you also earn a ₦50,000 salary.</li>
@@ -136,6 +136,7 @@
                 <p class="text-xs text-slate-500 mt-3" id="rateNote"></p>
                 <section id="fieldPanel" class="hidden border rounded-2xl p-4 mt-6">
                     <h3 class="font-bold">Field marketer salary</h3>
+                    <a href="team.html" class="apply-quiet mt-2">Open my work dashboard</a>
                     <p class="text-sm mt-1" id="fieldMonth"></p>
                     <p class="text-xs text-slate-500 mt-1" id="fieldNote"></p>
                     <ul id="salaries" class="text-sm divide-y mt-2"></ul>
@@ -406,6 +407,7 @@
         window.DDEIApply.answerHelper(el('applyForm').elements.promotionPlan, { form: 'affiliate' });
         const updateProgress = window.DDEIApply.formProgress(el('applyForm'));
         el('applyForm').prepend(el('notYet'));
+        if (new URLSearchParams(location.search).get('field') === '1') el('applyForm').elements.wantsFieldRole.checked = true;
         setMode(true);
         load();
     </script>

@@ -1,4 +1,5 @@
 const RecruitmentApplication = require('../models/RecruitmentApplication');
+const { publicRoles } = require('../data/roles');
 const { sendApplicationReceipt, sendRecruitmentNotification } = require('../utils/mailer');
 const { trackingView } = require('../utils/applicationTracking');
 const { validateRecruitmentPayload } = require('../utils/recruitment');
@@ -58,4 +59,11 @@ async function listMyRecruitmentApplications(req, res) {
   res.json({ applications });
 }
 
-module.exports = { createRecruitmentApplication, listMyRecruitmentApplications };
+/** Every role and its duties, for the roles page and the application form. */
+function listRoles(req, res) {
+  res.set('Cache-Control', 'public, max-age=300');
+  return res.json({ roles: publicRoles });
+}
+
+module.exports = {
+  listRoles, createRecruitmentApplication, listMyRecruitmentApplications };

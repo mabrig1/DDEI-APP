@@ -254,3 +254,22 @@ async function sendApplicationReceipt(to, { reference, label, title }) {
   }
 }
 module.exports.sendApplicationReceipt = sendApplicationReceipt;
+
+/** A team member's own finished and unfinished duties. True only if the email was accepted. */
+async function sendTeamReminder(to, { title, finished, unfinished }) {
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!process.env.RESEND_API_KEY || !from || /@resend\.dev\b/i.test(from)) return false;
+  const list = (heading, items) => items.length > 0 && `${heading}\n${items.map((item) => `- ${item}`).join('\n')}`;
+  const text = [title, list('Still to do:', unfinished), list('Finished:', finished), 'Open your work dashboard: https://ddei.online/team', 'Destiny Skills Bridge'].filter(Boolean).join('\n\n');
+  try {
+    const response = await axios.post('https://api.resend.com/emails', {
+      from, to: [to], subject: unfinished.length ? 'Your duties today' : 'You finished your duties today', text,
+      html: `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`,
+    }, { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` }, timeout: 8000 });
+    return Boolean(response.data?.id);
+  } catch (_) {
+    console.warn('Team reminder email not accepted; the reminder is on the dashboard.');
+    return false;
+  }
+}
+module.exports.sendTeamReminder = sendTeamReminder;

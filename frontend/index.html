@@ -610,6 +610,7 @@
     </style>
     <link rel="stylesheet" href="/holo.css">
     <link rel="stylesheet" href="/applications.css">
+    <link rel="stylesheet" href="/team.css">
 </head>
 <body class="holo">
 
@@ -700,6 +701,8 @@
                         <a href="#work-with-us">Work With Us</a>
                         <a href="affiliates.html">Affiliates</a>
                         <a href="applications.html">My Applications</a>
+                        <a href="roles.html">Roles and duties</a>
+                        <a href="team.html">Work dashboard</a>
                         <a href="#premium">Premium</a>
                     </div>
                     <div>
@@ -972,6 +975,40 @@
         <div id="opportunityList" class="grid md:grid-cols-3 gap-6" aria-busy="true"><div class="ddei-skeleton h-40" aria-hidden="true"></div><div class="ddei-skeleton h-40" aria-hidden="true"></div><div class="ddei-skeleton h-40" aria-hidden="true"></div></div>
     </div>
 
+    <!-- How DDEI, HostRx and SupplyHQ feed each other. Prices repeat affiliates.html and hostrx.online. -->
+    <section id="journey" class="holo-light max-w-screen-xl mx-auto px-6 py-16" aria-labelledby="journeyTitle">
+        <h2 id="journeyTitle" class="text-4xl font-semibold tracking-tight">Learn it. Sell it. Grow with it.</h2>
+        <p class="text-lg text-slate-600 mt-3 max-w-2xl">Here, a course can lead to practice with real customers. Young people earn by helping local traders sell online, and those traders can learn here how to bring in more customers.</p>
+        <ol class="journey-loop">
+            <li><strong>A young person learns</strong>They take a course and finish a project they can show.</li>
+            <li><strong>A trader gets a shop</strong>They bring the trader to HostRx. On a ₦150,000 shop, an affiliate earns ₦22,500.</li>
+            <li><strong>Both can grow</strong>The seller builds a sales record for bigger roles. The trader learns to promote the shop.</li>
+        </ol>
+        <p class="text-xl font-semibold mt-10 mb-4" id="journeyAsk">What do you want to do?</p>
+        <div id="journeyPaths">
+            <article class="team-panel journey-path" id="path-learn" data-path="Learn a skill">
+                <h3 class="text-2xl font-semibold">Learn a skill</h3>
+                <ol><li>Try a free lesson. You do not need an account.</li><li>Choose a course and study at your own pace, with an AI guide.</li><li>Finish the final project and get your certificate.</li></ol>
+                <div class="apply-actions"><a href="#demo" class="holo-btn-ink">Try a free lesson</a></div>
+            </article>
+            <article class="team-panel journey-path" id="path-earn" data-path="Earn by selling">
+                <h3 class="text-2xl font-semibold">Earn by selling</h3>
+                <ol><li>Apply free as an affiliate. We read every application.</li><li>Share your link. You earn 15% when someone buys.</li><li>Do well and you can be considered as a full-time field marketer: commission, plus ₦50,000 in each month with 4 or more shop sales.</li></ol>
+                <div class="apply-actions"><a href="affiliates.html" class="holo-btn-ink">Become an affiliate</a></div>
+            </article>
+            <article class="team-panel journey-path" id="path-business" data-path="Put my business online">
+                <h3 class="text-2xl font-semibold">Put my business online</h3>
+                <ol><li>Want it done for you? HostRx builds your shop for ₦150,000, with the first year included.</li><li>Want to do it yourself? Open a SupplyHQ page for ₦25,000 a year.</li><li>Learn here how to promote it, or send a worker to learn.</li></ol>
+                <div class="apply-actions"><a href="#for-business" class="holo-btn-ink">Compare the two</a></div>
+            </article>
+            <article class="team-panel journey-path" id="path-support" data-path="Support young people">
+                <h3 class="text-2xl font-semibold">Support young people</h3>
+                <ol><li>Sponsor a learner’s training.</li><li>Tell us about a vacancy, and we check it before we publish it.</li><li>See our numbers. We count jobs and commission separately.</li></ol>
+                <div class="apply-actions"><a href="partners.html" class="holo-btn-ink">Partner with us</a></div>
+            </article>
+        </div>
+    </section>
+
     <!-- Training happens here; HostRx and SupplyHQ do the work for businesses. -->
     <section id="for-business" class="holo-light max-w-screen-xl mx-auto px-6 py-16" aria-labelledby="forBusinessTitle">
         <div class="text-center mb-10">
@@ -1122,7 +1159,7 @@
                 </div>
                 <div class="bg-white text-slate-900 rounded-3xl p-6 md:p-8">
                     <h3 class="font-display text-2xl font-semibold">Opportunity Tracks</h3>
-                    <p class="text-sm text-slate-500 mt-1 mb-5">Choose the track closest to your current skills or the experience you want to build.</p>
+                    <p class="text-sm text-slate-500 mt-1 mb-5">Choose the track closest to your current skills or the experience you want to build. <a href="roles.html" class="font-semibold text-[#07408a] underline">See the duties of every role</a>.</p>
                     <div class="space-y-3">
                         <button onclick="openRecruitmentModal('learning-support')" class="w-full text-left border rounded-2xl p-4 hover:border-[#0A66C2] hover:bg-blue-50">
                             <strong>Learning Support Assistant</strong><span class="block text-xs text-slate-500 mt-1">Guide learners, organise cohorts and support course participation.</span>
@@ -1200,6 +1237,8 @@
                     <a href="#work-with-us">Work With Us</a>
                     <a href="affiliates.html">Affiliates</a>
                     <a href="applications.html">My Applications</a>
+                    <a href="roles.html">Roles and duties</a>
+                    <a href="team.html">Work dashboard</a>
                     <a href="#premium">Premium</a>
                 </nav>
                 <nav aria-label="For businesses">
@@ -2118,8 +2157,8 @@
             openModal('resetPasswordModal');
         }
 
-        // Set by links such as /?login=1&next=applications. Only this site's own page is allowed.
-        const nextPageAfterLogin = new URLSearchParams(window.location.search).get('next') === 'applications' ? 'applications.html' : null;
+        // Set by links such as /?login=1&next=applications. Only this site's own pages are allowed.
+        const nextPageAfterLogin = { applications: 'applications.html', team: 'team.html' }[new URLSearchParams(window.location.search).get('next')] || null;
 
         // Shown after someone creates an account. It says plainly that an account is
         // not an application, and offers each application as the next step.
@@ -2282,6 +2321,7 @@
                 : { label: 'See training fees', onClick: go('premium') };
         }
 
+        let showChosenRole = null; // Set once applications.js is ready.
         function openRecruitmentModal(role = '') {
             document.getElementById('recruitmentError').classList.add('hidden');
             showReceipt('recruit', false);
@@ -2292,6 +2332,7 @@
                 document.getElementById('recruitPhone').value = user.phone || '';
             }
             if (role) document.getElementById('recruitRole').value = role;
+            showChosenRole?.();
             openModal('recruitmentModal');
             updateFormProgress.recruit?.();
         }
@@ -4201,7 +4242,7 @@
         (function hydrateModalFromQuery() {
             const params = new URLSearchParams(window.location.search);
             if (params.get('apply') === '1') openApplicationModal();
-            else if (params.get('work') === '1') openRecruitmentModal();
+            else if (params.get('work') === '1') openRecruitmentModal(params.get('role') || '');
             else if (params.get('login') === '1') openAuthModal('login');
             else if (params.get('register') === '1') openAuthModal('register');
         })();
@@ -4254,6 +4295,20 @@
             const field = (id) => document.getElementById(id);
             answerHelper(field('appMotivation'), { form: 'course' });
             answerHelper(field('recruitSkills'), { form: 'skills', role: () => field('recruitRole').value });
+            // One path at a time. Without JavaScript all four are shown.
+            (function journey() {
+                const { el } = window.DDEIApply;
+                const paths = [...document.querySelectorAll('.journey-path')];
+                const buttons = paths.map((path) => el('button', { type: 'button', text: path.dataset.path, 'aria-controls': path.id, onclick: () => choose(path) }));
+                const choose = (chosen) => paths.forEach((path, index) => {
+                    path.hidden = path !== chosen;
+                    buttons[index].setAttribute('aria-pressed', String(path === chosen));
+                });
+                document.getElementById('journeyPaths').before(el('div', { class: 'team-choice', role: 'group', 'aria-labelledby': 'journeyAsk' }, ...buttons));
+                choose(paths[0]);
+            }());
+            showChosenRole = window.DDEIApply.rolePreview(field('recruitRole'));
+            showChosenRole();
             answerHelper(field('recruitMotivation'), { form: 'work', role: () => field('recruitRole').value });
             updateFormProgress = { app: formProgress(field('applicationForm')), recruit: formProgress(field('recruitmentForm')) };
             // A link such as /?work=1 may have opened a form already.

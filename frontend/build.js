@@ -3,7 +3,7 @@ const path = require('path');
 
 const apiBaseUrl = process.env.API_BASE_URL || '';
 const outDir = path.join(__dirname, 'dist');
-const pages = ['index.html', 'admin.html', 'admin-recovery.html', 'earn-online.html', 'tools-vault.html', 'links.html', 'partners.html', 'affiliates.html', 'applications.html', 'cybersecurity-future.html', 'cybersecurity-labs.html'];
+const pages = ['index.html', 'admin.html', 'admin-recovery.html', 'earn-online.html', 'tools-vault.html', 'links.html', 'partners.html', 'affiliates.html', 'applications.html', 'roles.html', 'team.html', 'cybersecurity-future.html', 'cybersecurity-labs.html'];
 
 const appwriteConfig = {
   endpoint: process.env.APPWRITE_ENDPOINT || 'https://fra.cloud.appwrite.io/v1',
@@ -81,12 +81,14 @@ fs.copyFileSync(path.join(__dirname, 'demo.js'), path.join(outDir, 'demo.js'));
 fs.copyFileSync(path.join(__dirname, 'demo.css'), path.join(outDir, 'demo.css'));
 fs.copyFileSync(path.join(__dirname, 'applications.js'), path.join(outDir, 'applications.js'));
 fs.copyFileSync(path.join(__dirname, 'applications.css'), path.join(outDir, 'applications.css'));
+fs.copyFileSync(path.join(__dirname, 'team.js'), path.join(outDir, 'team.js'));
+fs.copyFileSync(path.join(__dirname, 'team.css'), path.join(outDir, 'team.css'));
 fs.copyFileSync(path.join(__dirname, 'holo.css'), path.join(outDir, 'holo.css'));
 fs.copyFileSync(path.join(__dirname, 'swarm-cinema.js'), path.join(outDir, 'swarm-cinema.js'));
 fs.copyFileSync(path.join(__dirname, 'admin-work.js'), path.join(outDir, 'admin-work.js'));
 fs.cpSync(path.join(__dirname, 'share'), path.join(outDir, 'share'), { recursive: true });
 fs.writeFileSync(path.join(outDir, 'robots.txt'), 'User-agent: *\nDisallow: /admin\nSitemap: https://ddei.online/sitemap.xml\n');
-fs.writeFileSync(path.join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'affiliates', 'partners', 'earn-online', 'cybersecurity-future', 'cybersecurity-labs'].map((page) => `  <url><loc>https://ddei.online/${page}</loc></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'affiliates', 'roles', 'partners', 'earn-online', 'cybersecurity-future', 'cybersecurity-labs'].map((page) => `  <url><loc>https://ddei.online/${page}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.cpSync(path.join(__dirname, 'course-covers'), path.join(outDir, 'course-covers'), { recursive: true });
 fs.mkdirSync(path.join(outDir, 'vendor'), { recursive: true });
 for (const file of ['anime.min.js','anime.LICENSE.txt']) fs.copyFileSync(path.join(__dirname,'vendor',file),path.join(outDir,'vendor',file));

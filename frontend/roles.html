@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roles and Duties — Destiny Skills Bridge</title>
+    <meta name="author" content="MABRIG Technologies">
+    <meta name="description" content="What each role at Destiny Skills Bridge does, how the work is judged and how it is paid: affiliates, field marketers and the team.">
+    <link rel="canonical" href="https://ddei.online/roles">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/holo.css">
+    <link rel="stylesheet" href="/applications.css">
+    <link rel="stylesheet" href="/team.css">
+    <!-- DSB_RUNTIME_CONFIG -->
+    <script src="/applications.js"></script>
+    <script src="/promoter-referral.js" defer></script>
+</head>
+<body class="holo holo-light">
+    <nav class="bg-white border-b">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center gap-4">
+            <a href="/" class="font-bold text-xl">Destiny Skills <span class="text-[#0A66C2]">Bridge</span></a>
+            <a href="team.html" class="text-sm font-semibold text-[#0A66C2]">Work dashboard</a>
+        </div>
+    </nav>
+    <main class="max-w-5xl mx-auto px-5 py-10">
+        <h1 class="text-4xl font-bold leading-tight">Roles and duties</h1>
+        <p class="text-lg text-slate-600 mt-3 max-w-2xl">Know the work before you apply. Open a role to see what you will do, how we judge it and how it is paid.</p>
+        <div class="mt-8 grid lg:grid-cols-[1.5fr_1fr] gap-8 items-start">
+            <div id="roles" aria-live="polite"><p>Loading the roles…</p></div>
+            <aside class="bg-white border rounded-3xl p-6">
+                <h2 class="text-xl font-bold">Which role fits you?</h2>
+                <p class="text-slate-600 mt-1">Tell the AI guide what you are good at and how much time you have.</p>
+                <div id="guide"></div>
+            </aside>
+        </div>
+        <p class="text-slate-600 mt-10">Applying is free. We never ask applicants for money. Applying does not guarantee a place.</p>
+    </main>
+    <script>
+        (function () {
+            const { chat, el, loadRoles, roleDetails } = window.DDEIApply;
+            const container = document.getElementById('roles');
+            const card = (role) => el('details', { class: 'role-card', id: role.id },
+                el('summary', {}, el('h3', { text: role.title }), el('p', { text: role.summary })),
+                el('div', { class: 'role-body' }, roleDetails(role),
+                    el('div', { class: 'apply-actions' }, el('a', { class: 'holo-btn-ink', href: role.apply, text: role.id === 'affiliate' ? 'Become an affiliate' : 'Apply for this role' }))));
+            const group = (title, text, roles) => el('section', { class: 'mt-8' }, el('h2', { class: 'text-2xl font-bold', text: title }), el('p', { class: 'text-slate-600 mt-1 mb-4', text }), ...roles.map(card));
+            function openFromLink() {
+                const role = document.getElementById(location.hash.slice(1));
+                if (!role?.matches('.role-card')) return;
+                role.open = true;
+                role.scrollIntoView({ block: 'start' });
+            }
+            async function load() {
+                try {
+                    const roles = await loadRoles();
+                    const [sales, team] = ['sales', 'team'].map((name) => roles.filter((role) => role.group === name));
+                    container.replaceChildren(
+                        group('Sales', 'Sell our courses and online shops.', sales),
+                        group('Team', 'Work with learners, content, websites, research and partners.', team));
+                    container.firstChild.classList.remove('mt-8');
+                    openFromLink();
+                } catch (error) {
+                    container.replaceChildren(el('p', { text: error.message }), el('button', { type: 'button', class: 'apply-quiet mt-3', text: 'Try again', onclick: load }));
+                }
+            }
+            window.addEventListener('hashchange', openFromLink);
+            chat(document.getElementById('guide'), {
+                greeting: 'What are you good at, and how many hours a week do you have?',
+                suggestions: ['What does a field marketer do?', 'I am good at design', 'I only have 5 hours a week'],
+            });
+            load();
+        }());
+    </script>
+</body>
+</html>
