@@ -3,7 +3,7 @@ const path = require('path');
 
 const apiBaseUrl = process.env.API_BASE_URL || '';
 const outDir = path.join(__dirname, 'dist');
-const pages = ['index.html', 'admin.html', 'admin-recovery.html', 'earn-online.html', 'tools-vault.html', 'links.html', 'partners.html', 'affiliates.html', 'cybersecurity-future.html', 'cybersecurity-labs.html'];
+const pages = ['index.html', 'admin.html', 'admin-recovery.html', 'earn-online.html', 'tools-vault.html', 'links.html', 'partners.html', 'affiliates.html', 'applications.html', 'cybersecurity-future.html', 'cybersecurity-labs.html'];
 
 const appwriteConfig = {
   endpoint: process.env.APPWRITE_ENDPOINT || 'https://fra.cloud.appwrite.io/v1',
@@ -79,6 +79,8 @@ fs.copyFileSync(path.join(__dirname, 'dsb-backup.js'), path.join(outDir, 'dsb-ba
 fs.copyFileSync(path.join(__dirname, 'promoter-referral.js'), path.join(outDir, 'promoter-referral.js'));
 fs.copyFileSync(path.join(__dirname, 'demo.js'), path.join(outDir, 'demo.js'));
 fs.copyFileSync(path.join(__dirname, 'demo.css'), path.join(outDir, 'demo.css'));
+fs.copyFileSync(path.join(__dirname, 'applications.js'), path.join(outDir, 'applications.js'));
+fs.copyFileSync(path.join(__dirname, 'applications.css'), path.join(outDir, 'applications.css'));
 fs.copyFileSync(path.join(__dirname, 'holo.css'), path.join(outDir, 'holo.css'));
 fs.copyFileSync(path.join(__dirname, 'swarm-cinema.js'), path.join(outDir, 'swarm-cinema.js'));
 fs.copyFileSync(path.join(__dirname, 'admin-work.js'), path.join(outDir, 'admin-work.js'));

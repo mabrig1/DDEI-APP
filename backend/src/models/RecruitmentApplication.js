@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { referenceField } = require('../utils/applicationReference');
 const { attachAppwriteMirror } = require('../utils/appwriteMirrorHooks');
 const {
   AVAILABILITY_OPTIONS,
@@ -9,6 +10,7 @@ const {
 
 const recruitmentApplicationSchema = new mongoose.Schema(
   {
+    reference: referenceField('JOB'),
     applicant: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     fullName: { type: String, required: true, trim: true, maxlength: 120 },
     email: { type: String, required: true, lowercase: true, trim: true, maxlength: 320 },

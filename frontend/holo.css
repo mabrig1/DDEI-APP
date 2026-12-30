@@ -203,7 +203,6 @@ body.holo #courseCoachOutput .bg-slate-100 { background: #fff; box-shadow: 0 4px
     #siteNav ~ .ddei-footer { margin-bottom: 5.6rem !important; }
     body.holo #siteNav { background: linear-gradient(120deg, rgba(255,255,255,.9), rgba(255,255,255,.76)) !important; }
     #phoneBar ~ #helpBotPanel { left: .6rem; right: .6rem; bottom: 5.2rem; width: auto; max-width: none; max-height: calc(100dvh - 11rem); }
-    #helpBotMessages { height: 30dvh; }
 
     /* Less empty space, so there is less scrolling */
     body.holo :is(#skills, #how, #courses, #earn-online, #opportunities, #blog, #portfolio, #ai) { padding-block: 2.25rem; }

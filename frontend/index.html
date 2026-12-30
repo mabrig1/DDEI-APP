@@ -609,6 +609,7 @@
         }
     </style>
     <link rel="stylesheet" href="/holo.css">
+    <link rel="stylesheet" href="/applications.css">
 </head>
 <body class="holo">
 
@@ -646,6 +647,7 @@
                         <a href="earn-online.html" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i></span><span><strong>Earn Now</strong><small>Ways to start earning online</small></span></a>
                         <a href="#opportunities" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-globe" aria-hidden="true"></i></span><span><strong>Job Openings</strong><small>Vacancies from checked employers</small></span></a>
                         <a href="#work-with-us" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-handshake" aria-hidden="true"></i></span><span><strong>Work With Us</strong><small>Earn While You Learn roles</small></span></a>
+                        <a href="applications.html" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span><span><strong>My Applications</strong><small>Check your progress</small></span></a>
                         <a href="affiliates.html" class="ddei-dd-item"><span class="ddei-dd-icon"><i class="fa-solid fa-link" aria-hidden="true"></i></span><span><strong>Affiliates</strong><small>Earn commission on referrals</small></span></a>
                     </div>
                 </div>
@@ -697,6 +699,7 @@
                         <a href="#opportunities">Job Openings</a>
                         <a href="#work-with-us">Work With Us</a>
                         <a href="affiliates.html">Affiliates</a>
+                        <a href="applications.html">My Applications</a>
                         <a href="#premium">Premium</a>
                     </div>
                     <div>
@@ -1196,6 +1199,7 @@
                     <a href="#opportunities">Job Openings</a>
                     <a href="#work-with-us">Work With Us</a>
                     <a href="affiliates.html">Affiliates</a>
+                    <a href="applications.html">My Applications</a>
                     <a href="#premium">Premium</a>
                 </nav>
                 <nav aria-label="For businesses">
@@ -1246,21 +1250,14 @@
     <div id="helpBotPanel" class="hidden fixed bottom-28 right-6 z-40 w-[22rem] max-w-[90vw] max-h-[80vh] overflow-y-auto bg-white border rounded-3xl shadow-2xl">
         <div class="bg-[#0A66C2] text-white px-5 py-4 flex items-center justify-between">
             <div>
-                <p class="font-display font-semibold leading-tight">Ask Us Anything</p>
-                <p class="text-xs text-white/80">We'll help you understand the platform</p>
+                <p class="font-display font-semibold leading-tight">DDEI Guide</p>
+                <p class="text-sm text-white/90">AI help with courses and applications</p>
             </div>
             <button onclick="toggleHelpBot()" aria-label="Close" class="w-11 h-11 -mr-3 text-white/80 hover:text-white">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <div id="helpBotMessages" class="chat-scroll h-72 overflow-y-auto p-4 space-y-3"></div>
-        <form id="helpBotForm" class="flex items-center gap-x-2 border-t p-3" onsubmit="return handleHelpBotSubmit(event)">
-            <input id="helpBotInput" type="text" placeholder="e.g. How much does it cost?"
-                   class="flex-1 min-w-0 border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A66C2]">
-            <button type="submit" class="w-10 h-10 bg-[#0A66C2] text-white rounded-2xl flex items-center justify-center flex-shrink-0">
-                <i class="fa-solid fa-paper-plane text-sm"></i>
-            </button>
-        </form>
+        <div id="helpBotChat"></div>
         <div class="p-4 border-t bg-slate-50 space-y-3">
             <p class="text-xs text-slate-600">Payment confirmed? Your course unlocks automatically. If it is missing, check your payment below or open a private support request.</p>
             <div class="flex gap-2">
@@ -1434,14 +1431,31 @@
         </div>
     </div>
 
+    <!-- After creating an account -->
+    <div id="welcomeModal" class="hidden fixed inset-0 modal-backdrop z-50 flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-lg w-full relative max-h-[90vh] overflow-y-auto apply-receipt">
+            <button onclick="closeModal('welcomeModal')" class="absolute top-3 right-3 w-11 h-11 text-slate-500 hover:text-slate-800" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <div class="apply-tick" aria-hidden="true"></div>
+            <h3 id="welcomeTitle" tabindex="-1" class="apply-title">Your account is ready, <span id="welcomeName"></span></h3>
+            <p>You are logged in as <strong id="welcomeEmail" class="break-all"></strong>.</p>
+            <p class="apply-notice"><strong>You have not applied for anything yet.</strong> Choose what you came to do:</p>
+            <div class="grid gap-2.5 mt-4">
+                <button type="button" class="holo-btn-ink w-full" onclick="closeModal('welcomeModal'); document.getElementById('master-2027').scrollIntoView({ behavior: 'smooth' })">Choose a course</button>
+                <button type="button" class="apply-quiet w-full" onclick="closeModal('welcomeModal'); openRecruitmentModal()">Apply to work with us</button>
+                <a class="apply-quiet w-full" href="affiliates.html">Become an affiliate</a>
+                <button type="button" class="apply-quiet w-full" onclick="closeModal('welcomeModal'); openHelpBot()">I am not sure. Ask the AI guide</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Application Modal -->
     <div id="applicationModal" class="hidden fixed inset-0 modal-backdrop z-50 flex items-center justify-center px-4">
         <div class="bg-white rounded-3xl p-8 max-w-lg w-full relative max-h-[90vh] overflow-y-auto">
             <button onclick="closeModal('applicationModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <h3 class="text-2xl font-semibold mb-1">Apply to a Skill Track</h3>
-            <p class="text-slate-500 text-sm mb-6">Tell us about yourself and we'll match you to a cohort. After applying, choose a training plan to continue to secure payment if you do not already have access.</p>
+            <div id="appIntro"><h3 class="text-2xl font-semibold mb-1">Apply to a Skill Track</h3>
+            <p class="text-slate-500 text-sm mb-6">Tell us about yourself and we'll match you to a cohort. After applying, choose a training plan to continue to secure payment if you do not already have access.</p></div>
             <form id="applicationForm" onsubmit="return handleApplicationSubmit(event)">
                 <div class="grid grid-cols-2 gap-4 mb-4">
                     <div>
@@ -1475,15 +1489,9 @@
                     <textarea id="appMotivation" required rows="3" class="w-full border rounded-xl px-4 py-2"></textarea>
                 </div>
                 <p id="appError" class="hidden text-red-600 text-sm mb-4"></p>
-                <p id="appSuccess" class="hidden text-emerald-600 text-sm mb-4"></p>
                 <button id="appSubmitBtn" type="submit" class="w-full py-3 bg-[#0A66C2] text-white font-semibold rounded-2xl disabled:opacity-60">Submit Application</button>
             </form>
-            <section id="appNextStep" class="hidden mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4" aria-live="polite">
-                <h4 class="font-bold text-emerald-900">Application received</h4>
-                <p id="appNextMessage" class="text-sm text-slate-700 mt-2"></p>
-                <button id="appContinueBtn" type="button" class="mt-4 w-full rounded-xl bg-[#0A66C2] text-white py-3 font-semibold"></button>
-                <button type="button" onclick="closeModal('applicationModal')" class="mt-2 w-full py-2 text-sm text-slate-600 underline">Continue later</button>
-            </section>
+            <div id="appReceipt" class="hidden"></div>
         </div>
     </div>
 
@@ -1493,9 +1501,10 @@
             <button onclick="closeModal('recruitmentModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700" aria-label="Close Work With Us form">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <span class="text-[#0A66C2] font-semibold text-xs tracking-widest">WORK WITH US</span>
+            <div id="recruitIntro"><span class="text-[#0A66C2] font-semibold text-xs tracking-widest">WORK WITH US</span>
             <h3 class="font-display text-2xl md:text-3xl font-semibold mt-1">Earn While You Learn</h3>
-            <p class="text-slate-500 text-sm mt-1 mb-6">Build skills, gain real experience and be considered for suitable paid opportunities.</p>
+            <p class="text-slate-500 text-sm mt-1 mb-6">Build skills, gain real experience and be considered for suitable paid opportunities.</p></div>
+            <div id="recruitReceipt" class="hidden"></div>
             <form id="recruitmentForm" onsubmit="return handleRecruitmentSubmit(event)">
                 <div class="grid sm:grid-cols-2 gap-4 mb-4">
                     <div>
@@ -1581,7 +1590,6 @@
                 </label>
                 <p class="text-xs text-slate-500 mb-4"><i class="fa-solid fa-circle-info mr-1"></i> Destiny Skills Bridge does not charge applicants. The role type, deliverables and compensation will be stated before you accept any engagement.</p>
                 <p id="recruitmentError" class="hidden text-red-600 text-sm mb-4" aria-live="polite"></p>
-                <p id="recruitmentSuccess" class="hidden text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm mb-4" aria-live="polite"></p>
                 <button id="recruitmentSubmitBtn" type="submit" class="w-full py-3.5 bg-[#0A66C2] text-white font-semibold rounded-2xl disabled:opacity-60">
                     Submit Work With Us Application
                 </button>
@@ -1615,6 +1623,7 @@
     -->
     <!-- DSB_RUNTIME_CONFIG -->
     <script src="/dsb-backup.js"></script>
+    <script src="/applications.js"></script>
     <script>
         // Never let a production build talk to localhost. build.js injects
         // DSB_API_BASE_URL from the API_BASE_URL build variable, but if that
@@ -2109,6 +2118,18 @@
             openModal('resetPasswordModal');
         }
 
+        // Set by links such as /?login=1&next=applications. Only this site's own page is allowed.
+        const nextPageAfterLogin = new URLSearchParams(window.location.search).get('next') === 'applications' ? 'applications.html' : null;
+
+        // Shown after someone creates an account. It says plainly that an account is
+        // not an application, and offers each application as the next step.
+        function openWelcome(user) {
+            document.getElementById('welcomeName').textContent = String(user.name || '').trim().split(/\s+/)[0] || 'friend';
+            document.getElementById('welcomeEmail').textContent = user.email;
+            openModal('welcomeModal');
+            document.getElementById('welcomeTitle').focus();
+        }
+
         async function handleAuthSubmit(event) {
             event.preventDefault();
             const email = document.getElementById('authEmail').value;
@@ -2149,6 +2170,10 @@
                     if (plan && plan === chosen?.inPerson?.purchasePlan && !ownsCourse(courseId)) await startCoursePurchase(plan, courseId);
                     else if (chosen?.paidOnly) await handleCatalogCourseClick(courseId);
                     else await chooseCourse(courseId);
+                } else if (authMode === 'register') {
+                    openWelcome(data.user);
+                } else if (nextPageAfterLogin) {
+                    window.location.href = nextPageAfterLogin;
                 } else if (!data.user.activeCourseId) {
                     await ensureCoursesLoaded();
                     openChooseCourseModal();
@@ -2169,16 +2194,15 @@
         }
 
         function openApplicationModal() {
-            document.getElementById('applicationForm').classList.remove('hidden');
-            document.getElementById('appNextStep').classList.add('hidden');
+            showReceipt('app', false);
             document.getElementById('appError').classList.add('hidden');
-            document.getElementById('appSuccess').classList.add('hidden');
             const passwordField = document.getElementById('appPasswordField');
             const passwordInput = document.getElementById('appPassword');
             const loggedIn = !!authUser();
             passwordField.classList.toggle('hidden', loggedIn);
             passwordInput.required = !loggedIn;
             openModal('applicationModal');
+            updateFormProgress.app?.();
         }
 
         async function handleApplicationSubmit(event) {
@@ -2186,11 +2210,9 @@
             const trackId = document.getElementById('appTrack').value;
             const skill = cachedSkills.find(s => s.id === trackId);
             const errorEl = document.getElementById('appError');
-            const successEl = document.getElementById('appSuccess');
             const loggedIn = !!authUser();
             const password = document.getElementById('appPassword').value;
             errorEl.classList.add('hidden');
-            successEl.classList.add('hidden');
 
             if (!loggedIn && (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password))) {
                 errorEl.textContent = 'Password must be at least 10 characters and include a letter and number.';
@@ -2201,6 +2223,7 @@
             const submitBtn = document.getElementById('appSubmitBtn');
             if (submitBtn.disabled) return false;
             submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending your application…';
             try {
                 const payload = {
                     fullName: document.getElementById('appFullName').value,
@@ -2220,49 +2243,48 @@
 
                 if (data.token && data.user) setSession(data.token, data.user);
                 document.getElementById('applicationForm').reset();
-                document.getElementById('applicationForm').classList.add('hidden');
-                showApplicationNextStep();
+                showReceipt('app', true);
+                window.DDEIApply.receipt(document.getElementById('appReceipt'), data.tracking, {
+                    email: payload.email, emailSent: data.emailSent, primary: trainingNextStep(),
+                });
                 renderCoursesSection();
             } catch (err) {
                 errorEl.textContent = err.message;
                 errorEl.classList.remove('hidden');
             } finally {
                 submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Application';
             }
             return false;
         }
 
+        let updateFormProgress = {};
+
+        // The receipt takes the place of the form, so it is always in view.
+        function showReceipt(prefix, sent) {
+            const form = { app: 'applicationForm', recruit: 'recruitmentForm' }[prefix];
+            for (const id of [form, `${prefix}Intro`]) document.getElementById(id).classList.toggle('hidden', sent);
+            document.getElementById(`${prefix}Receipt`).classList.toggle('hidden', !sent);
+        }
+
         // Registration is not a payment. Offer existing plans without charging
         // automatically, changing prices, or bypassing server-side verification.
-        function showApplicationNextStep() {
+        function trainingNextStep() {
             const user = authUser();
             const access = user && (['limited', 'full'].includes(user.scholarship) ||
                 (user.isPremium && (!user.premiumExpiresAt || new Date(user.premiumExpiresAt) > new Date())));
-            const message = document.getElementById('appNextMessage');
-            const button = document.getElementById('appContinueBtn');
-            document.getElementById('appNextStep').classList.remove('hidden');
-            if (access) {
-                message.textContent = 'Your account already includes standard training access. Continue to your course dashboard.';
-                button.textContent = 'Continue to courses';
-                button.onclick = () => {
-                    closeModal('applicationModal');
-                    document.getElementById('courseCatalogGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                };
-            } else {
-                message.textContent = 'Your application is saved. Training access requires a paid plan. Review the monthly or yearly fee and select a plan to proceed to Paystack. Payment is confirmed separately.';
-                button.textContent = 'View training fees & pay securely';
-                button.onclick = () => {
-                    closeModal('applicationModal');
-                    document.getElementById('premium').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                };
-            }
+            const go = (id) => () => {
+                closeModal('applicationModal');
+                document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+            return access
+                ? { label: 'Continue to my courses', onClick: go('courseCatalogGrid') }
+                : { label: 'See training fees', onClick: go('premium') };
         }
 
         function openRecruitmentModal(role = '') {
-            const errorEl = document.getElementById('recruitmentError');
-            const successEl = document.getElementById('recruitmentSuccess');
-            errorEl.classList.add('hidden');
-            successEl.classList.add('hidden');
+            document.getElementById('recruitmentError').classList.add('hidden');
+            showReceipt('recruit', false);
             const user = authUser();
             if (user) {
                 document.getElementById('recruitFullName').value = user.name || '';
@@ -2271,15 +2293,14 @@
             }
             if (role) document.getElementById('recruitRole').value = role;
             openModal('recruitmentModal');
+            updateFormProgress.recruit?.();
         }
 
         async function handleRecruitmentSubmit(event) {
             event.preventDefault();
             const errorEl = document.getElementById('recruitmentError');
-            const successEl = document.getElementById('recruitmentSuccess');
             const submitBtn = document.getElementById('recruitmentSubmitBtn');
             errorEl.classList.add('hidden');
-            successEl.classList.add('hidden');
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Submitting...';
 
@@ -2304,8 +2325,8 @@
                     body: JSON.stringify(payload),
                 });
                 document.getElementById('recruitmentForm').reset();
-                successEl.textContent = data.message || 'Application received. We will contact shortlisted applicants.';
-                successEl.classList.remove('hidden');
+                showReceipt('recruit', true);
+                window.DDEIApply.receipt(document.getElementById('recruitReceipt'), data.tracking, { email: payload.email, emailSent: data.emailSent });
             } catch (err) {
                 errorEl.textContent = err.message;
                 errorEl.classList.remove('hidden');
@@ -2532,18 +2553,24 @@
         }
 
         let helpBotOpened = false;
-        const helpBotHistory = [];
+        let helpBotChat = null;
 
-        function appendHelpBotMessage(role, text) {
-            const container = document.getElementById('helpBotMessages');
-            const bubble = document.createElement('div');
-            bubble.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
-            bubble.innerHTML = `
-                <div class="${role === 'user' ? 'bg-[#0A66C2] text-white' : 'bg-slate-100 text-slate-800'} rounded-2xl px-4 py-2.5 max-w-[85%] text-sm">
-                    ${escapeHtml(text)}
-                </div>`;
-            container.appendChild(bubble);
-            container.scrollTop = container.scrollHeight;
+        // Buttons in the guide open things on this page where they can.
+        function handleGuideAction(action, event) {
+            const course = action.courseId && cachedCourses.find((item) => item.id === action.courseId);
+            const open = {
+                '/?apply=1': openApplicationModal,
+                '/?work=1': () => openRecruitmentModal(),
+            }[action.href] || (course && isMaster2027(course) && (() => openMaster2027(course.id)));
+            if (open) {
+                event.preventDefault();
+                open();
+            }
+            if (open || action.href.startsWith('/#')) toggleHelpBot();
+        }
+
+        function openHelpBot() {
+            if (document.getElementById('helpBotPanel').classList.contains('hidden')) toggleHelpBot();
         }
 
         function toggleHelpBot() {
@@ -2553,38 +2580,17 @@
             panel.classList.toggle('hidden');
             icon.className = opening ? 'fa-solid fa-xmark text-2xl' : 'fa-solid fa-comment-dots text-2xl';
             if (opening) {
-                document.getElementById('helpBotInput').focus();
                 if (!helpBotOpened) {
                     helpBotOpened = true;
-                    appendHelpBotMessage(
-                        'bot',
-                        "Hi! Explore the See How It Works demonstration — no login needed. Ask me about skills, training plans, scholarships, payments or support."
-                    );
+                    helpBotChat = window.DDEIApply.chat(document.getElementById('helpBotChat'), {
+                        greeting: 'Hello. I am the DDEI Guide, an AI assistant. What would you like to do today?',
+                        suggestions: ['Help me choose a course', 'Did you receive my application?', 'How do I become an affiliate?', 'How much does it cost?'],
+                        onAction: handleGuideAction,
+                    });
                 }
+                // On phones the keyboard would cover the suggestions.
+                if (matchMedia('(hover: hover)').matches) helpBotChat.focus();
             }
-        }
-
-        async function handleHelpBotSubmit(event) {
-            event.preventDefault();
-            const input = document.getElementById('helpBotInput');
-            const message = input.value.trim();
-            if (!message) return false;
-
-            appendHelpBotMessage('user', message);
-            helpBotHistory.push({ role: 'user', message });
-            input.value = '';
-
-            try {
-                const data = await apiRequest('/api/help/chat', {
-                    method: 'POST',
-                    body: JSON.stringify({ message, history: helpBotHistory }),
-                });
-                appendHelpBotMessage('bot', data.reply);
-                helpBotHistory.push({ role: 'bot', message: data.reply });
-            } catch (err) {
-                appendHelpBotMessage('bot', "I'm having trouble connecting right now — please try again, or message us on WhatsApp.");
-            }
-            return false;
         }
 
         async function showMyPayments() {
@@ -2906,6 +2912,7 @@
                     <p class="mt-1 text-slate-600">${escapeHtml(user.name)}</p>
                     <div class="mt-4 space-y-2">${mine.map(course => `
                         <button type="button" onclick="document.getElementById('master2027Dialog').close(); openCourse('${course.id}')" class="w-full min-h-[52px] px-4 py-3 text-left font-semibold rounded-2xl border bg-slate-50">${course.title.split(':')[0]}</button>`).join('') || '<p class="text-slate-600">You have no courses yet.</p><a href="#master2027Goals" onclick="document.getElementById(\'master2027Dialog\').close()" class="holo-btn-ink w-full mt-3">Choose your course</a>'}</div>
+                    <a href="applications.html" class="apply-quiet w-full mt-5">My applications</a>
                     <button type="button" onclick="document.getElementById('master2027Dialog').close(); clearSession()" class="mt-5 w-full min-h-[48px] font-semibold rounded-2xl border">Log out</button>
                     <button type="button" onclick="document.getElementById('master2027Dialog').close()" aria-label="Close" class="absolute top-3 right-3 w-11 h-11 rounded-full bg-slate-950/80 text-white text-2xl leading-none">&times;</button>
                 </div>`;
@@ -4240,6 +4247,17 @@
                     }
                 }
             }, 700);
+        }
+
+        {
+            const { answerHelper, formProgress } = window.DDEIApply;
+            const field = (id) => document.getElementById(id);
+            answerHelper(field('appMotivation'), { form: 'course' });
+            answerHelper(field('recruitSkills'), { form: 'skills', role: () => field('recruitRole').value });
+            answerHelper(field('recruitMotivation'), { form: 'work', role: () => field('recruitRole').value });
+            updateFormProgress = { app: formProgress(field('applicationForm')), recruit: formProgress(field('recruitmentForm')) };
+            // A link such as /?work=1 may have opened a form already.
+            Object.values(updateFormProgress).forEach((update) => update());
         }
 
         loadPublicImpact();

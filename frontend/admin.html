@@ -1979,7 +1979,7 @@
 
             tr.innerHTML = `
                 <td class="px-4 py-3 font-medium">${escapeHtml(app.fullName)}</td>
-                <td class="px-4 py-3 text-slate-500">${escapeHtml(app.email)}<br>${escapeHtml(app.phone)}</td>
+                <td class="px-4 py-3 text-slate-500">${escapeHtml(app.email)}<br>${escapeHtml(app.phone)}${app.reference ? `<br>Ref: ${escapeHtml(app.reference)}` : ''}</td>
                 <td class="px-4 py-3">${escapeHtml(app.country)}</td>
                 <td class="px-4 py-3">${escapeHtml(app.track)}</td>
                 <td class="px-4 py-3">${escapeHtml(app.tier)}</td>
@@ -2011,7 +2011,7 @@
                 : '<span class="text-slate-400">None</span>';
 
             tr.innerHTML = `
-                <td class="px-4 py-3 font-medium min-w-[190px]">${escapeHtml(app.fullName)}<br><span class="text-slate-500 text-xs">${escapeHtml(app.email)}<br>${escapeHtml(app.phone)}<br>${escapeHtml(app.location)}</span></td>
+                <td class="px-4 py-3 font-medium min-w-[190px]">${escapeHtml(app.fullName)}<br><span class="text-slate-500 text-xs">${escapeHtml(app.email)}<br>${escapeHtml(app.phone)}<br>${escapeHtml(app.location)}${app.reference ? `<br>Ref: ${escapeHtml(app.reference)}` : ''}</span></td>
                 <td class="px-4 py-3 min-w-[180px]">${escapeHtml(RECRUITMENT_ROLE_LABELS[app.role] || app.role)}</td>
                 <td class="px-4 py-3 min-w-[240px]"><strong class="text-xs">${escapeHtml(app.institution)}</strong><br><span class="text-xs text-slate-500">${escapeHtml(app.educationLevel)}</span><p class="text-xs text-slate-600 mt-2 whitespace-pre-wrap">${escapeHtml(app.skills)}</p></td>
                 <td class="px-4 py-3 min-w-[150px]">${escapeHtml(app.availability)}<br><span class="text-xs text-slate-500">${escapeHtml(app.workPreference)}</span></td>

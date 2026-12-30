@@ -1,5 +1,6 @@
 const RecruitmentApplication = require('../models/RecruitmentApplication');
-const { sendRecruitmentNotification } = require('../utils/mailer');
+const { sendApplicationReceipt, sendRecruitmentNotification } = require('../utils/mailer');
+const { trackingView } = require('../utils/applicationTracking');
 const { validateRecruitmentPayload } = require('../utils/recruitment');
 
 const DUPLICATE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
@@ -28,7 +29,11 @@ async function createRecruitmentApplication(req, res) {
       consentAt: new Date(),
     });
 
-    await sendRecruitmentNotification(application);
+    const tracking = trackingView('work', application);
+    const [receipt] = await Promise.all([
+      sendApplicationReceipt(application.email, tracking),
+      sendRecruitmentNotification(application),
+    ]);
     res.status(201).json({
       application: {
         id: application._id,
@@ -36,6 +41,8 @@ async function createRecruitmentApplication(req, res) {
         role: application.role,
         submittedAt: application.createdAt,
       },
+      tracking,
+      emailSent: receipt.ok,
       message: 'Your Work With Us application has been received.',
     });
   } catch (err) {
