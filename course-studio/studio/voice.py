@@ -92,7 +92,8 @@ def _trim(audio, floor=0.006, keep=0.04):
     if not loud.size:
         raise RuntimeError("The voice returned silence.")
     margin = int(keep * RATE)
-    return audio[max(0, loud[0] - margin): loud[-1] + margin]
+    start = max(0, loud[0] - margin)
+    return audio[start: loud[-1] + margin], start / RATE
 
 
 def narrate(lines, speak, target_seconds):
@@ -101,11 +102,13 @@ def narrate(lines, speak, target_seconds):
     Every required line is kept. Optional teaching lines are added until the
     video is as close to the target as it can be.
     """
-    clips = {}
+    clips, beats = {}, {}
 
     def seconds(index):
         if index not in clips:
-            clips[index] = _trim(speak(spoken(lines[index]["text"], respell=getattr(speak, "respell", True))))
+            text = spoken(lines[index]["text"], respell=getattr(speak, "respell", True))
+            clips[index], cut = _trim(speak(text))
+            beats[index] = [(share, max(0, second - cut)) for share, second in getattr(speak, "beats", {}).get(text, [])]
         return len(clips[index]) / RATE + LINE_GAP
 
     chosen = {i for i, line in enumerate(lines) if "order" not in line}
@@ -140,7 +143,7 @@ def narrate(lines, speak, target_seconds):
         start = clock
         pieces.append(clips[i])
         clock += len(clips[i]) / RATE
-        timed.append({**line, "start": round(start, 3), "end": round(clock, 3)})
+        timed.append({**line, "start": round(start, 3), "end": round(clock, 3), "beats": beats[i]})
     pause(1.2)
     return timed, np.concatenate(pieces)
 
@@ -174,17 +177,36 @@ def _chunks(text, width):
     return chunks
 
 
+def _word_starts(line):
+    """When each word of a line is said: from the voice's own beats, or else by length."""
+    words = line["text"].split()
+    sizes = [len(re.sub(r"\W", "", spoken(word, respell=False))) for word in words]
+    if not line.get("beats"):
+        sizes = [size + 1 for size in sizes]
+    total, length, count, starts = sum(sizes) or 1, line["end"] - line["start"], 0, []
+    shares, seconds = zip(*line["beats"]) if line.get("beats") else ((0, 1), (0, length))
+    for size in sizes:
+        # Just inside the word, so that a pause before it is not counted as part of it.
+        inside = np.interp((count + 0.01 * size) / total, shares, seconds)
+        starts.append(line["start"] + float(min(length, inside)))
+        count += size
+    return words, starts
+
+
 def captions(timed, width=44):
-    """Split each line into short captions, timed by their share of the spoken text."""
+    """Split each line into short captions, with the moment each word is said."""
     result = []
     for line in timed:
-        chunks = _chunks(line["text"], width)
-        weights = [len(spoken(chunk)) + 2 for chunk in chunks]
-        clock, length = line["start"], line["end"] - line["start"]
-        for chunk, weight in zip(chunks, weights):
-            end = clock + length * weight / sum(weights)
-            result.append({"text": chunk, "start": round(clock, 3), "end": round(end, 3)})
-            clock = end
+        words, starts = _word_starts(line)
+        first, items = 0, []
+        for chunk in _chunks(line["text"], width):
+            last = first + len(chunk.split())
+            items.append({"text": chunk, "start": round(starts[first] if first else line["start"], 3),
+                          "words": [[word, round(start, 3)] for word, start in zip(words[first:last], starts[first:last])]})
+            first = last
+        for item, following in zip(items, [*items[1:], {"start": line["end"]}]):
+            item["end"] = following["start"]
+        result += items
     return result
 
 

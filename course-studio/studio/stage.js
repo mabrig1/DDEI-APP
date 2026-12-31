@@ -62,10 +62,11 @@
     .touch .cursor svg { display: none; }
     .ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 5px solid #5b3df5; }
 
-    .caption { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); max-width: 1040px; width: max-content; padding: 13px 26px; border-radius: 16px;
-      background: #14103d; color: #fff; font-size: 30px; line-height: 1.25; font-weight: 600; text-align: center; text-wrap: balance; }
+    .caption { position: absolute; left: 50%; bottom: 30px; max-width: 1100px; width: max-content; padding: 10px 26px 12px; border-radius: 18px;
+      background: #14103d; color: #fff; font-size: 42px; line-height: 1.15; font-weight: 800; word-spacing: .1em; text-align: center; text-wrap: balance; }
 
     .headline { display: none; }
+    .caption span { display: inline-block; } .caption .now { color: #ffd84d; }
     /* Phone shape: 432 x 768. A title strip stays on top for the whole video. The lowest fifth stays clear for the buttons and title that Shorts draws there. */
     .tall .board { flex-direction: column; justify-content: center; align-items: stretch; gap: 16px; padding: 142px 20px 236px; }
     .tall .headline { position: absolute; inset: 0 0 auto; height: 124px; padding: 12px 22px; background: #000; color: #fff; display: grid; place-items: center; text-align: center; }
@@ -83,7 +84,7 @@
     .tall .close .side { width: 100%; } .tall .close .cover { width: 66%; } .tall .close .text { flex: none; gap: 14px; } .tall .close h2 { font-size: 27px; } .tall .close ul { font-size: 18px; gap: 6px; }
     .tall .close .where { font-size: 17px; }
     .tall .link { font-size: 28px; padding: 14px 26px; }
-    .tall .caption { bottom: 168px; max-width: 392px; font-size: 20px; padding: 10px 18px; border-radius: 13px; }
+    .tall .caption { bottom: 164px; max-width: 412px; font-size: 33px; padding: 8px 18px 10px; border-radius: 15px; }
 
     /* Thumbnail, wide only */
     .thumb { align-items: center; gap: 40px; padding: 48px; color: #fff; background: radial-gradient(70% 90% at 100% 0%, #5b3df5 0, transparent 70%), radial-gradient(60% 80% at 0% 100%, #a3157f 0, transparent 70%), #14103d; }
@@ -210,7 +211,9 @@
         ripple: !board && t >= at.click && t < at.click + 0.5 ? round(part(t, at.click, 0.5)) : null,
         best: board === 'answer' ? round(easeOut(part(t, at.best + 0.9, 0.4))) : 0,
         reveals: board ? this.boards.find((b) => b.name === board).reveals.map((r) => round(easeOut(part(t, r.at, 0.45)))) : [],
-        caption: caption < 0 ? '' : show.captions[caption].text,
+        caption,
+        word: caption < 0 ? -1 : show.captions[caption].words.findLastIndex(([, start]) => t >= start - 0.04),
+        pop: caption < 0 ? 0 : round(easeOut(part(t, show.captions[caption].start, 0.14))),
       };
     },
 
@@ -220,7 +223,12 @@
       return Array.from({ length: count }, (_, i) => { const key = JSON.stringify(this.state(i / fps)); const changed = key !== last; last = key; return changed; });
     },
 
-    draw(t) { this.apply(this.state(t)); },
+    async draw(t) {
+      this.apply(this.state(t));
+      // On a slow connection a picture in the course window can arrive late. Wait for it.
+      const late = [...document.querySelectorAll('#master2027Dialog[open] img')].filter((img) => !img.complete);
+      if (late.length) await Promise.race([Promise.all(late.map((img) => { img.loading = 'eager'; return img.decode().catch(() => {}); })), new Promise((done) => setTimeout(done, 15000))]);
+    },
 
     apply(s) {
       const { ring, ripple, cursor, caption } = this.parts;
@@ -251,8 +259,13 @@
       }
       if (this.good) this.good.style.opacity = s.best;
       if (s.board === 'answer') this.others.forEach((el) => { el.style.filter = `opacity(${1 - s.best * 0.55})`; });
-      caption.textContent = curl(s.caption);
-      caption.style.visibility = s.caption ? 'visible' : 'hidden';
+      if (caption.dataset.shown !== String(s.caption)) {
+        caption.dataset.shown = s.caption;
+        caption.innerHTML = s.caption < 0 ? '' : this.show.captions[s.caption].words.map(([word]) => `<span>${esc(word)}</span>`).join(' ');
+      }
+      [...caption.children].forEach((el, i) => { el.className = i === s.word ? 'now' : ''; });
+      caption.style.transform = `translateX(-50%) scale(${round(mix(0.86, 1, s.pop), 3)})`;
+      caption.style.visibility = s.caption < 0 ? 'hidden' : 'visible';
     },
 
     thumbnail() {

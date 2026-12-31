@@ -84,8 +84,6 @@ def _open_page(browser, settings, show):
     page.evaluate("(show) => window.ddeiStage.load(show)", show)
     if not page.evaluate("window.ddeiStage.measure()"):
         raise CourseChanged(f"{course['title']} could not be found on the page.")
-    # Fetch and decode the dialog's picture before recording starts.
-    page.wait_for_timeout(300)
     return page
 
 
@@ -102,7 +100,7 @@ def _split(changes, parts):
 
 def snap(page, session, shape, seconds):
     """Draw one moment and return it as a JPEG at full size."""
-    top = page.evaluate("(t) => { window.ddeiStage.draw(t); return window.scrollY; }", seconds)
+    top = page.evaluate("async (t) => { await window.ddeiStage.draw(t); return window.scrollY; }", seconds)
     # The clip is measured from the top of the document. Without its scale the
     # picture would come back in page pixels, 1280 x 720 instead of 1920 x 1080.
     clip = {"x": 0, "y": top, **SHAPES[shape]["viewport"], "scale": SHAPES[shape]["device_scale_factor"]}

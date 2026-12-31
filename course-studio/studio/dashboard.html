@@ -82,7 +82,7 @@ function card(video, state) {
       make('p', { className: 'soft', textContent: `${video.course}. ${shapes[video.format]}. ${Math.round(video.seconds || 0)} seconds. Goes out as ${state.privacy}.` }),
       ...(video.note ? [make('p', { className: 'note', textContent: video.note })] : []),
       make('div', { className: 'row' }, publish, make('a', { className: 'button', href: `${files}/video.mp4?download`, textContent: 'Download' }), discard),
-      make('div', { className: 'row' }, button('Copy title', () => copy(video.title, 'Title')), button('Copy description', () => copy(video.description, 'Description')),
+      make('div', { className: 'row' }, button('Copy title', () => copy(video.title, 'Title')), button('Copy description', () => copy(video.description, 'Description')), button('Copy post caption', () => copy(video.post, 'Post caption')),
         make('a', { className: 'button', href: `${files}/captions.srt?download`, textContent: 'Captions' })),
       make('details', {}, make('summary', { textContent: 'Description' }), make('pre', { textContent: video.description || '' }))));
 }

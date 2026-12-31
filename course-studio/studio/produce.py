@@ -51,8 +51,17 @@ def youtube_text(episode, timed, site_url, settings):
         f"{course['lessonCount']} lessons, about {course['hours']} hours, at your own pace.\n\n"
         f"{_chapters(timed)}{credit}{NARRATION if settings.voice == 'clone' else STANDARD}\n\n"
         f"#DigitalSkills #OnlineCourse #Nigeria{' #Shorts' if episode.format == 'tall' else ''}")
+    # For Reels, TikTok, WhatsApp and Facebook, where links in the text cannot be clicked.
+    tag = re.sub(r"\W", "", course["category"].title())
+    lines = [lesson["challenge"]["question"] + " 👇", "",
+             "The answer is inside this course." if episode.promo else "Watch to the end for the answer, then tell us what you chose in the comments.", ""]
+    if not episode.promo:
+        lines += [f"✅ {text}" for text in lesson["takeaways"]] + [""]
+    lines += [f"Learn it step by step in “{name}”. Start today at ddei.online 🚀", "Know someone who needs this? Share it with them.", "",
+              f"#{tag} #DigitalSkills #DestinySkillsBridge #LearnOnline #Nigeria"]
     # YouTube refuses < and > in these fields.
-    clean = {"title": title, "description": description[:4900], "tags": [_clip(re.sub(r"[,\"]", "", w), 60) for w in words]}
+    clean = {"title": title, "description": description[:4900], "tags": [_clip(re.sub(r"[,\"]", "", w), 60) for w in words],
+             "post": "\n".join(lines)}
     return {key: [v.translate({60: None, 62: None}) for v in value] if isinstance(value, list) else value.translate({60: None, 62: None})
             for key, value in clean.items()}
 
@@ -62,8 +71,8 @@ def build_show(episode, timed, duration, presented_by=""):
     course = episode.course
     is_2027 = course["collection"] == COLLECTION_2027
     return {
-        "format": episode.format, "duration": duration, "lines": timed,
-        "captions": voice.captions(timed, 44 if episode.format == "wide" else 34),
+        "format": episode.format, "duration": duration, "lines": [{k: v for k, v in line.items() if k != "beats"} for line in timed],
+        "captions": voice.captions(timed, 30 if episode.format == "wide" else 19),
         "poster": next(line["start"] for line in timed if line.get("mark") == "question") + 0.6,
         "lesson": {**episode.lesson, "title": short_title(course)} if episode.promo else episode.lesson, "presentedBy": presented_by,
         "course": {**{k: v for k, v in course.items() if k != "lessons"}, "short": short_title(course), "is2027": is_2027,
@@ -89,7 +98,7 @@ def produce(settings, episode, speak, progress=lambda step, share: None):
         parts = recorder.record(settings, show, work, lambda share: progress("Recording the screen", share))
         progress("Joining picture and voice", 1)
         recorder.assemble(parts, work / "voice.wav", work / "video.mp4", work)
-        (work / "captions.srt").write_text(voice.srt(show["captions"]), encoding="utf-8")
+        (work / "captions.srt").write_text(voice.srt(voice.captions(timed)), encoding="utf-8")
         (work / "details.json").write_text(json.dumps(details, indent=2, ensure_ascii=False), encoding="utf-8")
         for spare in (*parts, work / "parts.txt", work / "voice.wav"):
             spare.unlink()

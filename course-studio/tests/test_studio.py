@@ -47,6 +47,7 @@ def test_every_lesson_makes_a_complete_show(settings):
         scenes = {"hook", "find", "course", "outline", "close"} | (set() if episode.promo else {"teach", "answer"})
         assert {line["scene"] for line in timed} == scenes
         assert all(a["end"] <= b["start"] for a, b in zip(timed, timed[1:]))
+        assert "ddei.online" in produce.youtube_text(episode, timed, "https://ddei.online", settings)["post"]
         assert " ".join(c["text"] for c in show["captions"]) == " ".join(" ".join(line["text"].split()) for line in timed)
         assert not any(sign in script.spoken(line["text"]) for line in timed for sign in "₦$%&=→×")
         text = produce.youtube_text(episode, timed, "https://ddei.online", settings)
@@ -74,6 +75,9 @@ def test_captions_keep_the_words_and_the_time():
     items = voice.captions([line], 34)
     assert " ".join(item["text"] for item in items) == line["text"]
     assert items[0]["start"] == 2.0 and abs(items[-1]["end"] - 7.0) < 0.01 and all(len(item["text"]) <= 34 for item in items)
+    assert [word for item in items for word, _ in item["words"]] == line["text"].split()
+    spoken_late = voice.captions([{**line, "beats": [(0, 0.0), (0.07, 0.4), (0.07, 3.0), (1, 5.0)]}], 34)
+    assert spoken_late[0]["words"][0][1] < 2.1 and spoken_late[0]["words"][1][1] > 4.9  # "Stop:" then a long pause
     assert voice.srt(items).startswith("1\n00:00:02,000 --> ")
 
 

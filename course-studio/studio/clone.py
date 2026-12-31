@@ -24,24 +24,33 @@ FILES = {
     "onnx/conditional_decoder_fp16.onnx": "cbdc0281548eb90a02fa2430647237df63fa0cb695e42b91c10b860b9b6d2230",
     "onnx/conditional_decoder_fp16.onnx_data": "c6c3e79e6ff86bc41f77381a3d67b8edaa16b13e43a2700ca8159d0894bd594a",
 }
+# A small speech recogniser (MIT licence), used to check the words and time the captions.
+EARS_BASE = "https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c"
+EARS = {
+    "config.json": "f3bc3821e9fc76a27bae538e11ae5b677dcdd352b4600429ce7951d398569aeb",
+    "model.bin": "2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef",
+    "tokenizer.json": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df",
+    "vocabulary.txt": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf",
+}
 START, STOP, SILENCE = 6561, 6562, 4299
 TOKENS_PER_SECOND = 25
 TEMPERATURE, TOP_P, REPEAT = 0.7, 0.95, 1.2
 LOUDNESS = 0.09
 TRIES, GOOD = 5, 0.95
-EARS = "base.en"  # a small speech recogniser (MIT licence), also on this computer
 
 
 def _letters(text):
     return re.sub(r"[^a-z0-9]", "", text.lower())
 
 
-def _fetch(folder, names):
-    missing = [name for name in names if not (folder / "clone" / name).exists()]
+def _fetch(folder):
+    files = [(f"{MODEL_BASE}/{name}", folder / "clone" / name, digest) for name, digest in FILES.items()]
+    files += [(f"{EARS_BASE}/{name}", folder / "clone/ears" / name, digest) for name, digest in EARS.items()]
+    missing = [item for item in files if not item[1].exists()]
     if missing:
-        print("Downloading the voice copying model (about 950 MB, once only)...", flush=True)
-    for name in missing:
-        _download(f"{MODEL_BASE}/{name}", folder / "clone" / name, FILES[name])
+        print("Downloading the voice copying model (about 1.1 GB, once only)...", flush=True)
+    for item in missing:
+        _download(*item)
 
 
 def _session(folder, name):
@@ -53,7 +62,7 @@ def _session(folder, name):
 
 def add_voice(recording, start, seconds, folder):
     """Learn a voice from a few seconds of a sound or video file. One speaker, no music."""
-    _fetch(folder, FILES)
+    _fetch(folder)
     raw = subprocess.run([ffmpeg(), "-v", "error", "-ss", str(start), "-t", str(seconds), "-i", str(recording),
                           "-vn", "-ac", "1", "-ar", str(RATE), "-f", "f32le", "pipe:1"], capture_output=True)
     sample = np.frombuffer(raw.stdout, dtype=np.float32)
@@ -71,13 +80,13 @@ class CloneVoice:
         from tokenizers import Tokenizer
         if not (folder / "my-voice.npz").exists():
             raise SystemExit("VOICE=clone needs a voice first. Run the clone-voice command in the README.")
-        _fetch(folder, FILES)
-        self.said = {}
+        _fetch(folder)
+        self.said, self.beats = {}, {}
         self.voice = dict(np.load(folder / "my-voice.npz"))
         self.tokenizer = Tokenizer.from_file(str(folder / "clone/tokenizer.json"))
         self.embed, self.model, self.decoder = (
             _session(folder, name) for name in ("embed_tokens_fp16", "language_model_q4", "conditional_decoder_fp16"))
-        self.ears = WhisperModel(EARS, device="cpu", compute_type="int8", download_root=str(folder / "clone"))
+        self.ears = WhisperModel(str(folder / "clone/ears"), device="cpu", compute_type="int8")
         self.caches = [(i.name, np.float16 if "float16" in i.type else np.float32) for i in self.model.get_inputs() if "past_key_values" in i.name]
 
     def __call__(self, text):
@@ -85,30 +94,40 @@ class CloneVoice:
         if text not in self.said:
             if len(self.said) > 100:
                 self.said.clear()
-            self.said[text] = self._best(text)
+                self.beats.clear()
+            self.said[text], self.beats[text] = self._best(text)
         return self.said[text]
 
     def _best(self, text):
         # The voice is a little different on every try and sometimes slurs a
         # word, so listen to each try and keep the one with the right words.
-        best, right = None, -1
+        best, beats, right = None, [], -1
         for seed in range(TRIES):
             audio, finished = self._speak(text, seed)
-            share = self._heard(audio, text) - (0 if finished else 0.5)
+            share, heard = self._heard(audio, text)
+            share -= 0 if finished else 0.5
             if share > right:
-                best, right = audio, share
+                best, beats, right = audio, heard, share
             if right >= GOOD:
                 break
         loud = np.abs(best) > 0.01
         level = np.sqrt(np.mean(best[loud] ** 2)) if loud.any() else 1
-        return np.clip(best * min(4, LOUDNESS / level), -0.98, 0.98)
+        return np.clip(best * min(4, LOUDNESS / level), -0.98, 0.98), beats
 
     def _heard(self, audio, text):
-        """How much of the text can be understood, from 0 to 1."""
+        """How much of the text can be understood, from 0 to 1, and its beats: at
+        which second each share of the letters has been said."""
         moments = np.arange(0, len(audio), RATE / 16000)
         parts, _ = self.ears.transcribe(np.interp(moments, np.arange(len(audio)), audio).astype(np.float32), language="en", beam_size=1,
-                                        condition_on_previous_text=False)
-        return difflib.SequenceMatcher(None, _letters(" ".join(part.text for part in parts)), _letters(text), autojunk=False).ratio()
+                                        condition_on_previous_text=False, word_timestamps=True)
+        words = [word for part in parts for word in part.words]
+        share = difflib.SequenceMatcher(None, _letters("".join(word.word for word in words)), _letters(text), autojunk=False).ratio()
+        total, count, beats = sum(len(_letters(word.word)) for word in words) or 1, 0, []
+        for word in words:
+            beats.append((count / total, word.start))
+            count += len(_letters(word.word))
+            beats.append((count / total, word.end))
+        return share, beats
 
     def _embed(self, ids):
         return self.embed.run(None, {"input_ids": np.asarray([ids], dtype=np.int64)})[0].astype(np.float32)

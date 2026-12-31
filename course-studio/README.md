@@ -6,7 +6,7 @@ For each video it picks a lesson, opens the site, scrolls to the course, opens i
 
 Every sentence comes from the course itself. The studio does not promise income or quote prices.
 
-You get, for each video: `video.mp4`, `captions.srt`, `thumbnail.jpg` and a ready title, description and tags.
+You get, for each video: `video.mp4` with word-by-word captions, `captions.srt`, `thumbnail.jpg`, a title and description for YouTube, and a post caption with hashtags for TikTok, Instagram, Facebook and WhatsApp.
 
 | Shape | Size | For |
 | --- | --- | --- |
