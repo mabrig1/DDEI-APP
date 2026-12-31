@@ -81,7 +81,7 @@ class EdgeVoice:
 def open_voice(settings):
     if settings.voice == "clone":
         from .clone import CloneVoice
-        return CloneVoice(settings.data_dir / "voice")
+        return CloneVoice(settings.data_dir / "voice", settings.workers)
     if settings.voice.startswith("edge:"):
         return EdgeVoice(settings.voice[5:], settings.speed)
     return KokoroVoice(settings.voice, settings.speed, settings.data_dir / "voice")
@@ -104,15 +104,26 @@ def narrate(lines, speak, target_seconds):
     """
     clips, beats = {}, {}
 
+    def words(index):
+        return spoken(lines[index]["text"], respell=getattr(speak, "respell", True))
+
     def seconds(index):
         if index not in clips:
-            text = spoken(lines[index]["text"], respell=getattr(speak, "respell", True))
+            text = words(index)
             clips[index], cut = _trim(speak(text))
             beats[index] = [(share, max(0, second - cut)) for share, second in getattr(speak, "beats", {}).get(text, [])]
         return len(clips[index]) / RATE + LINE_GAP
 
     chosen = {i for i, line in enumerate(lines) if "order" not in line}
     scenes = len({line["scene"] for line in lines})
+    if hasattr(speak, "prepare"):
+        # Guess which optional lines will fit, so that they can be spoken at the same time.
+        room, likely = target_seconds - sum(len(lines[i]["text"]) / 14 + LINE_GAP for i in chosen), []
+        for i in sorted((i for i, line in enumerate(lines) if "order" in line), key=lambda i: lines[i]["order"]):
+            room -= len(lines[i]["text"]) / 14 + LINE_GAP
+            if room > 0:
+                likely.append(i)
+        speak.prepare([words(i) for i in (*sorted(chosen), *likely)])
     total = sum(seconds(i) for i in sorted(chosen)) + scenes * SCENE_GAP + 1.2
     closed = set()  # a paragraph stops at the first sentence that does not fit
     for i in sorted((i for i, line in enumerate(lines) if "order" in line), key=lambda i: lines[i]["order"]):

@@ -6,6 +6,7 @@ computer. Only copy a voice whose owner has agreed to it.
 import difflib
 import re
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -36,11 +37,14 @@ START, STOP, SILENCE = 6561, 6562, 4299
 TOKENS_PER_SECOND = 25
 TEMPERATURE, TOP_P, REPEAT = 0.7, 0.95, 1.2
 LOUDNESS = 0.09
-TRIES, GOOD = 5, 0.95
+TRIES, WRONG_LETTERS = 6, 2  # how often to try a line, and how many letters may differ
+NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 
 
 def _letters(text):
-    return re.sub(r"[^a-z0-9]", "", text.lower())
+    text = re.sub(r"\d+", lambda m: NUMBERS[int(m[0])] if int(m[0]) < len(NUMBERS) else m[0], text.lower())
+    text = re.sub(r"is(e|ed|es|ing)\b", r"iz\1", text)  # the recogniser writes American English
+    return re.sub(r"[^a-z0-9]", "", text)
 
 
 def _fetch(folder):
@@ -57,6 +61,7 @@ def _session(folder, name):
     import onnxruntime
     options = onnxruntime.SessionOptions()
     options.log_severity_level = 3
+    options.intra_op_num_threads = 1  # several lines at once is faster than one line on several cores
     return onnxruntime.InferenceSession(str(folder / "clone/onnx" / f"{name}.onnx"), options, providers=["CPUExecutionProvider"])
 
 
@@ -75,7 +80,7 @@ def add_voice(recording, start, seconds, folder):
 class CloneVoice:
     respell = False
 
-    def __init__(self, folder):
+    def __init__(self, folder, workers=1):
         from faster_whisper import WhisperModel
         from tokenizers import Tokenizer
         if not (folder / "my-voice.npz").exists():
@@ -86,17 +91,24 @@ class CloneVoice:
         self.tokenizer = Tokenizer.from_file(str(folder / "clone/tokenizer.json"))
         self.embed, self.model, self.decoder = (
             _session(folder, name) for name in ("embed_tokens_fp16", "language_model_q4", "conditional_decoder_fp16"))
-        self.ears = WhisperModel(str(folder / "clone/ears"), device="cpu", compute_type="int8")
+        self.ears = WhisperModel(str(folder / "clone/ears"), device="cpu", compute_type="int8", cpu_threads=1, num_workers=workers)
+        self.workers = workers
         self.caches = [(i.name, np.float16 if "float16" in i.type else np.float32) for i in self.model.get_inputs() if "past_key_values" in i.name]
 
     def __call__(self, text):
-        # The wide and tall videos of a lesson follow each other and share their words.
-        if text not in self.said:
-            if len(self.said) > 100:
-                self.said.clear()
-                self.beats.clear()
-            self.said[text], self.beats[text] = self._best(text)
+        self.prepare([text])
         return self.said[text]
+
+    def prepare(self, texts):
+        """Speak several lines at the same time and remember them. The wide and
+        tall videos of a lesson follow each other and share their words."""
+        new = [text for text in dict.fromkeys(texts) if text not in self.said]
+        if len(self.said) > 100 and new:
+            self.said = {text: self.said[text] for text in texts if text in self.said}
+            self.beats = {text: self.beats[text] for text in self.said}
+        with ThreadPoolExecutor(self.workers) as pool:
+            for text, (audio, beats) in zip(new, pool.map(self._best, new)):
+                self.said[text], self.beats[text] = audio, beats
 
     def _best(self, text):
         # The voice is a little different on every try and sometimes slurs a
@@ -108,7 +120,7 @@ class CloneVoice:
             share -= 0 if finished else 0.5
             if share > right:
                 best, beats, right = audio, heard, share
-            if right >= GOOD:
+            if right >= 1 - WRONG_LETTERS / max(20, len(_letters(text))):
                 break
         loud = np.abs(best) > 0.01
         level = np.sqrt(np.mean(best[loud] ** 2)) if loud.any() else 1
