@@ -12,6 +12,7 @@
 const crypto = require('crypto');
 const { PROMO_COLLECTION, promoPriceNGN, IN_PERSON } = require('./promo');
 const { DECISIONS } = require('./decisions');
+const { WORKSHOPS } = require('./workshops');
 
 const SOURCES = [
   require('./part1'), require('./part2'), require('./part3'), require('./part4'), require('./part5'),
@@ -75,6 +76,7 @@ function parseCourses(source) {
       lesson = {
         id: `${mod.id}-l${mod.lessons.length + 1}`, title: text, content: [], keyTakeaways: [],
         decision: DECISIONS.get(`${course.id}/${text}`) || null,
+        workshop: WORKSHOPS.get(`${course.id}/${text}`) || null,
       };
       mod.lessons.push(lesson);
     } else if (mark === '@') {
@@ -126,6 +128,8 @@ function courseProblems(course) {
       const choices = lesson.decision ? lesson.decision.choices : [];
       expect(choices.length === 3 && lesson.decision.situation && choices.every((choice) => choice.text && choice.feedback)
         && choices.filter((choice) => choice.best).length === 1, `${lesson.title} needs a decision with three explained choices and one best answer`);
+      const { steps = [], example = '', mistakes = [] } = lesson.workshop || {};
+      expect(steps.length === 4 && mistakes.length === 2 && example.length > 300, `${lesson.title} needs four steps, a worked example and two mistakes`);
     });
     expect(mod.quiz.questions.length === QUESTIONS_PER_MODULE, `${mod.title} has ${mod.quiz.questions.length} questions`);
     mod.quiz.questions.forEach((q) => {

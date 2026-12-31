@@ -168,19 +168,40 @@ const MAX_TASK_WORK = 3000;
 
 // Saves the learner's own practice: their answer to the lesson's task and the
 // choice they made. It is never graded and does not affect the certificate.
+// The 2027 courses check real work before a certificate: every lesson, a pass in
+// every module quiz, and the final project handed in on the site.
+const PASS_MARK = 0.7;
+const MIN_PROJECT_LENGTH = 200;
+const projectIdOf = (course) => (course.collection === PROMO_COLLECTION && course.capstone ? `${course.id}-project` : null);
+
+function certificateTasksLeft(course, progress) {
+  if (!projectIdOf(course)) return [];
+  const attempts = (progress && progress.quizAttempts) || [];
+  const failed = course.modules.filter((mod) => !attempts.some((a) => a.lessonId === mod.quiz.id && a.total > 0 && a.score / a.total >= PASS_MARK));
+  const project = ((progress && progress.lessonWork) || []).find((item) => item.lessonId === projectIdOf(course));
+  return [
+    ...(failed.length ? [`pass ${failed.length} more module quiz${failed.length === 1 ? '' : 'zes'}`] : []),
+    ...(project && (project.task || '').trim().length >= MIN_PROJECT_LENGTH ? [] : ['hand in your final project']),
+  ];
+}
+
 async function saveLessonWork(req, res) {
   const course = findCourse(req.params.id);
   if (!course) return res.status(404).json({ message: 'Course not found' });
   const { lessonId } = req.params;
+  const isProject = lessonId === projectIdOf(course);
   const found = findLesson(course, lessonId);
-  if (!found) return res.status(404).json({ message: 'Lesson not found' });
+  if (!found && !isProject) return res.status(404).json({ message: 'Lesson not found' });
 
   const { task, choice } = req.body || {};
   if (task === undefined && choice === undefined) return res.status(400).json({ message: 'Nothing to save' });
   if (task !== undefined && (typeof task !== 'string' || task.length > MAX_TASK_WORK)) {
     return res.status(400).json({ message: `Your work must be text of up to ${MAX_TASK_WORK.toLocaleString('en')} characters` });
   }
-  const choices = found.lesson.decision ? found.lesson.decision.choices.length : 0;
+  if (isProject && (task || '').trim().length < MIN_PROJECT_LENGTH) {
+    return res.status(400).json({ message: `Describe your finished project in at least ${MIN_PROJECT_LENGTH} characters` });
+  }
+  const choices = found && found.lesson.decision ? found.lesson.decision.choices.length : 0;
   if (choice !== undefined && !(Number.isInteger(choice) && choice >= 0 && choice < choices)) {
     return res.status(400).json({ message: 'That choice is not in this lesson' });
   }
@@ -224,7 +245,7 @@ async function submitQuiz(req, res) {
 
   const score = results.filter((r) => r.correct).length;
   const total = results.length;
-  const passed = total > 0 && score / total >= 0.7;
+  const passed = total > 0 && score / total >= PASS_MARK;
 
   if (req.userId) {
     const result = await getOrCreateProgress(req.userId, course.id);
@@ -378,7 +399,7 @@ async function getCertificate(req, res) {
     // courses charge a one-time certificate fee instead.
     if (course.certificateFee && !course.specialCourse && user.scholarship !== 'full') {
       return res.status(402).json({
-        message: `Your verified certificate for "${course.title}" costs a one-time ₦${course.certificateFee.toLocaleString()} processing fee.`,
+        message: `Your certificate for "${course.title}" costs a one-time ₦${course.certificateFee.toLocaleString()} processing fee.`,
         certificateRequired: true,
         purchasePlan: 'certificate-fee',
         courseId: course.id,
@@ -401,6 +422,12 @@ async function getCertificate(req, res) {
       completedCount: completed.length,
       totalCount: allLessonIds.length,
     });
+  }
+
+  // A certificate that was already issued stays valid.
+  const left = purchase && purchase.certificateId ? [] : certificateTasksLeft(course, progress);
+  if (left.length) {
+    return res.status(400).json({ message: `Before your certificate: ${left.join(', and ')}.`, tasksLeft: left });
   }
 
   const certPrefix = `DSB-${course.certCode || 'PE'}`;

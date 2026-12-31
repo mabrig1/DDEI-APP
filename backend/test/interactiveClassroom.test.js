@@ -130,6 +130,24 @@ test('practice work is saved to the learner’s course and nowhere else', async 
   assert.deepEqual(data.progress.lessonWork.map(({ lessonId, task, choice }) => ({ lessonId, task, choice })), [{ lessonId: lesson.id, task: 'Shop A showed real photos.', choice: 1 }]);
   assert.equal(data.course.modules[0].quiz.questions[0].correctIndex, undefined, 'quiz answers stay on the server');
   assert.doesNotMatch(JSON.stringify(await User.findById(buyer._id)), /real photos/, 'not in the account or admin record');
+
+  // The certificate needs every lesson, every quiz and the project.
+  const project = `/lessons/${course.id}-project/work`;
+  const certificate = () => call(buyer, '/certificate');
+  assert.match((await certificate()).data.message, /Complete all 10 lessons/);
+  for (const mod of course.modules) for (const item of mod.lessons) await call(buyer, `/lessons/${item.id}/complete`, { completed: true });
+  assert.deepEqual((await certificate()).data.tasksLeft, ['pass 5 more module quizzes', 'hand in your final project']);
+  const answer = (mod, right) => call(buyer, `/lessons/${mod.quiz.id}/quiz`, { answers: mod.quiz.questions.map((q) => (right ? q.correctIndex : (q.correctIndex + 1) % 4)) });
+  await answer(course.modules[0], false);
+  for (const mod of course.modules) assert.equal((await answer(mod, true)).data.passed, true);
+  await answer(course.modules[0], false); // a later failure does not cancel a pass
+  assert.equal((await call(buyer, project, { task: 'Too short' })).status, 400);
+  assert.equal((await call(other, project, { task: 'x'.repeat(250) })).status, 402);
+  assert.deepEqual((await certificate()).data.tasksLeft, ['hand in your final project']);
+  assert.equal((await call(buyer, project, { task: 'My first shop plan. '.repeat(12) })).status, 200);
+  const issued = await certificate();
+  assert.equal(issued.data.certificate.recipientName, 'Ada');
+  assert.equal((await certificate()).data.certificate.id, issued.data.certificate.id);
 });
 
 test('the classroom has its steps, guide and privacy notice', () => {

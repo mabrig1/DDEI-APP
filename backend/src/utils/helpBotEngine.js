@@ -1,3 +1,4 @@
+const { COMMISSION_TERMS } = require('./affiliates');
 const { promoPriceNGN, IN_PERSON } = require('../data/promoCourses/promo');
 const GREETING = /\b(hi|hello|hey|good morning|good afternoon|good evening)\b/i;
 const WHAT_IS = /\b(what is|what's|explain|about this|what does .*do|what do you do)\b/i;
@@ -110,8 +111,8 @@ function buildHelpReply(message, history = []) {
 
   if (AFFILIATE_Q.test(text)) {
     return (
-      'Graduates, students and others aged 18 or over can apply to be a DDEI affiliate at ddei.online/affiliates. It is free. Once approved, you earn 15% commission on confirmed sales of DDEI courses and HostRx online shops from your links, ' +
-      'or 20% in the month after one with 10 or more sales. It is commission only, not a salaried job, and earnings are not guaranteed. ' +
+      `Graduates, students and others aged 18 or over can apply to be a DDEI affiliate at ddei.online/affiliates. It is free. Once approved, you earn ${COMMISSION_TERMS.standardRatePercent}% commission on confirmed sales of DDEI courses and HostRx online shops from your links. ` +
+      'You can work from anywhere with a phone. It is commission only, not a salaried job, and earnings are not guaranteed. ' +
       'Approved affiliates can also be chosen as HostRx field marketers, who earn a ₦50,000 salary on top of commission in each month they close 4 or more shop sales.'
     );
   }
