@@ -19,7 +19,7 @@ BEATS = ({"kick": (0, 4, 8, 12), "rim": (3, 6, 11, 14), "clap": ()}, {"kick": (0
 SCENES = {"hook": (0.35, 1.2, 0.0), "find": (1.0, 1.0, 1.0), "course": (0.8, 1.0, 0.8), "teach": (0.75, 1.0, 0.7),
           "answer": (0.9, 0.7, 0.4), "best": (1.0, 1.0, 1.0), "close": (1.0, 1.0, 1.0)}
 UNDER_VOICE, ALONE = -14, -6  # music, in decibels compared with the voice
-OWN_UNDER_VOICE, OWN_ALONE = -20, -13  # your own music, compared with the voice
+OWN_UNDER_VOICE, OWN_ALONE = -14, -8  # your own music, compared with the voice
 
 
 def _time(seconds):

@@ -250,7 +250,7 @@ def test_own_music_is_cut_out_evened_and_stays_low(settings, tmp_path):
     line = show["lines"][6]
     part = slice(int(line["start"] * second), int(line["end"] * second))
     ratio = 20 * np.log10(np.sqrt(np.mean(bed[part] ** 2)) / np.sqrt(np.mean(alone[part] ** 2)))
-    assert -25 < ratio < -15
+    assert -19 < ratio < -9
 
 
 def test_every_first_lesson_has_a_hook_that_fits(settings):
