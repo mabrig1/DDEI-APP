@@ -308,7 +308,7 @@
         caption.innerHTML = s.caption < 0 ? '' : this.show.captions[s.caption].words.map(([word]) => `<span>${bare(esc(word))}</span>`).join(' ');
         // As big as the screen allows.
         caption.style.fontSize = '';
-        const room = window.innerWidth * (this.show.format === 'tall' ? 0.9 : 0.72);
+        const room = window.innerWidth * (this.show.format === 'tall' ? 0.9 : 0.66);
         if (caption.offsetWidth > room) caption.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(caption).fontSize) * room / caption.offsetWidth)}px`;
       }
       const colour = COLOURS[Math.max(0, s.caption) % COLOURS.length];

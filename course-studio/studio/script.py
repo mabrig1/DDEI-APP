@@ -90,7 +90,7 @@ def write(course, lesson, presented_by="", promo=False):
         for s, text in enumerate(paragraph):
             lines.append({"scene": "teach", "text": text, "mark": f"point{p}", "order": s * 10 + p})
 
-    say("answer", "Back to our question.", mark="choices")
+    say("answer", "Now, let us go back to our question.", mark="choices")
     for index, choice in enumerate(puzzle["choices"]):
         lines.append({"scene": "answer", "text": _end(f"{'ABCDEF'[index]}: {choice}"), "mark": f"choice{index}"})
     say("answer", "You have three seconds. Choose now!", mark="think")
