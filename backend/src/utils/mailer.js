@@ -1,4 +1,5 @@
 const axios = require('axios');
+const { promoIsActive, promoPriceNGN } = require('../data/promoCourses/promo');
 
 async function sendApplicationNotification(application) {
   if (!process.env.RESEND_API_KEY || !process.env.ADMIN_NOTIFY_EMAIL) return;
@@ -192,7 +193,10 @@ function learnerOnboardingMessage(user, application) {
     (user.purchasedCourses || []).length > 0;
   const nextStep = hasAccess
     ? 'Sign in to your existing account to review your available courses and access. You do not need to pay again for training already covered by your account.'
-    : 'Sign in to your account and choose a training plan to unlock standard training. Monthly: ₦2,000. Yearly: ₦24,000. Review the current fees and pay securely through Paystack at https://ddei.online/#premium. Payment is optional until you decide to enroll.';
+    : [
+      `Choose how you want to learn:\n- One 2027 course: ₦${promoPriceNGN().toLocaleString('en-NG')} online${promoIsActive() ? ' until 31 January 2027' : ''}. See them at https://ddei.online/#master-2027\n- Premium, for our standard courses: ₦2,000 a month or ₦24,000 a year. See it at https://ddei.online/#premium. The 2027 courses are bought separately.`,
+      'You can try a short lesson free at https://ddei.online/#demo. Pay only through Paystack on our website, and only when you decide to enrol.',
+    ].join('\n\n');
   const subject = application ? 'Application received — your next step at Destiny Skills Bridge' : 'Welcome to Destiny Skills Bridge — start your learning journey';
   const text = [
     'Hello ' + name + ',',

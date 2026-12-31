@@ -13,7 +13,7 @@ function fixture(env = {}, fail = false) {
     if (fail) throw new Error('fixture unavailable');
     return { data: { id: 'fixture' } };
   }};
-  vm.runInNewContext(source, { module, require: () => axios, process: { env }, console: { warn() {}, error() {} } });
+  vm.runInNewContext(source, { module, require: (id) => (id === 'axios' ? axios : require(path.join(__dirname, '../src/utils', id))), process: { env }, console: { warn() {}, error() {} } });
   return { mailer: module.exports, posts };
 }
 const user = { _id: 'u1', email: 'learner@example.com', name: '<Learner>', track: 'Web Development' };
@@ -25,6 +25,13 @@ test('payment instructions are offered only where access is not already present'
     assert.doesNotMatch(mailer.learnerOnboardingMessage({ ...user, ...access }).text, /₦2,000/);
   }
   assert.match(mailer.learnerOnboardingMessage({ ...user, isPremium: true, premiumExpiresAt: '2000-01-01' }).text, /₦2,000/);
+});
+test('the welcome email offers the 2027 courses at the price of the day', () => {
+  const { text } = fixture().mailer.learnerOnboardingMessage(user);
+  const { promoIsActive, promoPriceNGN } = require('../src/data/promoCourses/promo');
+  assert.ok(text.includes(`One 2027 course: ₦${promoPriceNGN().toLocaleString('en-NG')} online`));
+  assert.equal(text.includes('until 31 January 2027'), promoIsActive());
+  assert.match(text, /The 2027 courses are bought separately/);
 });
 test('application goes to account email and uses a stable idempotency key', async () => {
   const { mailer, posts } = fixture(env);
