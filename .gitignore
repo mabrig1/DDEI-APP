@@ -3,3 +3,10 @@ node_modules/
 .DS_Store
 npm-debug.log*
 frontend/dist/
+
+# Course Studio: videos, voice recordings, settings and YouTube sign-in stay on the computer
+course-studio/data/
+course-studio/settings.env
+course-studio/.venv/
+__pycache__/
+.pytest_cache/

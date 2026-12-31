@@ -1,0 +1,18 @@
+# Keeps the studio running on a Linux server, also after a restart.
+# Change the user and the two paths, then:
+#   sudo cp course-studio.service /etc/systemd/system/
+#   sudo systemctl enable --now course-studio
+[Unit]
+Description=DDEI Course Studio
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=studio
+WorkingDirectory=/home/studio/ddei-app/course-studio
+ExecStart=/home/studio/ddei-app/course-studio/start.sh
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

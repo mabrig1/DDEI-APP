@@ -1,9 +1,10 @@
-// Turns the plain-text lessons in part1.js … part7.js into catalogue courses.
+// Turns the plain-text lessons in part1.js … part12.js into catalogue courses.
 //
 //   # id | CERT | Title | Category | skillId,skillId     starts a course
 //   > description
 //   ## Module title        ### Lesson title
 //   plain line = paragraph     * = key takeaway     ! = practical task
+//   $ Worksheet title | heading | heading      a sheet to fill in (optional)
 //   ? question   + correct answer   - wrong answer   = explanation
 //   @ Capstone title, followed by its brief and * deliverables
 //
@@ -16,7 +17,8 @@ const { WORKSHOPS } = require('./workshops');
 
 const SOURCES = [
   require('./part1'), require('./part2'), require('./part3'), require('./part4'), require('./part5'),
-  require('./part6'), require('./part7'),
+  require('./part6'), require('./part7'), require('./part8'), require('./part9'), require('./part10'),
+  require('./part11'), require('./part12'),
 ];
 
 const MODULES_PER_COURSE = 5;
@@ -77,6 +79,7 @@ function parseCourses(source) {
         id: `${mod.id}-l${mod.lessons.length + 1}`, title: text, content: [], keyTakeaways: [],
         decision: DECISIONS.get(`${course.id}/${text}`) || null,
         workshop: WORKSHOPS.get(`${course.id}/${text}`) || null,
+        worksheet: null,
       };
       mod.lessons.push(lesson);
     } else if (mark === '@') {
@@ -89,6 +92,9 @@ function parseCourses(source) {
       (course.capstone ? course.capstone.deliverables : lesson.keyTakeaways).push(text);
     } else if (mark === '!') {
       lesson.content.push(`<strong>Your task:</strong> ${text}`);
+    } else if (mark === '$') {
+      const [title, ...fields] = text.split('|').map((part) => part.trim());
+      lesson.worksheet = { title, fields };
     } else if (mark === '?') {
       question = { id: `${mod.quiz.id}-q${mod.quiz.questions.length + 1}`, question: text, answers: [], explanation: '' };
       mod.quiz.questions.push(question);
@@ -130,6 +136,7 @@ function courseProblems(course) {
         && choices.filter((choice) => choice.best).length === 1, `${lesson.title} needs a decision with three explained choices and one best answer`);
       const { steps = [], example = '', mistakes = [] } = lesson.workshop || {};
       expect(steps.length === 4 && mistakes.length === 2 && example.length > 300, `${lesson.title} needs four steps, a worked example and two mistakes`);
+      expect(!lesson.worksheet || (lesson.worksheet.title && lesson.worksheet.fields.length >= 4 && lesson.worksheet.fields.every(Boolean)), `${lesson.title} needs a worksheet title and at least four headings`);
     });
     expect(mod.quiz.questions.length === QUESTIONS_PER_MODULE, `${mod.title} has ${mod.quiz.questions.length} questions`);
     mod.quiz.questions.forEach((q) => {

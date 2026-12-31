@@ -60,6 +60,8 @@ ddei-app/
   `AGENTOS_SECRET` here and `DDEI_AGENTOS_SECRET` there; it is closed until then. Bank details, emails and payouts never
   leave the DDEI admin
 - **Impact reporting** — confirmed jobs, contracts and traineeships are reported separately from commission-based affiliates
+- **Course Studio** — records and narrates promo tutorials and short promos of the courses around the clock, for YouTube, Shorts, Reels
+  and TikTok. It runs on your own computer; see [course-studio](course-studio/README.md)
 - **Payments** — Paystack integration for Premium subscriptions (monthly/yearly)
 - **Premium features** — AI-powered Portfolio Builder and AI Advisor
 - **Download backup** — Admin → Overview saves every record except sign-in secrets as one compressed file. Put missing

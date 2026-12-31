@@ -55,6 +55,7 @@ function courseSummary(course) {
     estimatedHours: course.estimatedHours,
     moduleCount: course.modules.length,
     lessonCount,
+    worksheetCount: course.modules.flatMap((mod) => mod.lessons).filter((lesson) => lesson.worksheet).length,
     isCertified: course.isCertified || false,
     price: course.price || null,
     earlyBirdPrice: course.earlyBirdPrice || null,

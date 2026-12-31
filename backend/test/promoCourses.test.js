@@ -9,8 +9,8 @@ const { PLANS } = require('../src/controllers/paymentController');
 const { listCourses, getCourse } = require('../src/controllers/courseController');
 const { entitlementForPlan } = require('../src/utils/paymentEntitlements');
 
-test('the 2027 collection has twenty complete courses with unique ids', () => {
-  assert.equal(PROMO_COURSES.length, 20);
+test('the 2027 collection has thirty complete courses with unique ids', () => {
+  assert.equal(PROMO_COURSES.length, 30);
   assert.equal(new Set(COURSES.map((c) => c.id)).size, COURSES.length);
   const codes = COURSES.map((c) => c.certCode).filter(Boolean);
   assert.equal(new Set(codes).size, codes.length, 'certificate codes must not clash');
@@ -36,6 +36,21 @@ test('every lesson shows how to do its task, with a worked example', () => {
       .map((lesson) => [...lesson.content, lesson.workshop.example, ...lesson.workshop.steps, ...lesson.workshop.mistakes].join(' ').split(/\s+/).length);
     assert.ok(Math.min(...words) >= 330, `${course.id} has a lesson of ${Math.min(...words)} words`);
   });
+});
+
+test('the hidden-skills courses have 12 hours of work and a worksheet for every task', () => {
+  const courses = PROMO_COURSES.slice(20);
+  assert.equal(courses.length, 10);
+  courses.forEach((course) => {
+    assert.equal(course.estimatedHours, 12);
+    const sheets = course.modules.flatMap((mod) => mod.lessons).map((lesson) => lesson.worksheet);
+    assert.ok(sheets.every((sheet) => sheet && sheet.fields.length === 6), course.id);
+    // The headings must leave room for answers in the 3,000 characters of a task.
+    assert.ok(sheets.every((sheet) => sheet.fields.join('').length < 700), course.id);
+  });
+  let body;
+  listCourses({}, { setHeader() {}, json: (data) => { body = data; } });
+  assert.equal(body.courses.find((c) => c.id === courses[0].id).worksheetCount, 10);
 });
 
 test('quiz answers are not given away by position or length', () => {
@@ -64,9 +79,9 @@ test('checkout, the course list and the date agree on the price', (t) => {
     assert.equal(plan.amountNGN, 10000);
     assert.deepEqual(entitlementForPlan(course.purchasePlan, PLANS), { type: 'course', courseId: course.id });
   });
-  assert.equal(Object.keys(PROMO_PLANS).length, 20);
+  assert.equal(Object.keys(PROMO_PLANS).length, 30);
   let courses = list();
-  assert.equal(courses.length, 20);
+  assert.equal(courses.length, 30);
   courses.forEach((c) => {
     assert.deepEqual([c.price, c.earlyBirdPrice, c.priceAfterPromo, c.paidOnly], [10000, null, 15000, true]);
     assert.equal(c.outline.length, 5);
