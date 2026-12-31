@@ -165,7 +165,7 @@ def record(settings, show, work, progress=lambda share: None):
             runs = _split(changes, settings.workers)
             others = [pool.submit(render, n, run, changes) for n, run in enumerate(runs[1:], 1)]
             first = render(0, runs[0], changes, page)
-            if show["format"] == "wide":
+            if show["format"] == "wide" or show["photo"]:
                 page.evaluate("window.ddeiStage.thumbnail()")
             else:
                 page.evaluate("(t) => window.ddeiStage.draw(t)", show["poster"])

@@ -10,6 +10,8 @@ You get, for each video: `video.mp4` with big word-by-word captions, background 
 
 **Titles and thumbnails:** the first lesson of each course has a title and two short thumbnail lines written for it in `studio/hooks.json`. Edit them there, or add more by lesson. Other lessons use their quiz question or their own title.
 
+**Photo covers:** put a photo in `studio/covers/`, named after the video, such as `ecommerce-and-dropshipping-m1-l1-wide.jpg` or `…-tall.jpg`. It becomes the cover, and the video opens on it, because TikTok and Shorts use the first frame as the cover. In a wide photo, keep the face on the right half. In a tall one, keep the face in the middle. Only use photos of people who agreed, or invented people. Without a photo, the course picture is used.
+
 ![A thumbnail: 1,500 visitors, only 8 orders?](examples/thumbnail-ecommerce.jpg)
 
 **Your own music:** put sound files (mp3, m4a, wav) in `data/music`. The app cuts out the songs, skips the silence, evens out loud and quiet parts and keeps the music low under your voice. Each course always uses the same song. This folder stays on your computer and is not part of the repository. Only use music that you have the right to publish, because YouTube and TikTok check for songs that belong to other people.

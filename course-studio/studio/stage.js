@@ -119,7 +119,21 @@
     .thumb .hot { color: #14103d; background: #ffd21f; padding: 4px 24px 8px; border-radius: 14px; rotate: -3deg; text-shadow: none; box-shadow: 0 10px 0 #0007; }
     .thumb .link { font-size: 30px; padding: 12px 24px; margin-top: 14px; background: #fff; color: #14103d; white-space: nowrap; }
     .thumb .face { position: absolute; right: 26px; top: 20px; font-size: 150px; line-height: 1.15; rotate: 8deg; filter: drop-shadow(0 8px 10px #0009); }
-    .thumb .big { position: absolute; right: 50px; top: 50%; translate: 0 -50%; font-size: 400px; line-height: 1.2; filter: drop-shadow(0 18px 24px #000a); }`;
+    .thumb .big { position: absolute; right: 50px; top: 50%; translate: 0 -50%; font-size: 400px; line-height: 1.2; filter: drop-shadow(0 18px 24px #000a); }
+    /* A cover with its own photo: a face that fills the picture, and the words beside it (wide) or above it (tall). */
+    .photo { z-index: 5; overflow: hidden; background: #1c0a38; }
+    .photo img { inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.12) contrast(1.05); }
+    .photo b { position: absolute; inset: 0; background: linear-gradient(90deg, #14062ef2 0, #14062ecc 34%, transparent 56%); }
+    .photo .text { left: 36px; gap: 10px; }
+    .photo h1 { line-height: 1.06; -webkit-text-stroke: .09em #0b0218; paint-order: stroke fill; text-shadow: 0 .05em 0 #0b0218; }
+    .photo .hot { color: #fff; background: #f3123f; padding: 6px 22px 10px; margin-top: 12px; border: 5px solid #fff; -webkit-text-stroke: 0; box-shadow: 0 10px 0 #0b0218aa; }
+    .photo .link { font-size: 30px; }
+    .tall .photo { padding: 0; }
+    .tall .photo img { top: 92px; }
+    .tall .photo b { background: linear-gradient(180deg, #1c0a38 92px, #1c0a38cc 150px, transparent 290px); }
+    .tall .photo .text { left: 16px; right: 16px; top: 104px; bottom: auto; align-items: center; gap: 4px; }
+    .tall .photo .hot { padding: 2px 14px 5px; margin-top: 2px; border-width: 3px; }
+    .tall .photo .link { display: none; }`;
 
   // Where the person starts in each course picture (0 = left edge, 1 = right edge). The
   // thumbnail crops there, which also hides the title that is part of the picture.
@@ -127,6 +141,7 @@
     'data-analytics-and-research': 0.655, 'digital-marketing-and-advertising': 0.55, 'graphic-design-and-branding': 0.67, 'online-teaching-and-course-creation': 0.6, 'seo-and-ai-search': 0.66,
     'social-media-management': 0.64, 'virtual-assistance': 0.655, 'youtube-channel-business': 0.6 };
   const WIDE = 580;
+  const OPENER = 1.5; // seconds that the photo cover stays on screen
   const crop = (id) => {
     const face = FACE[id] ?? 0.58, wide = Math.max(1400, 590 / (1 - face)), high = wide * 9 / 16;
     return `width:${wide}px;left:${690 - face * wide}px;top:${(720 - high) * 0.45}px`;
@@ -163,7 +178,8 @@
             return reveal(mark(`choice${i}`) ?? 0, row('ABCDEF'[i]) + (i === puzzle.best ? `<div class="good" data-best>${row('✓')}</div>` : ''), 'li', `panel${i === puzzle.best ? '' : ' other'}`); }).join('')}</ol></section>
         <section class="board close" data-board="close"><div class="side">${cover || `<p class="where">Destiny Skills Bridge</p><h2>${esc(course.short)}</h2>`}</div>
           <div class="text">${cover ? `<h2>${esc(course.short)}</h2>` : ''}<ul>${show.gains.map((text, i) => reveal(starts.close + 0.5 + i * 1.4, esc(text), 'li')).join('')}</ul>${reveal(mark('link'), 'ddei.online', 'div', 'link')}${show.presentedBy ? reveal(mark('credit'), `Presented by ${esc(show.presentedBy)}`, 'p', 'where') : ''}</div></section>
-        <section class="board thumb" data-board="thumb">${cover ? `<img src="${esc(course.cover)}" alt="" style="${crop(course.id)}">` : `<div class="big">${show.hook.emoji}</div>`}<i></i><u></u><div class="text"><h1 data-wide="${WIDE}">${esc(show.hook.top)}</h1>${show.hook.bottom ? `<h1 class="hot" data-wide="${WIDE}">${esc(show.hook.bottom)}</h1>` : ''}<div class="link">${esc(course.short)}</div></div>${cover ? `<div class="face">${show.hook.emoji}</div>` : ''}</section>
+        ${show.photo ? `<section class="board thumb photo" data-board="thumb"><img src="${show.photo}" alt=""><b></b><div class="text">${(format === 'tall' ? [show.hook.top] : show.hook.top.split(' ').length === 2 ? show.hook.top.split(' ') : [show.hook.top]).map((words) => `<h1 data-wide="${format === 'tall' ? 396 : 560}">${esc(words)}</h1>`).join('')}${show.hook.bottom ? `<h1 class="hot" data-wide="${format === 'tall' ? 366 : 540}">${esc(show.hook.bottom)}</h1>` : ''}<div class="link">ddei.online</div></div></section>`
+          : `<section class="board thumb" data-board="thumb">${cover ? `<img src="${esc(course.cover)}" alt="" style="${crop(course.id)}">` : `<div class="big">${show.hook.emoji}</div>`}<i></i><u></u><div class="text"><h1 data-wide="${WIDE}">${esc(show.hook.top)}</h1>${show.hook.bottom ? `<h1 class="hot" data-wide="${WIDE}">${esc(show.hook.bottom)}</h1>` : ''}<div class="link">${esc(course.short)}</div></div>${cover ? `<div class="face">${show.hook.emoji}</div>` : ''}</section>`}
         <canvas></canvas><div class="sticker"></div><div class="swipe"><p></p></div>
         <div class="headline"><p data-fit="100">${show.promo ? lit(lesson.title) : `${esc(show.hook.top)} <em>${esc(show.hook.bottom)}</em>`}</p></div><div class="bar"></div><div class="count"></div><div class="caption"></div></div>`;
       document.body.append(host);
@@ -175,6 +191,7 @@
       this.parts.canvas.width = window.innerWidth * 1.5;
       this.parts.canvas.height = window.innerHeight * 1.5;
       this.boards = [...shadow.querySelectorAll('.board')].map((el) => ({ el, name: el.dataset.board, reveals: [...el.querySelectorAll('[data-at]')].map((item) => ({ el: item, at: Number(item.dataset.at) })) }));
+      this.opener = $('.photo');
       this.good = $('[data-best]');
       this.others = [...shadow.querySelectorAll('.choices .other')];
 
@@ -261,7 +278,9 @@
         tick: count < 0 ? 0 : round(part(t, show.countdown[count], 0.8)),
         party: party === undefined ? -1 : round(t - party),
         live: board === 'teach' ? this.boards.find((b) => b.name === 'teach').reveals.findLastIndex((r) => t >= r.at) : -1,
-        punch: round(part(t, 0, 0.5)),
+        // TikTok and Shorts show the first frame as the cover, so a video with its own photo opens on it.
+        cover: show.photo ? round(part(t, OPENER, 0.35)) : 1,
+        punch: round(part(t, show.photo ? OPENER : 0, 0.5)),
         board,
         scroll: live ? round(mix(0, plan.scroll, easeInOut(part(t, at.find + 0.5, at.open - at.find - 1.1))) * devicePixelRatio, 0) / devicePixelRatio : null,
         open,
@@ -325,6 +344,11 @@
         this.good.style.opacity = Math.min(1, s.best * 4);
         if (s.board === 'answer' && s.best) this.good.parentElement.style.transform = `scale(${1 + 0.07 * Math.sin(Math.PI * s.best)})`;
       }
+      if (this.opener) {
+        this.opener.style.visibility = s.cover < 1 ? 'visible' : 'hidden';
+        this.opener.style.transform = `translateY(${round(s.cover ** 2 * -101, 2)}%)`;
+        this.opener.firstElementChild.style.transform = `scale(${round(1 + 0.05 * clamp(s.beat / OPENER), 4)})`;
+      }
       this.points.forEach((el, i) => el.classList.toggle('live', i === s.live));
       this.decorate(s);
       if (s.board === 'answer') this.others.forEach((el) => { el.style.filter = `opacity(${1 - s.best * 0.55})`; });
@@ -385,6 +409,7 @@
       for (const board of this.boards) board.el.style.visibility = board.name === 'thumb' ? 'visible' : 'hidden';
       for (const name of ['caption', 'count', 'sticker', 'bar', 'swipe', 'canvas']) this.parts[name].style.visibility = 'hidden';
       this.parts.cursor.style.opacity = this.parts.ring.style.opacity = 0;
+      if (this.opener) this.opener.style.transform = this.opener.firstElementChild.style.transform = 'none';
     },
   };
   window.ddeiStage = stage;

@@ -1,4 +1,5 @@
 """Makes one finished video: narration, recording, captions and the text for YouTube."""
+import base64
 import json
 import re
 import shutil
@@ -11,6 +12,7 @@ from .catalog import COLLECTION_2027, short_title
 CHAPTERS = {"hook": "The question", "find": "Finding the course", "course": "What the course covers",
             "teach": "The lesson", "answer": "The answer", "close": "Where to continue"}
 
+COVERS = Path(__file__).parent / "covers"  # a photo for the cover: <video id>.jpg
 HOOKS = json.loads((Path(__file__).parent / "hooks.json").read_text(encoding="utf-8"))
 
 NARRATION = "The narration is an AI copy of the presenter's own voice, made with their permission."
@@ -104,7 +106,9 @@ def build_show(episode, timed, duration, presented_by=""):
     at, swipes, countdown = _times(timed, is_2027)
     gains = (["A worked example in every lesson", "Step-by-step instructions and a task", "An AI guide that gives you feedback", "A final project and a certificate"] if is_2027
              else [f"{course['lessonCount']} lessons at your own pace", "A quiz in every module", *(["A certificate"] if course["certified"] else [])])
+    photo = COVERS / f"{episode.id}.jpg"
     return {
+        "photo": f"data:image/jpeg;base64,{base64.b64encode(photo.read_bytes()).decode()}" if photo.exists() else None,
         "at": at, "swipes": swipes, "countdown": countdown, "gains": gains,
         "format": episode.format, "duration": duration, "lines": [{k: v for k, v in line.items() if k != "beats"} for line in timed],
         "captions": voice.captions(timed, 22 if episode.format == "wide" else 14),

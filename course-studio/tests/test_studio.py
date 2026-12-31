@@ -263,3 +263,13 @@ def test_every_first_lesson_has_a_hook_that_fits(settings):
     assert all(episode.lesson["id"] in produce.HOOKS for episode in first.values())
     for words in produce.HOOKS.values():
         assert len(words["title"]) <= 70 and max(len(words["top"]), len(words["bottom"])) <= 17
+
+
+def test_a_photo_becomes_the_cover(settings):
+    episodes = {episode.id: episode for episode in catalog.episodes(settings)}
+    names = {path.stem for path in produce.COVERS.glob("*.jpg")}
+    assert names and names <= episodes.keys()  # a misspelt name would never be used
+    for name in ("ecommerce-and-dropshipping-m1-l1-wide", "scam-and-deepfake-protection-m1-l1-wide"):
+        episode = episodes[name]
+        timed, audio = voice.narrate(script.write(episode.course, episode.lesson), quiet_voice, 90)
+        assert bool(produce.build_show(episode, timed, len(audio) / voice.RATE)["photo"]) == (name in names)
