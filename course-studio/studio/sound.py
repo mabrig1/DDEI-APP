@@ -19,6 +19,7 @@ BEATS = ({"kick": (0, 4, 8, 12), "rim": (3, 6, 11, 14), "clap": ()}, {"kick": (0
 SCENES = {"hook": (0.35, 1.2, 0.0), "find": (1.0, 1.0, 1.0), "course": (0.8, 1.0, 0.8), "teach": (0.75, 1.0, 0.7),
           "answer": (0.9, 0.7, 0.4), "best": (1.0, 1.0, 1.0), "close": (1.0, 1.0, 1.0)}
 UNDER_VOICE, ALONE = -14, -6  # music, in decibels compared with the voice
+OWN_UNDER_VOICE, OWN_ALONE = -20, -13  # your own music, compared with the voice
 
 
 def _time(seconds):
@@ -199,8 +200,19 @@ def _curve(points, count):
     return np.interp(np.arange(count) / RATE, seconds, values)
 
 
-def mix(voice, rate, show, music=1.0, effects=1.0):
-    """The voice with music under it and effects on top: stereo, at 48 kHz."""
+def _own(tune, count, show):
+    """Your own music at one low, steady level, a little higher only while the viewer thinks."""
+    points = [(0, OWN_UNDER_VOICE)]
+    if show["countdown"]:
+        points += [(show["countdown"][0], OWN_ALONE), (show["countdown"][-1] + 0.9, OWN_UNDER_VOICE)]
+    level = 10 ** (_curve(points, count) / 20)
+    seconds = np.arange(count) / RATE
+    level *= np.clip(seconds / 1.0, 0, 1) * np.clip((show["duration"] - seconds) / 2.0, 0, 1)
+    return tune[np.arange(count) % len(tune)] * level[:, None]
+
+
+def mix(voice, rate, show, music=1.0, effects=1.0, tune=None):
+    """The voice with music under it and effects on top: stereo, at 48 kHz. `tune` is your own music, ready to play."""
     count = int(len(voice) * RATE / rate)
     spectrum = np.fft.rfft(voice)
     full = np.zeros(count // 2 + 1, dtype=complex)
@@ -209,7 +221,9 @@ def mix(voice, rate, show, music=1.0, effects=1.0):
     loud = np.sqrt(np.mean(np.concatenate([voice[int(l["start"] * rate):int(l["end"] * rate)] for l in show["lines"]]) ** 2))
     out = np.stack([speech, speech], 1)
 
-    if music:
+    if music and tune is not None:
+        out += _own(tune, count, show) * (loud * music)
+    elif music:
         at, seed = show["at"], sum(map(ord, show["course"]["id"]))
         layers = _loop(seed)
         size = len(layers[0])
@@ -233,7 +247,7 @@ def mix(voice, rate, show, music=1.0, effects=1.0):
             start = int(second * RATE)
             sound = sound if sound.ndim == 2 else np.stack([sound, sound], 1)
             part = sound[:max(0, count - start)]
-            out[start:start + len(part)] += part / np.abs(sound).max() * strength * loud * 4 * effects
+            out[start:start + len(part)] += part / np.abs(sound).max() * strength * loud * 3.2 * effects
     return out / max(1, np.abs(out).max() / 0.98)
 
 

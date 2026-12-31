@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from studio import catalog, config, produce, script, sound, voice, web, youtube  # noqa: E402
+from studio import catalog, config, music, produce, script, sound, voice, web, youtube  # noqa: E402
 from studio.recorder import CourseChanged, SiteUnavailable  # noqa: E402
 from studio.runner import MAX_ATTEMPTS, Runner  # noqa: E402
 
@@ -227,3 +227,39 @@ def test_other_websites_cannot_use_the_panel(settings):
     assert client.post("/api/pause", json={"paused": True}, base_url="http://localhost:8027").status_code == 403
     for path in ("/files/../studio.db/video.mp4", "/files/x/video.mp4", "/files/x/details.json"):
         assert client.get(path, base_url="http://localhost:8027").status_code == 404
+
+
+def test_own_music_is_cut_out_evened_and_stays_low(settings, tmp_path):
+    rng, second = np.random.default_rng(1), sound.RATE
+    def song(length):
+        beat = 0.05 + 0.4 * (np.arange(length * second) // (5 * second) % 2)  # jumps between quiet and loud
+        return (np.stack([np.sin(np.arange(length * second) * 0.03)] * 2, 1) + 0.3 * rng.normal(size=(length * second, 2))) * beat[:, None]
+    recording = np.concatenate([song(45), np.zeros((5 * second, 2)), song(50), np.zeros((4 * second, 2)), song(10)]).astype("f4")
+    found = music.songs(recording)
+    assert [round((b - a) / second) for a, b in found] == [45, 50]  # the short one is left out
+    calm = music.calm(recording[found[0][0]:found[0][1]])
+    levels = 20 * np.log10(music._levels(calm, second))
+    assert levels.max() - levels.min() < 8 and abs(np.sqrt(np.mean(calm ** 2)) - 1) < 0.01
+
+    assert music.choose(tmp_path / "none", "any") is None
+    episode = catalog.episodes(settings)[0]
+    timed, audio = voice.narrate(script.write(episode.course, episode.lesson), lambda text: np.random.default_rng(1).normal(0, 0.1, int(voice.RATE * len(text) / 16)).astype("f4"), 120)
+    show = produce.build_show(episode, timed, len(audio) / voice.RATE)
+    alone = sound.mix(audio, voice.RATE, show, 0, 0)
+    bed = sound.mix(audio, voice.RATE, show, 1, 0, calm) - alone
+    line = show["lines"][6]
+    part = slice(int(line["start"] * second), int(line["end"] * second))
+    ratio = 20 * np.log10(np.sqrt(np.mean(bed[part] ** 2)) / np.sqrt(np.mean(alone[part] ** 2)))
+    assert -25 < ratio < -15
+
+
+def test_every_first_lesson_has_a_hook_that_fits(settings):
+    first = {}
+    for episode in catalog.episodes(settings):
+        if not episode.promo:
+            first.setdefault(episode.course["id"], episode)
+        words = produce.hook(episode)
+        assert words["title"] and words["top"]
+    assert all(episode.lesson["id"] in produce.HOOKS for episode in first.values())
+    for words in produce.HOOKS.values():
+        assert len(words["title"]) <= 70 and max(len(words["top"]), len(words["bottom"])) <= 17

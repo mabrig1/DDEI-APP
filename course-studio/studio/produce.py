@@ -5,11 +5,13 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from . import recorder, script, sound, voice
+from . import music, recorder, script, sound, voice
 from .catalog import COLLECTION_2027, short_title
 
 CHAPTERS = {"hook": "The question", "find": "Finding the course", "course": "What the course covers",
             "teach": "The lesson", "answer": "The answer", "close": "Where to continue"}
+
+HOOKS = json.loads((Path(__file__).parent / "hooks.json").read_text(encoding="utf-8"))
 
 NARRATION = "The narration is an AI copy of the presenter's own voice, made with their permission."
 STANDARD = "The narration uses a computer-generated voice."
@@ -17,6 +19,17 @@ STANDARD = "The narration uses a computer-generated voice."
 
 def _clip(text, limit):
     return text if len(text) <= limit else text[:limit - 1].rsplit(" ", 1)[0].rstrip(",;:—- ") + "…"
+
+
+def hook(episode):
+    """The words that make people stop: a title, and two short lines for the thumbnail."""
+    lesson = episode.lesson
+    if lesson["id"] in HOOKS:
+        return HOOKS[lesson["id"]]
+    words, question = lesson["title"].split(), lesson["challenge"]["question"]
+    half = max(1, (len(words) + 1) // 2)
+    title = question if len(question) <= 70 else f"{lesson['title']} | {short_title(episode.course)}"
+    return {"title": title, "top": " ".join(words[:half]), "bottom": " ".join(words[half:]), "emoji": "💡"}
 
 
 def _chapters(timed):
@@ -36,7 +49,7 @@ def _chapters(timed):
 def youtube_text(episode, timed, site_url, settings):
     course, lesson = episode.course, episode.lesson
     name = short_title(course)
-    title = course["title"] if episode.promo else f"{lesson['title']} | {name}"
+    title = course["title"] if episode.promo else hook(episode)["title"]
     if len(title) > 100:
         title = _clip(name if episode.promo else lesson["title"], 100)
     path = f"/course/{course['id']}" if course["collection"] == COLLECTION_2027 else f"/?course={course['id']}"
@@ -96,7 +109,7 @@ def build_show(episode, timed, duration, presented_by=""):
         "format": episode.format, "duration": duration, "lines": [{k: v for k, v in line.items() if k != "beats"} for line in timed],
         "captions": voice.captions(timed, 22 if episode.format == "wide" else 14),
         "poster": next(line["start"] for line in timed if line.get("mark") == "question") + 0.6,
-        "lesson": {**episode.lesson, "title": short_title(course)} if episode.promo else episode.lesson, "presentedBy": presented_by,
+        "lesson": {**episode.lesson, "title": short_title(course)} if episode.promo else episode.lesson, "presentedBy": presented_by, "hook": hook(episode), "promo": episode.promo,
         "course": {**{k: v for k, v in course.items() if k != "lessons"}, "short": short_title(course), "is2027": is_2027,
                    "cover": f"/course-covers/{course['id']}.webp" if is_2027 else None},
     }
@@ -115,7 +128,7 @@ def produce(settings, episode, speak, progress=lambda step, share: None):
     # Work beside the final folder and move it at the end, so a folder that exists is always complete.
     work = Path(tempfile.mkdtemp(prefix=".making-", dir=settings.videos_dir))
     try:
-        sound.save(sound.mix(audio, voice.RATE, show, settings.music, settings.effects), work / "sound.wav")
+        sound.save(sound.mix(audio, voice.RATE, show, settings.music, settings.effects, music.choose(settings.music_dir, course["id"])), work / "sound.wav")
         progress("Recording the screen", 0)
         parts = recorder.record(settings, show, work, lambda share: progress("Recording the screen", share))
         progress("Joining picture and sound", 1)

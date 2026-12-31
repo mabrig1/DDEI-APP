@@ -51,6 +51,11 @@ class Settings:
     def videos_dir(self):
         return self.data_dir / "videos"
 
+    @property
+    def music_dir(self):
+        """Your own background music. Empty: the app plays tunes that it makes itself."""
+        return self.data_dir / "music"
+
 
 def load(path=ROOT / "settings.env"):
     values = {**_file_values(Path(path)), **os.environ}

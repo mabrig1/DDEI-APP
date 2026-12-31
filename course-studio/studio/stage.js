@@ -110,9 +110,27 @@
     .tall .bar { top: 124px; height: 6px; } .tall .swipe p { font-size: 76px; }
 
     /* Thumbnail, wide only */
-    .thumb { align-items: center; gap: 40px; padding: 48px; color: #fff; background: radial-gradient(70% 90% at 100% 0%, #5b3df5 0, transparent 70%), radial-gradient(60% 80% at 0% 100%, #a3157f 0, transparent 70%), #14103d; }
-    .thumb h1 { font: 400 124px/1.08 Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .005em; } .thumb .text { flex: 1; display: grid; gap: 26px; } .thumb .side { width: 520px; flex: none; }
-    .thumb .link { font-size: 36px; padding: 14px 30px; background: #fff; color: #14103d; }`;
+    .thumb { padding: 0; background: radial-gradient(60% 90% at 78% 50%, #7a5cff 0, #2a1a8a 60%, #14103d 100%); }
+    .thumb img { position: absolute; height: auto; max-width: none; filter: saturate(1.2) contrast(1.06); }
+    .thumb i, .thumb u { position: absolute; inset: 0; background: #ffd21f; clip-path: polygon(0 0, 61.5% 0, 49.5% 100%, 0 100%); }
+    .thumb u { background: radial-gradient(80% 80% at 0% 100%, #c0168f 0, transparent 70%), #14103d; clip-path: polygon(0 0, 60% 0, 48% 100%, 0 100%); }
+    .thumb .text { position: absolute; left: 44px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 24px; }
+    .thumb h1 { font: 400 150px/1.1 Anton, Impact, sans-serif; text-transform: uppercase; white-space: nowrap; color: #fff; text-shadow: 0 7px 0 #0008; }
+    .thumb .hot { color: #14103d; background: #ffd21f; padding: 4px 24px 8px; border-radius: 14px; rotate: -3deg; text-shadow: none; box-shadow: 0 10px 0 #0007; }
+    .thumb .link { font-size: 30px; padding: 12px 24px; margin-top: 14px; background: #fff; color: #14103d; white-space: nowrap; }
+    .thumb .face { position: absolute; right: 26px; top: 20px; font-size: 150px; line-height: 1.15; rotate: 8deg; filter: drop-shadow(0 8px 10px #0009); }
+    .thumb .big { position: absolute; right: 50px; top: 50%; translate: 0 -50%; font-size: 400px; line-height: 1.2; filter: drop-shadow(0 18px 24px #000a); }`;
+
+  // Where the person starts in each course picture (0 = left edge, 1 = right edge). The
+  // thumbnail crops there, which also hides the title that is part of the picture.
+  const FACE = { 'ai-automation-and-agents': 0.57, 'ai-content-and-storytelling': 0.65, 'ai-music-business': 0.67, 'ai-software-and-saas': 0.4, 'book-writing-and-publishing': 0.62,
+    'data-analytics-and-research': 0.655, 'digital-marketing-and-advertising': 0.55, 'graphic-design-and-branding': 0.67, 'online-teaching-and-course-creation': 0.6, 'seo-and-ai-search': 0.66,
+    'social-media-management': 0.64, 'virtual-assistance': 0.655, 'youtube-channel-business': 0.6 };
+  const WIDE = 580;
+  const crop = (id) => {
+    const face = FACE[id] ?? 0.58, wide = Math.max(1400, 590 / (1 - face)), high = wide * 9 / 16;
+    return `width:${wide}px;left:${690 - face * wide}px;top:${(720 - high) * 0.45}px`;
+  };
 
   const stage = {
     async load(show) {
@@ -145,9 +163,9 @@
             return reveal(mark(`choice${i}`) ?? 0, row('ABCDEF'[i]) + (i === puzzle.best ? `<div class="good" data-best>${row('✓')}</div>` : ''), 'li', `panel${i === puzzle.best ? '' : ' other'}`); }).join('')}</ol></section>
         <section class="board close" data-board="close"><div class="side">${cover || `<p class="where">Destiny Skills Bridge</p><h2>${esc(course.short)}</h2>`}</div>
           <div class="text">${cover ? `<h2>${esc(course.short)}</h2>` : ''}<ul>${show.gains.map((text, i) => reveal(starts.close + 0.5 + i * 1.4, esc(text), 'li')).join('')}</ul>${reveal(mark('link'), 'ddei.online', 'div', 'link')}${show.presentedBy ? reveal(mark('credit'), `Presented by ${esc(show.presentedBy)}`, 'p', 'where') : ''}</div></section>
-        <section class="board thumb" data-board="thumb"><div class="text"><h1 data-fit="430">${lit(lesson.title)}</h1><div class="link">ddei.online</div></div>${cover ? `<div class="side">${cover}</div>` : ''}</section>
+        <section class="board thumb" data-board="thumb">${cover ? `<img src="${esc(course.cover)}" alt="" style="${crop(course.id)}">` : `<div class="big">${show.hook.emoji}</div>`}<i></i><u></u><div class="text"><h1 data-wide="${WIDE}">${esc(show.hook.top)}</h1>${show.hook.bottom ? `<h1 class="hot" data-wide="${WIDE}">${esc(show.hook.bottom)}</h1>` : ''}<div class="link">${esc(course.short)}</div></div>${cover ? `<div class="face">${show.hook.emoji}</div>` : ''}</section>
         <canvas></canvas><div class="sticker"></div><div class="swipe"><p></p></div>
-        <div class="headline"><p data-fit="100">${lit(lesson.title)}</p></div><div class="bar"></div><div class="count"></div><div class="caption"></div></div>`;
+        <div class="headline"><p data-fit="100">${show.promo ? lit(lesson.title) : `${esc(show.hook.top)} <em>${esc(show.hook.bottom)}</em>`}</p></div><div class="bar"></div><div class="count"></div><div class="caption"></div></div>`;
       document.body.append(host);
       host.showPopover();
       const $ = (selector) => shadow.querySelector(selector);
@@ -162,7 +180,14 @@
 
       await Promise.all([...shadow.querySelectorAll('img')].map((img) => img.decode().catch(() => img.remove())));
       for (const el of shadow.querySelectorAll('[data-fit]')) this.shrink(el, Number(el.dataset.fit));
-      for (const board of this.boards) this.fitBoard(board.el);
+      const pill = $('.thumb .link');
+      pill.style.fontSize = `${Math.min(34, (30 * 520) / pill.scrollWidth)}px`;
+      // Each thumbnail line is as large as its width allows.
+      for (const el of shadow.querySelectorAll('[data-wide]')) {
+        el.style.fontSize = '100px';
+        el.style.fontSize = `${Math.min(190, (100 * Number(el.dataset.wide)) / el.scrollWidth)}px`;
+      }
+      for (const board of this.boards) if (board.name !== 'thumb') this.fitBoard(board.el);
     },
 
     // Long text gets smaller until it fits.
