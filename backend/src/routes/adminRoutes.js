@@ -44,6 +44,7 @@ const {
   deletePlacement,
 } = require('../controllers/opportunityController');
 const { getMemberWork, listTeam, reviewReport } = require('../controllers/teamController');
+const { downloadBackup } = require('../controllers/backupController');
 const { adminRateLimit } = require('../middleware/adminRateLimit');
 const { listAdminTickets, replyToTicket, changeTicketStatus } = require('../controllers/supportController');
 
@@ -58,6 +59,7 @@ router.post('/recover', adminRateLimit('admin-bootstrap'), recover);
 router.post('/forgot-password', adminRateLimit('admin-forgot', 5), forgotPassword);
 router.post('/reset-password', adminRateLimit('admin-reset'), resetPassword);
 router.patch('/credentials', requireAdmin, changeCredentials);
+router.post('/backup', requireAdmin, adminRateLimit('admin-backup'), asyncHandler(downloadBackup));
 router.get('/applications', requireAdmin, listApplications);
 router.patch('/applications/:id', requireAdmin, updateApplicationStatus);
 router.patch('/applications/:id/scholarship', requireAdmin, grantScholarship);

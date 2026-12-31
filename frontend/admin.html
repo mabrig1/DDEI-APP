@@ -185,6 +185,17 @@
 
         <!-- Overview tab -->
         <div id="tab-overview" class="tab-panel hidden">
+            <form id="backupForm" class="bg-white border rounded-3xl p-6 mb-6">
+                <h3 class="font-semibold">Back up your data</h3>
+                <p class="text-sm text-slate-600 mt-1 max-w-2xl">Saves learners, course progress, payments, affiliates, applications and staff reports in one file. It holds phone numbers and bank details, so keep it private. Passwords are not included.</p>
+                <div class="flex flex-wrap items-end gap-3 mt-4">
+                    <label class="text-sm font-medium">Your admin password
+                        <input type="password" name="password" required autocomplete="current-password" class="block mt-1 w-64 max-w-full border rounded-xl px-4 py-2.5 font-normal">
+                    </label>
+                    <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-[#0A66C2] text-white rounded-xl hover:opacity-90 disabled:opacity-60">Download backup</button>
+                </div>
+                <p id="backupStatus" class="text-sm mt-3" role="status"></p>
+            </form>
             <div id="overviewStats" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6"></div>
 
             <div class="bg-white border rounded-3xl p-6 mb-6">
@@ -1318,6 +1329,61 @@
             a.click();
             URL.revokeObjectURL(a.href);
         }
+
+        // ══════════ Backup ══════════
+        const backupStatus = (text, failed) => {
+            const status = document.getElementById('backupStatus');
+            status.textContent = text;
+            status.classList.toggle('text-red-600', Boolean(failed));
+        };
+        const lastBackup = localStorage.getItem('dsb_last_backup');
+        backupStatus(lastBackup ? `Last backup on this device: ${new Date(lastBackup).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })}.` : 'No backup made on this device yet.');
+
+        // The last line of a complete file holds the counts. Without it, the download was cut short.
+        async function backupCounts(file) {
+            const text = await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+            const end = JSON.parse(text.trimEnd().split('\n').pop());
+            if (!end.end) throw new Error('incomplete');
+            return end.counts;
+        }
+
+        document.getElementById('backupForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const button = form.querySelector('[type=submit]');
+            button.disabled = true;
+            backupStatus('Preparing your backup…');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/admin/backup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` },
+                    body: JSON.stringify({ password: form.elements.password.value }),
+                }).catch(() => { throw new Error('The backup could not be downloaded. Check your connection and try again.'); });
+                if (response.status === 401) { clearAdminToken(); showLogin(); }
+                if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'The backup could not be made. Please try again.');
+                let file;
+                let counts;
+                try {
+                    file = await response.blob();
+                    counts = await backupCounts(file);
+                } catch (_) {
+                    throw new Error('The download was cut short, so nothing was saved. Check your connection and try again.');
+                }
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(file);
+                link.download = `ddei-backup-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.ndjson.gz`;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+                form.reset();
+                localStorage.setItem('dsb_last_backup', new Date().toISOString());
+                const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+                backupStatus(`Backup complete: ${counts.User} learners, ${counts.Subscription} payment records, ${counts.Affiliate} affiliates, ${total} records in all. Look for it in your downloads, then keep a second copy somewhere safe.`);
+            } catch (err) {
+                backupStatus(err.message, true);
+            } finally {
+                button.disabled = false;
+            }
+        });
 
         document.getElementById('userSearchInput').addEventListener('input', () => { usersPage = 1; renderUsersPage(); });
         document.getElementById('userStatusFilter').addEventListener('change', () => { usersPage = 1; renderUsersPage(); });

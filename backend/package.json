@@ -10,6 +10,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test",
+    "backup:restore": "node src/scripts/restoreBackup.js",
     "appwrite:provision": "node src/scripts/provisionAppwrite.js",
     "appwrite:sync": "node src/scripts/syncToAppwrite.js",
     "appwrite:restore": "node src/scripts/restoreFromAppwrite.js"
