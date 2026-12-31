@@ -2,7 +2,7 @@
 
 Makes promo tutorials for [ddei.online](https://ddei.online), day and night, on your own computer.
 
-For each video it picks a lesson, opens the site, scrolls to the course, opens it and scrolls through it. It records the screen while a voice asks a real question from the lesson, says what the course is for, teaches the main points, gives the answer and sends people to ddei.online. A video is about 90 seconds long.
+For each video it picks a lesson, opens the site, scrolls to the course, opens it and scrolls through it. It records the screen while a voice asks a real question from the lesson, says what the course is for, teaches the main points, gives the answer and sends people to ddei.online. A promo tutorial is about 2 minutes long; set `TARGET_SECONDS=90` for shorter ones. Each course also gets a short promo of about 40 seconds, without the lesson.
 
 Every sentence comes from the course itself. The studio does not promise income or quote prices.
 
@@ -13,7 +13,7 @@ You get, for each video: `video.mp4`, `captions.srt`, `thumbnail.jpg` and a read
 | wide | 1920 × 1080 | YouTube |
 | tall | 1080 × 1920, with the lesson title on top | Shorts, Reels, TikTok |
 
-There are 458 different lessons, so 916 videos before the studio runs out. The 20 courses for 2027 come first, and courses take turns.
+There are 458 different lessons, so 916 tutorials and 90 short promos before the studio runs out. The 20 courses for 2027 come first, and courses take turns.
 
 ## Start
 

@@ -99,7 +99,7 @@ def narrate(lines, speak, target_seconds):
     """Speak the lines and return (timed lines, audio).
 
     Every required line is kept. Optional teaching lines are added until the
-    video is as close to the target as it can be without passing it.
+    video is as close to the target as it can be.
     """
     clips = {}
 
@@ -117,7 +117,7 @@ def narrate(lines, speak, target_seconds):
         opening = lines[i]["order"] < 10  # every paragraph gets its first sentence
         if mark in closed:
             continue
-        if not opening and total + seconds(i) > target_seconds:
+        if not opening and total + seconds(i) / 2 > target_seconds:
             closed.add(mark)
             continue
         total += seconds(i)

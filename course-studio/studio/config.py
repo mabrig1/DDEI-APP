@@ -31,6 +31,7 @@ class Settings:
     courses: str
     every_hours: float
     max_waiting: int
+    promos: bool
     target_seconds: float
     voice: str
     presented_by: str
@@ -63,7 +64,8 @@ def load(path=ROOT / "settings.env"):
         courses=_choice("COURSES", get("COURSES", "all"), ("all", "2027")),
         every_hours=float(get("EVERY_HOURS", "4")),
         max_waiting=int(get("MAX_WAITING", "30")),
-        target_seconds=float(get("TARGET_SECONDS", "90")),
+        promos=get("PROMOS", "yes").lower() in ("yes", "true", "1"),
+        target_seconds=float(get("TARGET_SECONDS", "120")),
         voice=get("VOICE", "af_heart"),
         presented_by=get("PRESENTED_BY", ""),
         speed=float(get("VOICE_SPEED", "1.0")),

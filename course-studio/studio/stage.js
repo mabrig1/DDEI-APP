@@ -96,7 +96,8 @@
       const { lesson, course, format } = show;
       const mark = (name) => show.lines.find((line) => line.mark === name)?.start;
       const scene = (name) => show.lines.filter((line) => line.scene === name);
-      const starts = Object.fromEntries(['hook', 'find', 'course', 'outline', 'teach', 'answer', 'close'].map((name) => [name, scene(name)[0].start - 0.35]));
+      const starts = Object.fromEntries(['hook', 'find', 'course', 'outline', 'teach', 'answer', 'close'].map((name) => [name, scene(name).length ? scene(name)[0].start - 0.35 : Infinity]));
+      starts.end = Math.min(starts.teach, starts.close); // when the course window has been read
       const puzzle = lesson.challenge;
       this.at = { ...starts, open: mark('open'), click: mark('open') + 1.1, best: mark('best') };
 
@@ -122,7 +123,7 @@
           <ol class="points">${lesson.takeaways.map((text, i) => reveal(i ? mark(`point${i}`) ?? starts.teach : starts.teach + 0.3, `<b>${i + 1}</b><span>${esc(text)}</span>`, 'li', 'panel')).join('')}</ol></section>
         <section class="board quiz" data-board="answer"><h2>${esc(puzzle.question)}</h2>
           <ol class="choices">${puzzle.choices.map((text, i) => { const row = (sign) => `<b>${sign}</b><span>${esc(text)}</span>`;
-            return reveal(mark(`choice${i}`), row('ABCDEF'[i]) + (i === puzzle.best ? `<div class="good" data-best>${row('✓')}</div>` : ''), 'li', `panel${i === puzzle.best ? '' : ' other'}`); }).join('')}</ol></section>
+            return reveal(mark(`choice${i}`) ?? 0, row('ABCDEF'[i]) + (i === puzzle.best ? `<div class="good" data-best>${row('✓')}</div>` : ''), 'li', `panel${i === puzzle.best ? '' : ' other'}`); }).join('')}</ol></section>
         <section class="board close" data-board="close"><div class="side">${cover || `<p class="where">Destiny Skills Bridge</p><h2>${esc(course.short)}</h2>`}</div>
           <div class="text">${cover ? `<h2>${esc(course.short)}</h2>` : ''}<ul>${gains.map((text, i) => reveal(starts.close + 0.5 + i * 1.4, esc(text), 'li')).join('')}</ul>${reveal(mark('link'), 'ddei.online', 'div', 'link')}${show.presentedBy ? reveal(mark('credit'), `Presented by ${esc(show.presentedBy)}`, 'p', 'where') : ''}</div></section>
         <section class="board thumb" data-board="thumb"><div class="text"><h1 data-fit="430">${esc(lesson.title)}</h1><div class="link">ddei.online</div></div>${cover ? `<div class="side">${cover}</div>` : ''}</section>
@@ -202,7 +203,7 @@
         scroll: live ? round(mix(0, plan.scroll, easeInOut(part(t, at.find + 0.5, at.open - at.find - 1.1))) * devicePixelRatio, 0) / devicePixelRatio : null,
         open,
         fade: open ? round(easeOut(part(t, at.click, 0.35))) : 1,
-        inner: open && !board ? round(plan.dialog * glide(part(t, at.course + 1.6, at.teach - at.course - 2.4)) * devicePixelRatio, 0) / devicePixelRatio : 0,
+        inner: open && !board ? round(plan.dialog * glide(part(t, at.course + 1.6, at.end - at.course - 2.4)) * devicePixelRatio, 0) / devicePixelRatio : 0,
         ring: board ? 0 : round(part(t, at.open - 0.5, 0.3) * (this.dialogPath ? 1 - part(t, at.click, 0.2) : 1)),
         cursor: board || t < at.open - 1.6 || t > at.click + 0.7 ? null
           : [round(mix(window.innerWidth * 0.86, target[0], move), 1), round(mix(window.innerHeight * 1.02, target[1], move), 1)],

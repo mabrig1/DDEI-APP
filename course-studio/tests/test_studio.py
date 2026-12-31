@@ -17,7 +17,7 @@ from studio.runner import MAX_ATTEMPTS, Runner  # noqa: E402
 @pytest.fixture
 def settings(tmp_path):
     return replace(config.load(tmp_path / "none.env"), data_dir=tmp_path, formats=["wide", "tall"], courses="all", publish="review",
-                   max_waiting=3, every_hours=4, target_seconds=90, port=8027, voice="af_heart", presented_by="Mabrig Research System")
+                   max_waiting=3, every_hours=4, target_seconds=90, port=8027, voice="af_heart", presented_by="Mabrig Research System", promos=True)
 
 
 def quiet_voice(text):
@@ -39,20 +39,22 @@ def make_runner(settings, produce=fake_produce, **extra):
 # ---------------------------------------------------------------- the words
 
 def test_every_lesson_makes_a_complete_show(settings):
-    long = []
+    long, short = [], []
     for episode in catalog.episodes(settings):
-        lines = script.write(episode.course, episode.lesson, settings.presented_by)
+        lines = script.write(episode.course, episode.lesson, settings.presented_by, episode.promo)
         timed, audio = voice.narrate(lines, quiet_voice, settings.target_seconds)
         show = produce.build_show(episode, timed, len(audio) / voice.RATE, settings.presented_by)
-        assert {line["scene"] for line in timed} == {"hook", "find", "course", "outline", "teach", "answer", "close"}
+        scenes = {"hook", "find", "course", "outline", "close"} | (set() if episode.promo else {"teach", "answer"})
+        assert {line["scene"] for line in timed} == scenes
         assert all(a["end"] <= b["start"] for a, b in zip(timed, timed[1:]))
         assert " ".join(c["text"] for c in show["captions"]) == " ".join(" ".join(line["text"].split()) for line in timed)
         assert not any(sign in script.spoken(line["text"]) for line in timed for sign in "₦$%&=→×")
         text = produce.youtube_text(episode, timed, "https://ddei.online", settings)
         assert len(text["title"]) <= 100 and len(text["description"]) <= 4900 and not set("<>") & set(text["title"] + text["description"])
         assert sum(len(tag) + 3 for tag in text["tags"]) < 500
-        long.append(show["duration"])
-    assert len(long) > 900 and np.median(long) < 100, (np.median(long), max(long))
+        (short if episode.promo else long).append(show["duration"])
+    assert len(long) > 900 and len(short) == 90
+    assert 85 < np.median(long) < 98 and max(short) < 60, (np.median(long), max(short))
 
 
 def test_ids_are_unique_and_neighbours_differ(settings):
@@ -187,7 +189,7 @@ def test_control_panel(settings):
     here, press = {"base_url": "http://localhost:8027"}, {"X-Studio": "1"}
     assert client.get("/", **here).status_code == 200
     course = client.get("/api/lessons", **here).json[0]
-    assert list(course["lessons"]) == [lesson["title"] for lesson in runner.queue[0].course["lessons"]]
+    assert list(course["lessons"]) == [runner.queue[0].name, "Short promo of the course", *(lesson["title"] for lesson in runner.queue[0].course["lessons"][1:])]
     video = runner.queue[5].id
     assert client.post("/api/make", json={"id": video}, headers=press, **here).status_code == 200
     runner.step()

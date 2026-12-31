@@ -28,26 +28,28 @@ def _chapters(timed):
     for scene, start in starts.items():
         if not kept or start - kept[-1][1] >= 10:
             kept.append((scene, start if kept else 0))
-    return "\n".join(f"{int(start) // 60}:{int(start) % 60:02} {CHAPTERS[scene]}" for scene, start in kept)
+    if len(kept) < 3:
+        return ""
+    return "Chapters\n" + "\n".join(f"{int(start) // 60}:{int(start) % 60:02} {CHAPTERS[scene]}" for scene, start in kept) + "\n\n"
 
 
 def youtube_text(episode, timed, site_url, settings):
     course, lesson = episode.course, episode.lesson
     name = short_title(course)
-    title = f"{lesson['title']} | {name}"
+    title = course["title"] if episode.promo else f"{lesson['title']} | {name}"
     if len(title) > 100:
-        title = _clip(lesson["title"], 100)
+        title = _clip(name if episode.promo else lesson["title"], 100)
     path = f"/course/{course['id']}" if course["collection"] == COLLECTION_2027 else f"/?course={course['id']}"
     joiner = "&" if "?" in path else "?"
     link = f"{site_url}{path}{joiner}utm_source=youtube&utm_medium=video&utm_content={episode.id}"
-    points = "\n".join(f"• {text}" for text in lesson["takeaways"])
-    words = [name, course["category"], "Destiny Skills Bridge", "DDEI", "online course Nigeria", "digital skills", lesson["title"]]
+    points = "" if episode.promo else "In this lesson:\n" + "\n".join(f"• {text}" for text in lesson["takeaways"]) + "\n\n"
+    words = [name, course["category"], "Destiny Skills Bridge", "DDEI", "online course Nigeria", "digital skills", *([] if episode.promo else [lesson["title"]])]
     credit = f"Presented by {settings.presented_by}. " if settings.presented_by else ""
     description = (
-        f"{lesson['challenge']['question']}\n\nTake this course: {link}\n\nIn this lesson:\n{points}\n\n"
+        f"{lesson['challenge']['question']}\n\nTake this course: {link}\n\n{points}"
         f"About the course\n{name}. {course['description']}\n"
         f"{course['lessonCount']} lessons, about {course['hours']} hours, at your own pace.\n\n"
-        f"Chapters\n{_chapters(timed)}\n\n{credit}{NARRATION if settings.voice == 'clone' else STANDARD}\n\n"
+        f"{_chapters(timed)}{credit}{NARRATION if settings.voice == 'clone' else STANDARD}\n\n"
         f"#DigitalSkills #OnlineCourse #Nigeria{' #Shorts' if episode.format == 'tall' else ''}")
     # YouTube refuses < and > in these fields.
     clean = {"title": title, "description": description[:4900], "tags": [_clip(re.sub(r"[,\"]", "", w), 60) for w in words]}
@@ -63,7 +65,7 @@ def build_show(episode, timed, duration, presented_by=""):
         "format": episode.format, "duration": duration, "lines": timed,
         "captions": voice.captions(timed, 44 if episode.format == "wide" else 34),
         "poster": next(line["start"] for line in timed if line.get("mark") == "question") + 0.6,
-        "lesson": episode.lesson, "presentedBy": presented_by,
+        "lesson": {**episode.lesson, "title": short_title(course)} if episode.promo else episode.lesson, "presentedBy": presented_by,
         "course": {**{k: v for k, v in course.items() if k != "lessons"}, "short": short_title(course), "is2027": is_2027,
                    "cover": f"/course-covers/{course['id']}.webp" if is_2027 else None},
     }
@@ -73,9 +75,9 @@ def produce(settings, episode, speak, progress=lambda step, share: None):
     """Returns the folder that holds video.mp4, captions.srt, thumbnail.jpg and details.json."""
     course, lesson = episode.course, episode.lesson
     progress("Recording the voice", 0)
-    timed, audio = voice.narrate(script.write(course, lesson, settings.presented_by), speak, settings.target_seconds)
+    timed, audio = voice.narrate(script.write(course, lesson, settings.presented_by, episode.promo), speak, settings.target_seconds)
     show = build_show(episode, timed, len(audio) / voice.RATE, settings.presented_by)
-    details = {"id": episode.id, "course": course["title"], "lesson": lesson["title"], "format": episode.format,
+    details = {"id": episode.id, "course": course["title"], "lesson": episode.name, "format": episode.format,
                "seconds": round(show["duration"], 1), **youtube_text(episode, timed, "https://ddei.online", settings), "copied_voice": settings.voice == "clone"}
 
     settings.videos_dir.mkdir(parents=True, exist_ok=True)

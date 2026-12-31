@@ -36,7 +36,7 @@ def create_app(runner):
         courses = {}
         for episode in runner.queue:
             course = courses.setdefault(episode.course["id"], {"title": short_title(episode.course), "lessons": {}})
-            course["lessons"].setdefault(episode.lesson["title"], {})[episode.format] = episode.id
+            course["lessons"].setdefault(episode.name, {})[episode.format] = episode.id
         return jsonify(list(courses.values()))
 
     @app.get("/api/state")
@@ -44,7 +44,7 @@ def create_app(runner):
         videos = []
         for video_id, row in runner.store.all().items():
             episode = runner.by_id.get(video_id)
-            item = {**row, "lesson": episode.lesson["title"] if episode else video_id,
+            item = {**row, "lesson": episode.name if episode else video_id,
                     "course": short_title(episode.course) if episode else "", "format": video_id.rsplit("-", 1)[1]}
             details = runner.folder(video_id) / "details.json"
             if details.exists():
@@ -53,8 +53,8 @@ def create_app(runner):
         now = runner.now
         following = runner.next_episode()
         return jsonify(
-            now={**now, "lesson": runner.by_id[now["id"]].lesson["title"]} if now else None,
-            next={"lesson": following.lesson["title"], "course": short_title(following.course), "due": runner.next_due} if following else None,
+            now={**now, "lesson": runner.by_id[now["id"]].name} if now else None,
+            next={"lesson": following.name, "course": short_title(following.course), "due": runner.next_due} if following else None,
             message=runner.message, paused=runner.paused, requested=len(runner.requests), total=len(runner.queue),
             publish=settings.publish, privacy=settings.privacy, connected=youtube.is_connected(settings), videos=videos)
 

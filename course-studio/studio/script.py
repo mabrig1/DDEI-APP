@@ -10,6 +10,8 @@ quote a price. Scenes:
   teach    the lesson, one takeaway for each paragraph
   answer   the choices, then the best one and why
   close    what the full course adds, and where to find it
+
+A short promo leaves out `teach` and `answer`.
 """
 import re
 
@@ -47,7 +49,7 @@ QUIZ_HOOKS = ("Can you answer this one?", "Quick question before we start.",
 LONGEST_OPENING = 180
 
 
-def write(course, lesson, presented_by=""):
+def write(course, lesson, presented_by="", promo=False):
     """Return ordered lines: dicts with `scene`, `text` and, where useful, `mark`.
 
     `mark` tells the recorder what to reveal when the line starts. Lines with an
@@ -65,13 +67,17 @@ def write(course, lesson, presented_by=""):
 
     say("hook", (HOOKS if is_2027 else QUIZ_HOOKS)[seed % 4])
     say("hook", _end(puzzle["question"]), mark="question")
-    say("hook", "Keep your answer in mind.")
+    say("hook", "The answer is inside this course." if promo else "Keep your answer in mind.")
 
     say("find", "This is ddei.online, the home of Destiny Skills Bridge.")
     say("find", f"Let us open the course: {_end(title)}", mark="open")
 
     say("course", _end(sentences(course["description"])[0]))
     say("outline", f"It has {_count(course['lessonCount'], 'lesson')}, about {course['hours']} hours, at your own pace.")
+
+    if promo:
+        _close(say, course, title, is_2027, presented_by)
+        return lines
 
     say("teach", f"Here is a taste of module {lesson['module']}: {_end(lesson['title'])}", mark="title")
     # Take the opening of every paragraph first, then go deeper in turn. Each
@@ -90,6 +96,11 @@ def write(course, lesson, presented_by=""):
     if puzzle["why"]:
         say("answer", _end(puzzle["why"]), mark="best")
 
+    _close(say, course, title, is_2027, presented_by)
+    return lines
+
+
+def _close(say, course, title, is_2027, presented_by):
     if is_2027:
         say("close", "The full course gives you worked examples, tasks with AI feedback, a final project and a certificate.", mark="close")
     else:
@@ -98,7 +109,6 @@ def write(course, lesson, presented_by=""):
     say("close", f"Visit ddei.online. Choose {_end(title)}", mark="link")
     if presented_by:
         say("close", f"Presented by {_end(presented_by)}", mark="credit")
-    return lines
 
 
 # ---------------------------------------------------------------- pronunciation

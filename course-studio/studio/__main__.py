@@ -41,7 +41,7 @@ def main():
     if args.command == "list":
         rows = runner.store.all()
         for episode in runner.queue:
-            print(f"{rows.get(episode.id, {}).get('status', '-'):<10} {episode.id:<58} {episode.lesson['title']}")
+            print(f"{rows.get(episode.id, {}).get('status', '-'):<10} {episode.id:<58} {episode.name}")
         return None
     if args.command == "make":
         episode = runner.by_id.get(args.id) if args.id else runner.next_episode()
