@@ -11,7 +11,6 @@ const { cleanText } = require('../utils/validation');
 const {
   COMMISSION_TERMS,
   PRODUCTS,
-  commissionRateFor,
   createReferralCode,
   creditSale,
   hashEmail,
@@ -123,11 +122,10 @@ async function myAffiliate(req, res) {
   const affiliate = await Affiliate.findOne({ user: req.userId });
   if (!affiliate) return res.json({ affiliate: null, terms: COMMISSION_TERMS });
   const approved = affiliate.status === 'approved';
-  const [totals, links, commissions, ratePercent, field] = await Promise.all([
+  const [totals, links, commissions, field] = await Promise.all([
     commissionTotals({ affiliate: affiliate._id }),
     approved ? productLinks(affiliate) : [],
     AffiliateCommission.find({ affiliate: affiliate._id }).sort({ soldAt: -1 }).limit(50),
-    commissionRateFor(affiliate._id, new Date()),
     fieldRecords([affiliate]),
   ]);
   res.json({
@@ -138,7 +136,7 @@ async function myAffiliate(req, res) {
       tracking: trackingView('affiliate', affiliate),
       referralCode: approved ? affiliate.referralCode : null,
       links,
-      ratePercent,
+      ratePercent: COMMISSION_TERMS.standardRatePercent,
       // Only the last digits go back to the browser.
       payout: affiliate.payout?.accountNumber
         ? { bankName: affiliate.payout.bankName, accountEnding: affiliate.payout.accountNumber.slice(-4) }

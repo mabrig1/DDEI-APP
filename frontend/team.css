@@ -70,6 +70,10 @@
 }
 
 /* The journey on the front page. */
+.why-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; margin-top: 1.75rem; max-width: 60rem; line-height: 1.55; }
+.why-list li { padding-top: 1rem; border-top: 2px solid var(--ink); }
+.why-list strong { display: block; font-size: 1.2rem; }
+@media (max-width: 767px) { .why-list { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; } }
 .journey-loop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
 .journey-loop li { padding: 1.5rem; border-radius: 1.6rem; background: var(--foil); color: var(--ink); line-height: 1.5; }
 .journey-loop strong { display: block; font-size: 1.35rem; line-height: 1.2; margin-bottom: .4rem; }

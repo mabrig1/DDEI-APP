@@ -14,7 +14,8 @@ function buildCourse(blueprint) {
     description: blueprint.description,
     skillIds: blueprint.skillIds || [],
     category: blueprint.category,
-    estimatedHours: blueprint.estimatedHours,
+    // An hour for each short lesson with its practice, and two for the project.
+    estimatedHours: blueprint.modules.length + 2,
     certificateFee: 5000,
     modules: blueprint.modules.map((module, moduleIndex) => {
       const moduleId = `${prefix}-m${moduleIndex + 1}`;
@@ -67,9 +68,10 @@ function buildCourse(blueprint) {
     }),
     capstone: {
       title: blueprint.capstone.title,
-      description: blueprint.capstone.description,
+      brief: blueprint.capstone.description,
       deliverables: blueprint.capstone.deliverables,
       grading: ['Problem fit and measurable value — 30%', 'Working implementation — 30%', 'Safety and reliability — 20%', 'Sales presentation and documentation — 20%'],
+      submission: 'Keep your finished work as one folder or link for your portfolio, and ask someone who knows the subject to review it.',
     },
   };
 }
@@ -105,7 +107,7 @@ const BLUEPRINTS = [
   {
     id: 'ai-gold-rush-entrepreneurship', title: 'AI Gold Rush Entrepreneurship: Build the Picks and Shovels',
     description: 'Discover profitable AI utility opportunities, validate demand and turn existing foundation models into practical offers.',
-    category: 'AI Business & Entrepreneurship', estimatedHours: 14,
+    category: 'AI Business & Entrepreneurship',
     modules: [
       { title: 'The Picks-and-Shovels Strategy', lessonTitle: 'Why Utility Builders Win', content: ['Foundation models require enormous capital, data and compute, but they expose capabilities through accessible interfaces and APIs. Entrepreneurs can therefore focus on the final mile: connecting intelligence to a specific workflow, proprietary context and a paying customer.', 'Generic chat is easily copied and often competes near consumer price points. A vertical solution can command much more because it embeds domain rules, integrations, reporting, security and implementation support. Its moat is not merely the prompt; it is accumulated workflow knowledge, distribution and trusted delivery.', 'Map ten repeated tasks around you and rank each by pain, frequency, willingness to pay and ease of reaching the buyer. The strongest first product is usually narrow enough to explain in one sentence and useful enough to demonstrate within days.'], takeaways: ['Build on models instead of competing with them.', 'Vertical utility earns more than generic chat.', 'Workflow knowledge and distribution create defensibility.'], practice: 'Ranking ten local workflow opportunities with a pain-and-value scorecard', check: { question: 'Who captured dependable value during the gold-rush analogy?', options: ['Only miners', 'Vendors supplying essential tools and services', 'People waiting for gold prices to fall', 'People hiding information'], correctIndex: 1, explanation: 'The analogy rewards enabling infrastructure and repeatable utility.' } },
       shared.discovery,
@@ -118,7 +120,7 @@ const BLUEPRINTS = [
   {
     id: 'ai-operations-human-review', title: 'AI Operations & Human-in-the-Loop Quality Specialist',
     description: 'Run safe AI operations through prompt evaluation, moderation, annotation, escalation and quality reporting.',
-    category: 'AI Operations & Quality Assurance', estimatedHours: 16,
+    category: 'AI Operations & Quality Assurance',
     modules: [
       shared.discovery,
       { title: 'Prompt Testing and Evaluation', lessonTitle: 'Build Repeatable AI Quality Tests', content: ['Prompt evaluation compares outputs against a written rubric rather than personal preference. Create representative test cases including normal requests, ambiguous requests, adversarial inputs and cases where the system should refuse or escalate.', 'Score factuality, completeness, instruction-following, tone, format and safety separately. Record the prompt version, model, parameters, input, expected characteristics, output, score and reviewer notes so regressions can be identified after changes.', 'Use blind review when possible and define inter-rater agreement for subjective tasks. A production prompt is not finished when one example looks good; it is ready when it performs acceptably across a controlled evaluation set.'], takeaways: ['Evaluate with rubrics and representative test sets.', 'Track versions and regression results.', 'Separate quality dimensions instead of using one vague score.'], practice: 'Building a 25-case evaluation suite and regression report', check: { question: 'What makes prompt testing reliable?', options: ['Testing one impressive example', 'A versioned test set and explicit scoring rubric', 'Always choosing the longest response', 'Changing multiple variables without recording them'], correctIndex: 1, explanation: 'Repeatable cases and criteria make quality measurable.' } },
@@ -131,7 +133,7 @@ const BLUEPRINTS = [
   {
     id: 'no-code-ai-business-automation', title: 'No-Code AI Business Automation with Zapier, Make & n8n',
     description: 'Map repetitive work and build reliable multi-step automations across email, forms, CRMs and spreadsheets.',
-    category: 'Automation & Integration', estimatedHours: 20,
+    category: 'Automation & Integration',
     modules: [
       shared.discovery,
       { title: 'Triggers, Actions and Structured Data', lessonTitle: 'Think in Events, Fields and State', content: ['Every automation begins with a trigger, transforms data and performs one or more actions. Treat each field explicitly: names, dates, currency, consent, record identifiers and status values must remain predictable between systems.', 'Use structured AI outputs such as JSON with a defined schema, validate required values and reject malformed results instead of silently inserting bad data. Store a unique operation ID so retries do not create duplicate invoices, leads or messages.', 'Draw the happy path and at least five exception paths before building. Visual tools reduce coding, but they do not remove the need for systems thinking, data contracts and careful state management.'], takeaways: ['Model workflows as triggers, transformations and actions.', 'Validate AI-generated structured data.', 'Use unique IDs and exception paths for reliability.'], practice: 'Drawing and implementing a five-step automation with validated JSON', check: { question: 'What prevents a retried workflow from creating duplicates?', options: ['A longer prompt', 'An idempotency or unique operation key', 'A brighter dashboard', 'More email notifications'], correctIndex: 1, explanation: 'A stable unique key lets the system recognize an operation already completed.' } },
@@ -144,7 +146,7 @@ const BLUEPRINTS = [
   {
     id: 'vertical-ai-product-builder', title: 'Vertical AI Product Builder for High-Value Industries',
     description: 'Combine domain expertise, knowledge controls and workflow integration to build defensible B2B AI products.',
-    category: 'Vertical AI & Product Strategy', estimatedHours: 22,
+    category: 'Vertical AI & Product Strategy',
     modules: [
       shared.discovery,
       { title: 'Domain Modeling and Risk Boundaries', lessonTitle: 'Translate Professional Practice into System Rules', content: ['A vertical AI product must understand the domain vocabulary, documents, decision stages, roles and regulatory constraints surrounding the task. Work with a qualified domain expert to map what the AI may assist, what evidence it must show and what decisions it must never make autonomously.', 'Healthcare triage, legal review, lending and government identity workflows are high impact but high risk. Position early products as summarization, retrieval, completeness checking or decision support—not as a replacement for licensed judgment.', 'Create a risk register covering harm, bias, privacy, false confidence, security and regulatory exposure. Each risk needs a prevention control, detection signal, responsible owner and escalation response.'], takeaways: ['Domain rules define more value than generic chat.', 'Keep licensed decisions with qualified humans.', 'Maintain an owned risk register and escalation plan.'], practice: 'Facilitating a domain workshop and producing a role-and-risk map', check: { question: 'What is the safest early healthcare AI scope?', options: ['Autonomous final diagnosis', 'Evidence-linked summarization and clinician decision support', 'Prescribing without review', 'Removing clinicians from the workflow'], correctIndex: 1, explanation: 'Decision support can improve efficiency while licensed professionals retain responsibility.' } },
@@ -157,7 +159,7 @@ const BLUEPRINTS = [
   {
     id: 'ai-powered-saas-launchpad', title: 'AI-Powered SaaS Launchpad: From Micro-Tool to Subscription Business',
     description: 'Build, meter and launch a focused AI micro-SaaS with real users, safe architecture and sustainable unit economics.',
-    category: 'AI SaaS & Product Engineering', estimatedHours: 24,
+    category: 'AI SaaS & Product Engineering',
     modules: [
       shared.discovery,
       { title: 'MVP Architecture and Structured AI', lessonTitle: 'Connect Interface, API, Model and Database', content: ['A micro-SaaS needs a user interface, authenticated backend, database, model provider and job or request lifecycle. Keep model credentials on the server and validate every user input and model output.', 'Use schemas for generated documents, classifications and action plans. Store the input, relevant configuration, output status and usage record so users can revisit results and support can diagnose failures.', 'Start with one model and a provider abstraction only where it solves a real reliability or cost need. Prematurely supporting every model creates complexity without proving customer demand.'], takeaways: ['Protect model keys on the backend.', 'Persist addressable generation records.', 'Use schemas and validate model outputs.'], practice: 'Building an authenticated end-to-end generation workflow with persistence', check: { question: 'Where should a production model API key live?', options: ['In public frontend JavaScript', 'On the server in protected environment variables', 'Inside a screenshot', 'In the user profile biography'], correctIndex: 1, explanation: 'Server-side secrets prevent users and attackers from extracting the key.' } },
@@ -170,7 +172,7 @@ const BLUEPRINTS = [
   {
     id: 'rag-knowledge-systems', title: 'RAG & Enterprise Knowledge Systems',
     description: 'Build evidence-linked assistants that search approved documents and answer with controlled organizational knowledge.',
-    category: 'RAG, Search & Knowledge Management', estimatedHours: 22,
+    category: 'RAG, Search & Knowledge Management',
     modules: [
       { ...shared.discovery, title: 'Knowledge Use-Case Discovery', lessonTitle: 'Choose Questions Worth Answering' },
       { title: 'Document Ingestion and Knowledge Governance', lessonTitle: 'Prepare Trustworthy Source Material', content: ['Inventory documents by owner, audience, sensitivity, authority and expiry date. Remove duplicates, preserve headings and tables, and attach metadata that enables access filtering and citation.', 'Chunking should follow meaning rather than arbitrary character counts. Test whether each chunk contains enough context to answer likely questions while remaining focused enough for precise retrieval.', 'Create a publishing workflow: draft, review, approve, effective date, expiry and archive. RAG cannot fix contradictory or obsolete source documents; knowledge governance is the first accuracy layer.'], takeaways: ['Govern documents before embedding them.', 'Chunk by semantic structure.', 'Use ownership, dates and access metadata.'], practice: 'Preparing and tagging a 30-document approved knowledge collection', check: { question: 'What is the first defense against obsolete RAG answers?', options: ['A larger chat window', 'Document ownership, review and expiry governance', 'More random chunks', 'Removing citations'], correctIndex: 1, explanation: 'Retrieval quality begins with authoritative current source material.' } },
@@ -183,7 +185,7 @@ const BLUEPRINTS = [
   {
     id: 'agentic-workflow-engineering', title: 'Agentic Workflow Engineering & Tool-Using AI',
     description: 'Design multi-step AI systems that plan, call tools and recover safely under explicit permissions.',
-    category: 'AI Agents & Systems Integration', estimatedHours: 24,
+    category: 'AI Agents & Systems Integration',
     modules: [
       { ...shared.discovery, title: 'Agent Opportunity and Task Analysis', lessonTitle: 'Know When a Workflow Needs Agency' },
       { title: 'Tools, State and Orchestration', lessonTitle: 'Design Controlled Multi-Step Execution', content: ['An agent combines a model with tools, state and a control loop. Define each tool with a narrow purpose, validated input schema, explicit output and clear permission scope.', 'Represent task state outside the model so execution can resume, retry and be audited. Use deterministic code for arithmetic, authorization and business rules; use the model for interpretation, planning and language where uncertainty is expected.', 'Set maximum steps, time and cost. Every loop needs termination conditions and a final state such as completed, needs approval, blocked or failed.'], takeaways: ['Give tools narrow validated contracts.', 'Persist task state outside the model.', 'Bound steps, time, cost and termination.'], practice: 'Implementing a three-tool agent with persisted state and execution limits', check: { question: 'Where should authorization rules be enforced?', options: ['Only in the model prompt', 'In deterministic application and tool permission layers', 'In marketing copy', 'By asking the model to be careful'], correctIndex: 1, explanation: 'Prompts are not security boundaries; code and scoped credentials are.' } },
@@ -196,7 +198,7 @@ const BLUEPRINTS = [
   {
     id: 'ai-consulting-implementation', title: 'AI Consulting, Implementation & Executive Advisory',
     description: 'Diagnose organizations, prioritize AI investments and deliver adoption, governance and measurable transformation.',
-    category: 'AI Consulting & Change Management', estimatedHours: 18,
+    category: 'AI Consulting & Change Management',
     modules: [
       shared.discovery,
       { title: 'AI Readiness and Portfolio Prioritization', lessonTitle: 'Score Opportunities Across Value, Feasibility and Risk', content: ['Assess strategy, process maturity, data quality, technology, security, leadership, staff capability and change readiness. An organization with weak ownership and chaotic data may need process repair before automation.', 'Score use cases by financial or service value, frequency, data readiness, integration difficulty, regulatory risk, adoption effort and time to evidence. Balance quick wins with foundational investments.', 'Present a portfolio rather than one miracle project: stop, experiment, pilot, scale and monitor. Assign an executive sponsor, operational owner and technical owner to every approved initiative.'], takeaways: ['Readiness includes people and process.', 'Prioritize value against feasibility and risk.', 'Every initiative needs accountable owners.'], practice: 'Completing an AI readiness audit and ranked ten-use-case portfolio', check: { question: 'Which use case should normally be prioritized first?', options: ['Highest hype regardless of data', 'High value, feasible data, manageable risk and clear ownership', 'Most expensive model', 'One with no user involvement'], correctIndex: 1, explanation: 'Balanced value, feasibility, risk and ownership create implementable wins.' } },
@@ -209,7 +211,7 @@ const BLUEPRINTS = [
   {
     id: 'ai-content-education-community-business', title: 'AI Content, Education & Community Business',
     description: 'Build responsible content systems, courses, SOPs and paid learning communities that compound authority.',
-    category: 'AI Content & Digital Education', estimatedHours: 18,
+    category: 'AI Content & Digital Education',
     modules: [
       { ...shared.discovery, title: 'Audience Problem and Learning Outcome Discovery', lessonTitle: 'Teach a Transformation, Not a Tool List' },
       { title: 'AI-Assisted Content Systems', lessonTitle: 'Create a Brand-Aligned Editorial Pipeline', content: ['Define audience, promise, voice, evidence standard, prohibited claims and platform formats before generating content. Feed AI approved source notes and examples rather than asking for generic viral posts.', 'Build a pipeline from research to outline, draft, fact-check, human edit, repurposing, scheduling and performance review. Maintain source links and distinguish personal insight from externally verifiable claims.', 'Use one substantial idea to create a long article, email, short videos, carousel and live-session outline while preserving meaning. Automation should increase consistency without flattening the creator’s lived voice.'], takeaways: ['Govern voice and evidence before generation.', 'Keep human fact-checking and editing.', 'Repurpose one strong idea across formats.'], practice: 'Producing a one-week multi-platform campaign from one verified source pack', check: { question: 'What best protects credibility in AI-assisted content?', options: ['Publishing the first draft instantly', 'Approved sources, fact-checking and accountable human editing', 'Removing all citations', 'Making stronger claims than the evidence'], correctIndex: 1, explanation: 'Evidence and editorial accountability preserve trust.' } },
@@ -222,7 +224,7 @@ const BLUEPRINTS = [
   {
     id: 'african-ai-market-solutions', title: 'African AI Market Solutions & Leapfrogging Strategy',
     description: 'Design resilient AI services for African education, healthcare, public administration, SMEs and informal markets.',
-    category: 'African Digital Innovation', estimatedHours: 20,
+    category: 'African Digital Innovation',
     modules: [
       { ...shared.discovery, title: 'African Market Discovery and Leapfrogging', lessonTitle: 'Find the Manual Workflow with 10x Improvement Potential' },
       { title: 'Offline, Mobile and WhatsApp-First Design', lessonTitle: 'Engineer for the Real Operating Environment', content: ['Many users depend on low-cost Android devices, intermittent connectivity and messaging platforms. Minimize payloads, support resumable tasks, cache essential information and let users complete critical steps without constant broadband.', 'WhatsApp can provide distribution and familiar interaction, but complex workflows still need clear menus, consent, identity checks and links to secure web forms where sensitive information is involved.', 'Test in real network conditions and local devices. Track data consumption, completion rate and assisted-support needs; a technically impressive product that excludes the target user has failed.'], takeaways: ['Design for connectivity and device constraints.', 'Use messaging with explicit workflow and consent.', 'Measure inclusion and task completion.'], practice: 'Prototyping and testing a low-bandwidth WhatsApp-first workflow', check: { question: 'What should guide an African mobile AI interface?', options: ['Desktop-only assumptions', 'Real devices, connectivity, data cost and user workflow', 'Maximum animation size', 'Requiring constant broadband'], correctIndex: 1, explanation: 'Local operating conditions determine whether the service is usable.' } },

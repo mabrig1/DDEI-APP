@@ -22,12 +22,11 @@
     <main class="max-w-5xl mx-auto px-6 py-12 grid lg:grid-cols-2 gap-10 items-start">
         <section>
             <h1 class="text-4xl font-bold leading-tight">Refer learners and traders. Earn commission.</h1>
-            <p class="text-lg text-slate-600 mt-4">Open to graduates of any institution, NYSC members, students and others aged 18 or over. Joining is free.</p>
+            <p class="text-lg text-slate-600 mt-4">Open to graduates of any institution, NYSC members, students and others aged 18 or over. Work from anywhere with a phone, at hours you choose. Joining is free.</p>
 
             <dl class="mt-8 space-y-5">
-                <div><dt class="font-bold">15% of each confirmed sale</dt><dd class="text-slate-600 mt-1">On DDEI, this covers courses, Premium and certificate fees. A ₦10,000 course earns you ₦1,500.</dd></div>
-                <div><dt class="font-bold">Online shops for traders</dt><dd class="text-slate-600 mt-1">Tell shop owners about <a href="https://hostrx.online/" class="underline">HostRx</a>, which sets up online shops that take orders on WhatsApp. A ₦150,000 shop earns you ₦22,500. A ₦25,000 page earns you ₦3,750.</dd></div>
-                <div><dt class="font-bold">20% after a strong month</dt><dd class="text-slate-600 mt-1">Make 10 or more sales in a calendar month, on either site, and the next month's sales earn 20%.</dd></div>
+                <div><dt class="font-bold">10% of each confirmed sale</dt><dd class="text-slate-600 mt-1">On DDEI, this covers courses, Premium and certificate fees. A ₦10,000 course earns you ₦1,000.</dd></div>
+                <div><dt class="font-bold">Online shops for traders</dt><dd class="text-slate-600 mt-1">Tell shop owners about <a href="https://hostrx.online/" class="underline">HostRx</a>, which sets up online shops that take orders on WhatsApp. A ₦150,000 shop earns you ₦15,000. A ₦25,000 page earns you ₦2,500.</dd></div>
                 <div><dt class="font-bold">Your own dashboard</dt><dd class="text-slate-600 mt-1">Get a link for each site, ready-made messages to share, and a record of visits, sales and payments.</dd></div>
             </dl>
 
@@ -49,7 +48,7 @@
                     <li>We expect 3 to 4 sales every month. In a month with fewer than 4, you earn commission only.</li>
                     <li>A sale counts when the customer has paid ₦150,000 or more, and stops counting if it is refunded.</li>
                 </ul>
-                <p class="mt-3">Example: 4 shops in a month at 15% is ₦90,000 commission plus ₦50,000 salary, <strong>₦140,000</strong> in all.</p>
+                <p class="mt-3">Example: 4 shops in a month at 10% is ₦60,000 commission plus ₦50,000 salary, <strong>₦110,000</strong> in all.</p>
             </section>
 
             <div class="mt-8 border-l-4 border-amber-400 bg-amber-50 p-4 text-sm">
@@ -60,6 +59,7 @@
             <h2 class="text-xl font-bold mt-10" id="terms">Affiliate terms</h2>
             <ul class="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-700">
                 <li>You never pay to apply, join or stay in the programme.</li>
+                <li>You can work from any town, online or in person. Commission is paid into a Nigerian bank account.</li>
                 <li>As an affiliate you are self-employed. It is not employment with Destiny Skills Bridge or HostRx.</li>
                 <li>Commission is earned only when a payment is confirmed. We hold each sale for 14 days before paying it, and refunded sales earn nothing.</li>
                 <li>On HostRx, commission is on the full set-up price of a shop, or the first year of a page. For other orders, web address fees earn nothing. Later yearly renewals earn nothing. SupplyHQ sign-ups do not earn commission yet.</li>
@@ -294,9 +294,7 @@
             el('referralCode').textContent = affiliate.referralCode;
             renderLinks(affiliate.links);
             renderPayout(affiliate.payout);
-            el('rateNote').textContent = affiliate.ratePercent > terms.standardRatePercent
-                ? `Your rate this month is ${affiliate.ratePercent}%, because you made ${terms.bonusThreshold} or more sales last month.`
-                : `Your rate this month is ${affiliate.ratePercent}%.`;
+            el('rateNote').textContent = `You earn ${affiliate.ratePercent}% of each confirmed sale.`;
             const totals = el('totals');
             totals.replaceChildren();
             for (const [label, value] of [['Ready to be paid', naira(affiliate.readyNGN)], [`In the ${terms.holdDays}-day hold`, naira(affiliate.owedNGN - affiliate.readyNGN)], ['Paid to you', naira(affiliate.paidNGN)], ['Confirmed sales', affiliate.sales]]) {

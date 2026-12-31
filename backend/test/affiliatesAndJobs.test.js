@@ -22,7 +22,7 @@ const Placement = require('../src/models/Placement');
 const SalaryPayment = require('../src/models/SalaryPayment');
 const Subscription = require('../src/models/Subscription');
 const User = require('../src/models/User');
-const { commissionRateFor, previousMonthRange } = require('../src/utils/affiliates');
+const { creditSale, previousMonthRange } = require('../src/utils/affiliates');
 const { fieldRecords } = require('../src/utils/fieldMarketers');
 const { buildHelpReply } = require('../src/utils/helpBotEngine');
 
@@ -135,16 +135,16 @@ test('a rejected applicant can apply again', async () => {
   assert.equal((await Affiliate.findOne({ user: user._id })).status, 'pending');
 });
 
-test('a confirmed sale earns 15% once, even when Paystack repeats the webhook', async () => {
+test('a confirmed sale earns 10% once, even when Paystack repeats the webhook', async () => {
   const { user, affiliate } = await approvedAffiliate();
   const reference = await pay(await createUser('Buyer'), affiliate.referralCode, { times: 3 });
   const rows = await AffiliateCommission.find();
   assert.equal(rows.length, 1);
   assert.equal(rows[0].paymentReference, reference);
-  assert.equal(rows[0].commissionNGN, 1500);
+  assert.equal(rows[0].commissionNGN, 1000);
   assert.ok((await Subscription.findOne({ reference })).promoterConversionReportedAt);
   const mine = (await call('GET', '/api/affiliates/me', { token: tokenFor(user) })).body;
-  assert.deepEqual([mine.affiliate.sales, mine.affiliate.owedNGN, mine.affiliate.paidNGN], [1, 1500, 0]);
+  assert.deepEqual([mine.affiliate.sales, mine.affiliate.owedNGN, mine.affiliate.paidNGN], [1, 1000, 0]);
   assert.equal(JSON.stringify(mine).includes('buyer@example.com'), false);
 });
 
@@ -165,18 +165,16 @@ test('older UNN codes are left for the academic service', async () => {
   assert.equal((await Subscription.findOne({ reference })).promoterConversionReportedAt, null);
 });
 
-test('the rate is 20% only after a calendar month with 10 sales that were not cancelled', async () => {
-  const affiliate = new mongoose.Types.ObjectId();
-  const now = new Date('2027-03-15T12:00:00Z');
-  const { start, end } = previousMonthRange(now);
-  assert.deepEqual([start.toISOString(), end.toISOString()], ['2027-01-31T23:00:00.000Z', '2027-02-28T23:00:00.000Z']);
-  assert.equal(previousMonthRange(new Date('2026-12-31T23:30:00Z')).end.toISOString(), '2026-12-31T23:00:00.000Z');
-  const sale = (n, changes = {}) => ({ affiliate, referralCode: 'DDEI-X', paymentReference: `r${n}`, product: 'Course', saleAmountNGN: 10000, ratePercent: 15, commissionNGN: 1500, soldAt: new Date('2027-02-10'), ...changes });
-  await AffiliateCommission.create([...Array(9).keys()].map((n) => sale(n)));
-  await AffiliateCommission.create([sale(20, { status: 'void' }), sale(21, { soldAt: now })]);
-  assert.equal(await commissionRateFor(affiliate, now), 15);
-  await AffiliateCommission.create(sale(22));
-  assert.equal(await commissionRateFor(affiliate, now), 20);
+test('every sale earns 10%, however many came before it', async () => {
+  const { affiliate } = await approvedAffiliate();
+  const sell = (n, saleAmountNGN) => creditSale({
+    referralCode: affiliate.referralCode, reference: `r${n}`, source: 'HOSTRX', product: 'HostRx online shop', saleAmountNGN, soldAt: new Date(), isOwnPurchase: () => false,
+  });
+  for (let n = 0; n < 12; n += 1) assert.equal(await sell(n, 10000), 'credited');
+  await sell(12, 150000);
+  const rows = await AffiliateCommission.find().sort({ saleAmountNGN: 1 });
+  assert.deepEqual([...new Set(rows.map((row) => row.ratePercent))], [10]);
+  assert.deepEqual([rows[0].commissionNGN, rows[12].commissionNGN], [1000, 15000]);
 });
 
 test('a payout settles exactly the amount sent, and paid commission cannot be cancelled', async () => {
@@ -187,17 +185,17 @@ test('a payout settles exactly the amount sent, and paid commission cannot be ca
   await pay(buyer, affiliate.referralCode, { plan: 'premium-monthly', amount: 2000 });
   await pay(buyer, affiliate.referralCode, { plan: 'premium-monthly', amount: 2000 });
   // Nothing can be paid out during the 14-day hold.
-  assert.equal((await admin('POST', `${url}/payouts`, { payoutReference: 'TRF1', amountNGN: 2100 })).status, 409);
+  assert.equal((await admin('POST', `${url}/payouts`, { payoutReference: 'TRF1', amountNGN: 1400 })).status, 409);
   await endHold();
   const sales = (await admin('GET', `${url}/commissions`)).body.commissions;
   assert.equal((await admin('POST', `/api/admin/affiliate-commissions/${sales[0].id}/void`, {})).status, 400);
   assert.equal((await admin('POST', `/api/admin/affiliate-commissions/${sales[0].id}/void`, { reason: 'Refunded' })).status, 200);
-  assert.equal((await admin('POST', `${url}/payouts`, { payoutReference: 'TRF1', amountNGN: 2100 })).status, 409);
-  assert.equal((await admin('POST', `${url}/payouts`, { payoutReference: 'TRF1', amountNGN: 1800 })).status, 200);
-  assert.equal((await admin('POST', `${url}/payouts`, { payoutReference: 'TRF1', amountNGN: 1800 })).status, 409);
+  assert.equal((await admin('POST', `${url}/payouts`, { payoutReference: 'TRF1', amountNGN: 1400 })).status, 409);
+  assert.equal((await admin('POST', `${url}/payouts`, { payoutReference: 'TRF1', amountNGN: 1200 })).status, 200);
+  assert.equal((await admin('POST', `${url}/payouts`, { payoutReference: 'TRF1', amountNGN: 1200 })).status, 409);
   assert.equal((await admin('POST', `/api/admin/affiliate-commissions/${sales[1].id}/void`, { reason: 'Late' })).status, 409);
   const [row] = (await admin('GET', '/api/admin/affiliates')).body.affiliates;
-  assert.deepEqual([row.sales, row.owedNGN, row.paidNGN], [2, 0, 1800]);
+  assert.deepEqual([row.sales, row.owedNGN, row.paidNGN], [2, 0, 1200]);
 });
 
 test('commission is held for 14 days, then only the held part stays back', async () => {
@@ -205,15 +203,15 @@ test('commission is held for 14 days, then only the held part stays back', async
   const buyer = await createUser('Buyer');
   const first = await pay(buyer, affiliate.referralCode);
   const mine = async () => (await call('GET', '/api/affiliates/me', { token: tokenFor(user) })).body.affiliate;
-  assert.deepEqual([(await mine()).owedNGN, (await mine()).readyNGN], [1500, 0]);
+  assert.deepEqual([(await mine()).owedNGN, (await mine()).readyNGN], [1000, 0]);
   const row = await AffiliateCommission.findOne({ paymentReference: first });
   assert.equal(row.payableAt - row.soldAt, 14 * 86400000);
   await endHold();
   await pay(buyer, affiliate.referralCode, { plan: 'premium-monthly', amount: 2000 });
-  assert.deepEqual([(await mine()).owedNGN, (await mine()).readyNGN], [1800, 1500]);
-  const paid = await admin('POST', `/api/admin/affiliates/${affiliate._id}/payouts`, { payoutReference: 'TRF1', amountNGN: 1500 });
+  assert.deepEqual([(await mine()).owedNGN, (await mine()).readyNGN], [1200, 1000]);
+  const paid = await admin('POST', `/api/admin/affiliates/${affiliate._id}/payouts`, { payoutReference: 'TRF1', amountNGN: 1000 });
   assert.deepEqual([paid.status, paid.body.settledSales], [200, 1]);
-  assert.deepEqual([(await mine()).owedNGN, (await mine()).paidNGN], [300, 1500]);
+  assert.deepEqual([(await mine()).owedNGN, (await mine()).paidNGN], [200, 1000]);
 });
 
 test('a full Paystack refund cancels that sale only, and never one already paid out', async () => {
@@ -267,7 +265,7 @@ test('HostRx can report a paid order once, with the shared secret', async () => 
   assert.deepEqual((await report(sale({ buyerEmailHash: hash(user.email) }))).body, { result: 'own-purchase' });
   assert.deepEqual((await report(sale({ referralCode: 'DDEI-UNKNOWN' }))).body, { result: 'not-active' });
   const rows = await AffiliateCommission.find();
-  assert.deepEqual(rows.map((row) => [row.source, row.commissionNGN]), [['HOSTRX', 12750]]);
+  assert.deepEqual(rows.map((row) => [row.source, row.commissionNGN]), [['HOSTRX', 8500]]);
 
   await call('POST', '/api/affiliates/click', { body: { referralCode: affiliate.referralCode, sessionId: 'x', product: 'HOSTRX' } });
   const { links } = (await call('GET', '/api/affiliates/me', { token: tokenFor(user) })).body.affiliate;
@@ -375,7 +373,7 @@ test('partner figures keep affiliates out of employment and count each person on
   const { affiliate } = await approvedAffiliate();
   await pay(await createUser('Buyer'), affiliate.referralCode);
   await endHold();
-  await admin('POST', `/api/admin/affiliates/${affiliate._id}/payouts`, { payoutReference: 'TRF', amountNGN: 1500 });
+  await admin('POST', `/api/admin/affiliates/${affiliate._id}/payouts`, { payoutReference: 'TRF', amountNGN: 1000 });
   const placement = (changes = {}) => ({ participantName: 'Ngozi', participantEmail: 'ngozi@example.com', employer: 'Example Ltd', jobTitle: 'Writer',
     engagementType: 'full-time', startedAt: '2026-05-03', evidence: 'Offer letter dated 1 May 2026', consent: true, ...changes });
   for (const changes of [{ engagementType: 'commission' }, { evidence: '' }, { consent: false }, { startedAt: '2999-01-01' }]) {
@@ -386,7 +384,7 @@ test('partner figures keep affiliates out of employment and count each person on
   }
   const { body } = await call('GET', '/api/partners/impact');
   assert.deepEqual(body.employment, { salariedJobs: 1, contracts: 0, traineeships: 1 });
-  assert.deepEqual(body.affiliates, { activeAffiliates: 1, commissionPaidNGN: 1500 });
+  assert.deepEqual(body.affiliates, { activeAffiliates: 1, commissionPaidNGN: 1000 });
   assert.equal(JSON.stringify(body).includes('ngozi'), false);
 });
 
@@ -398,6 +396,8 @@ test('public pages and assistants no longer present sample jobs as real', () => 
   assert.match(buildHelpReply('How do I become an affiliate?'), /not a salaried job/i);
   const affiliatePage = fs.readFileSync(path.join(webDir, 'affiliates.html'), 'utf8');
   assert.match(affiliatePage, /not a salaried job/i);
+  // Every page must state the rate that is really paid.
+  [home, affiliatePage].forEach((page) => { assert.match(page, /10%/); assert.doesNotMatch(page, /\b(15|20)% (of each|when|after)|₦22,500|₦1,500\./); });
   for (const [, source] of affiliatePage.matchAll(/<script>([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => new vm.Script(source));
 });
 

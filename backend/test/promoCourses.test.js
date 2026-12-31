@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { PROMO_COURSES, PROMO_PLANS, inPersonPlans } = require('../src/data/promoCourses');
+const { WORKSHOPS } = require('../src/data/promoCourses/workshops');
 const { promoPriceNGN, promoIsActive } = require('../src/data/promoCourses/promo');
 const { COURSES } = require('../src/data/courseCatalog');
 const { SKILLS } = require('../src/data/skills');
@@ -24,6 +25,17 @@ test('the 2027 collection has twenty complete courses with unique ids', () => {
     assert.doesNotMatch(JSON.stringify(course).replace(/<\/?strong>/g, ''), /[<>]/);
   });
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test('every lesson shows how to do its task, with a worked example', () => {
+  const lessons = PROMO_COURSES.flatMap((course) => course.modules.flatMap((mod) => mod.lessons));
+  assert.equal(lessons.length, WORKSHOPS.size, 'a workshop title does not match its lesson');
+  assert.equal(new Set(lessons.map((lesson) => lesson.workshop.example)).size, lessons.length);
+  PROMO_COURSES.forEach((course) => {
+    const words = course.modules.flatMap((mod) => mod.lessons)
+      .map((lesson) => [...lesson.content, lesson.workshop.example, ...lesson.workshop.steps, ...lesson.workshop.mistakes].join(' ').split(/\s+/).length);
+    assert.ok(Math.min(...words) >= 330, `${course.id} has a lesson of ${Math.min(...words)} words`);
+  });
 });
 
 test('quiz answers are not given away by position or length', () => {
@@ -99,4 +111,11 @@ test('in-person classes cost 50,000 and can be bought only once the place and da
   assert.equal(Object.keys(open).length, PROMO_COURSES.length);
   assert.equal(open[plan].amountNGN, 50000);
   assert.deepEqual(entitlementForPlan(plan, open), { type: 'course', courseId: PROMO_COURSES[0].id });
+});
+
+test('every final project has the text its page shows', () => {
+  COURSES.filter((course) => course.capstone).forEach(({ id, capstone }) => {
+    ['title', 'brief', 'submission'].forEach((field) => assert.equal(typeof capstone[field], 'string', `${id} ${field}`));
+    assert.ok(capstone.deliverables.length >= 4, id);
+  });
 });

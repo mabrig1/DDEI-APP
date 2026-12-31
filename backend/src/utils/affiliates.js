@@ -3,13 +3,11 @@ const Affiliate = require('../models/Affiliate');
 const AffiliateCommission = require('../models/AffiliateCommission');
 const { cleanText } = require('./validation');
 
-// Same single-level terms as the existing Mabrig promoter programme: 15%, or
-// 20% on sales made in the month after one with 10 or more referred sales.
+// One rate for every affiliate and every sale. Each sale keeps the rate it was
+// credited at, so a later change never alters commission already earned.
 const COMMISSION_TERMS = {
-  version: '2026-12-29',
-  standardRatePercent: 15,
-  bonusRatePercent: 20,
-  bonusThreshold: 10,
+  version: '2026-12-31',
+  standardRatePercent: 10,
   // Sales are held this long before they can be paid out, so refunds come first.
   holdDays: 14,
 };
@@ -50,18 +48,6 @@ function previousMonthRange(date) {
   return { start: monthStart(-1), end: monthStart(0) };
 }
 
-async function commissionRateFor(affiliateId, soldAt) {
-  const { start, end } = previousMonthRange(soldAt);
-  const sales = await AffiliateCommission.countDocuments({
-    affiliate: affiliateId,
-    status: { $ne: 'void' },
-    soldAt: { $gte: start, $lt: end },
-  });
-  return sales >= COMMISSION_TERMS.bonusThreshold
-    ? COMMISSION_TERMS.bonusRatePercent
-    : COMMISSION_TERMS.standardRatePercent;
-}
-
 /**
  * Credit one confirmed sale. Safe to call repeatedly for the same reference.
  * Returns 'credited', 'own-purchase' or 'not-active' (unknown or suspended code).
@@ -72,7 +58,7 @@ async function creditSale({ referralCode, reference, source, product, saleAmount
   // Affiliates do not earn on their own purchases.
   if (isOwnPurchase(affiliate)) return 'own-purchase';
 
-  const ratePercent = await commissionRateFor(affiliate._id, soldAt);
+  const ratePercent = COMMISSION_TERMS.standardRatePercent;
   try {
     await AffiliateCommission.create({
       affiliate: affiliate._id,
@@ -181,7 +167,6 @@ module.exports = {
   COMMISSION_TERMS,
   PRODUCTS,
   cancelRefundedSale,
-  commissionRateFor,
   createReferralCode,
   creditSale,
   hashEmail,
