@@ -114,6 +114,13 @@ async function recover(req, res) {
   }
 }
 
+// For actions that ask again who is at the keyboard.
+async function isAdminPassword(password) {
+  if (typeof password !== 'string' || !password || Buffer.byteLength(password, 'utf8') > 72) return false;
+  const credential = await AdminCredential.findOne({ key: PRIMARY_KEY });
+  return bcrypt.compare(password, credential?.passwordHash || process.env.ADMIN_PASSWORD_HASH || '');
+}
+
 async function changeCredentials(req, res) {
   try {
     const username = normalizeUsername(req.body.username);
@@ -260,4 +267,4 @@ async function resetPassword(req, res) {
   }
 }
 
-module.exports = { login, recover, changeCredentials, forgotPassword, resetPassword };
+module.exports = { login, recover, changeCredentials, forgotPassword, resetPassword, isAdminPassword };

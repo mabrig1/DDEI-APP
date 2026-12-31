@@ -62,6 +62,8 @@ ddei-app/
 - **Impact reporting** — confirmed jobs, contracts and traineeships are reported separately from commission-based affiliates
 - **Payments** — Paystack integration for Premium subscriptions (monthly/yearly)
 - **Premium features** — AI-powered Portfolio Builder and AI Advisor
+- **Download backup** — Admin → Overview saves every record except sign-in secrets as one compressed file. Put missing
+  records back with `npm run backup:restore -- <file>` in `backend/` (reports only, until you add `--confirm`)
 - **Appwrite backup backend** — MongoDB is continuously mirrored to Appwrite Cloud, and the public site
   falls back to that mirror (read-only) if the primary API goes down. See [docs/APPWRITE_BACKUP.md](docs/APPWRITE_BACKUP.md)
 
