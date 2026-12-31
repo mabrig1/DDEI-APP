@@ -23,7 +23,7 @@ When `data/music` is empty, the app plays tunes that it makes itself, which no o
 | wide | 1920 × 1080 | YouTube |
 | tall | 1080 × 1920, with the lesson title on top | Shorts, Reels, TikTok |
 
-There are 458 different lessons, so 916 tutorials and 90 short promos before the studio runs out. The 20 courses for 2027 come first, and courses take turns.
+There are 558 different lessons, so 1,116 tutorials and 110 short promos before the studio runs out. The 30 courses for 2027 come first, and courses take turns.
 
 ## Start
 

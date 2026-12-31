@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="/share/icon.png">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Destiny Skills Bridge">
-    <meta property="og:title" content="20 courses. Master one in 2027.">
+    <meta property="og:title" content="30 courses. Master one in 2027.">
     <meta property="og:description" content="Written lessons, real-life practice, an AI guide, a final project and a certificate. Choose your course at ddei.online.">
     <meta property="og:image" content="https://ddei.online/share/home.jpg">
     <meta property="og:image:width" content="1200">
@@ -730,7 +730,7 @@
         <div class="max-w-screen-xl mx-auto px-4 sm:px-6 pt-6 md:pt-5 pb-10">
             <div class="grid md:grid-cols-[1fr_minmax(0,1fr)] gap-6 lg:gap-12 items-center">
                 <div>
-                    <h2 id="master2027HeroTitle" class="font-bold">20 courses.<br><span class="holo-ink">Master one</span><br>in 2027.</h2>
+                    <h2 id="master2027HeroTitle" class="font-bold">30 courses.<br><span class="holo-ink">Master one</span><br>in 2027.</h2>
                     <p class="text-lg mt-4 leading-relaxed max-w-md font-medium" style="color:var(--ink-soft)">Written lessons, real-life practice, an AI guide, a final project and a certificate.</p>
                     <div class="mt-5 flex flex-wrap gap-2 sm:gap-3"><a href="#master2027Goals" class="holo-btn-ink !px-4 sm:!px-6">Choose your course</a><a href="#demo" class="holo-pill inline-flex items-center min-h-[52px]">Try a lesson</a></div>
                 </div>
@@ -2924,6 +2924,7 @@
             'Create content': ['youtube-channel-business', 'ai-content-and-storytelling', 'graphic-design-and-branding', 'ai-music-business', 'book-writing-and-publishing'],
             'Serve clients from home': ['social-media-management', 'virtual-assistance', 'online-teaching-and-course-creation'],
             'Work with technology': ['ai-automation-and-agents', 'data-analytics-and-research', 'ai-software-and-saas', 'build-apps-with-ai', 'cloud-computing-for-beginners', 'ethical-hacking-for-beginners', 'scam-and-deepfake-protection'],
+            'Learn hidden digital skills of 2027': ['ai-agent-orchestration', 'ai-context-engineering', 'ai-agent-security', 'ai-testing-and-red-teaming', 'digital-forensics-and-media-verification', 'data-engineering', 'workflow-engineering', 'privacy-preserving-analytics', 'digital-twins-and-simulation', 'multilingual-voice-ai'],
         };
         let master2027Goal = '';
 
@@ -3007,7 +3008,7 @@
                             <h3 id="master2027DialogTitle" class="text-2xl font-bold leading-tight">${course.title}</h3>
                             <p class="mt-3 text-slate-600">${course.description}</p>
                             <p class="mt-4 font-semibold">This is a complete course. You can start as soon as you pay.</p>
-                            <ul class="mt-2 list-disc pl-5 space-y-1 text-slate-600"><li>${course.lessonCount} written lessons, each with a worked example and step-by-step instructions</li><li>${course.lessonCount} real-life decisions, ${course.lessonCount} practical tasks and ${course.moduleCount} quizzes</li><li>An AI guide that answers questions and gives feedback on your work</li><li>A final project and a certificate</li><li>About ${course.estimatedHours} hours, including practice, at your own pace</li></ul>
+                            <ul class="mt-2 list-disc pl-5 space-y-1 text-slate-600"><li>${course.lessonCount} written lessons, each with a worked example and step-by-step instructions</li>${course.worksheetCount ? `<li>${course.worksheetCount} ready-made worksheets to plan and record your work</li>` : ''}<li>${course.lessonCount} real-life decisions, ${course.lessonCount} practical tasks and ${course.moduleCount} quizzes</li><li>An AI guide that answers questions and gives feedback on your work</li><li>A final project and a certificate</li><li>About ${course.estimatedHours} hours, including practice, at your own pace</li></ul>
                             <h4 class="mt-6 font-bold">What you will learn</h4>
                             <ol class="mt-3 space-y-3 text-slate-600">${(course.outline || []).map(mod => `<li><span class="font-semibold text-slate-900">${mod.title}</span><br>${mod.lessons.join(' · ')}</li>`).join('')}</ol>
                             <a href="https://wa.me/?text=${encodeURIComponent(`${course.title}\n\nSee the lessons and price: https://ddei.online/course/${course.id}?utm_source=share`)}" target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-2 min-h-[48px] px-5 font-semibold rounded-2xl border"><i class="fa-brands fa-whatsapp text-[#128C4B] text-xl" aria-hidden="true"></i>Share with a friend</a>
@@ -3651,6 +3652,30 @@
                     <ul class="mt-1 list-disc pl-5 space-y-1 text-slate-700">${workshop.mistakes.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>
                 </div>`;
         }
+        // Some tasks come with a worksheet: headings the learner fills in below.
+        function worksheetHTML(worksheet) {
+            if (!worksheet) return '';
+            return `
+                <div class="mt-5 bg-white border rounded-2xl p-4 sm:p-5">
+                    <h6 class="font-semibold">Your worksheet: ${escapeHtml(worksheet.title)}</h6>
+                    <ul class="mt-2 list-disc pl-5 space-y-1 text-slate-700">${worksheet.fields.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>
+                    <button type="button" onclick="fillWorksheet()" class="mt-4 px-4 py-3 border rounded-2xl text-sm font-semibold text-[#0A66C2]">Put these headings in my work</button>
+                </div>`;
+        }
+        // Adds only the headings that are missing, below anything already written.
+        function fillWorksheet() {
+            const { worksheet } = activeLesson().lesson;
+            const input = document.getElementById('taskInput');
+            const missing = worksheet.fields.filter((text) => !input.value.includes(`${text}:`));
+            const text = [input.value.trimEnd(), ...missing.map((field) => `${field}:\n`)].filter(Boolean).join('\n\n');
+            const fits = text.length <= input.maxLength;
+            if (fits && missing.length) {
+                input.value = text;
+                saveTaskDraft(text);
+            }
+            input.focus();
+            if (!fits) document.getElementById('taskStatus').textContent = 'There is no space left for the headings. Shorten your work first.';
+        }
         function tickTaskStep(index, done) {
             const all = readLocalObject('dsb_task_steps_v1');
             const rest = (all[lessonStorageId()] || []).filter((i) => i !== index);
@@ -3682,6 +3707,7 @@
             return `
                 <p class="text-base sm:text-lg leading-relaxed text-slate-800">${lessonHtml(step.text)}</p>
                 ${taskGuideHTML(lesson.workshop)}
+                ${worksheetHTML(lesson.worksheet)}
                 <label for="taskInput" class="block font-semibold text-sm text-slate-800 mt-6">Your work</label>
                 <p class="text-sm text-slate-600 mt-1">Write your answer or your notes. If you made something outside this page, describe it here. Leave out real people's private details.</p>
                 <textarea id="taskInput" rows="8" maxlength="3000" oninput="saveTaskDraft(this.value)" class="w-full mt-2 border-2 rounded-2xl p-4 text-base bg-white focus:outline-none focus:ring-2 focus:ring-[#0A66C2]">${escapeHtml(readTaskDraft())}</textarea>

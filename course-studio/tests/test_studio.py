@@ -54,7 +54,7 @@ def test_every_lesson_makes_a_complete_show(settings):
         assert len(text["title"]) <= 100 and len(text["description"]) <= 4900 and not set("<>") & set(text["title"] + text["description"])
         assert sum(len(tag) + 3 for tag in text["tags"]) < 500
         (short if episode.promo else long).append(show["duration"])
-    assert len(long) > 900 and len(short) == 90
+    assert len(long) > 900 and len(short) == 110
     assert 112 < np.median(long) < 126 and max(short) < 60, (np.median(long), max(short))
 
 

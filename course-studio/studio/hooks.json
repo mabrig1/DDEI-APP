@@ -268,5 +268,65 @@
   "top": "Good app",
   "bottom": "Bad network?",
   "emoji": "📶"
+ },
+ "ai-agent-orchestration-m1-l1": {
+  "title": "Never Give an AI Agent Your Real Customer List",
+  "top": "AI agent?",
+  "bottom": "Not this data!",
+  "emoji": "🤖"
+ },
+ "ai-context-engineering-m1-l1": {
+  "title": "Your AI Is Guessing. Give It This First",
+  "top": "Your AI",
+  "bottom": "Is guessing!",
+  "emoji": "🎯"
+ },
+ "ai-agent-security-m1-l1": {
+  "title": "Never Test a Website Without This One Page",
+  "top": "Testing a site?",
+  "bottom": "Get this first!",
+  "emoji": "🔐"
+ },
+ "ai-testing-and-red-teaming-m1-l1": {
+  "title": "Want to Break a Chatbot? Don’t Start With a Bank’s",
+  "top": "Break a chatbot?",
+  "bottom": "Not this one!",
+  "emoji": "🕵️"
+ },
+ "digital-forensics-and-media-verification-m1-l1": {
+  "title": "Real or Fake? Never Answer in Two Minutes",
+  "top": "Real or fake?",
+  "bottom": "Don’t rush!",
+  "emoji": "🔍"
+ },
+ "data-engineering-m1-l1": {
+  "title": "They Sent the ONLY Copy of the Sales File. Do This First",
+  "top": "Only one copy!",
+  "bottom": "Do this first",
+  "emoji": "😱"
+ },
+ "workflow-engineering-m1-l1": {
+  "title": "“Automate Everything by Tomorrow!” Say This Instead",
+  "top": "Automate it all",
+  "bottom": "By tomorrow?",
+  "emoji": "⏰"
+ },
+ "privacy-preserving-analytics-m1-l1": {
+  "title": "You Can See Real Patient Records. Don’t Practise on Them",
+  "top": "No names in it?",
+  "bottom": "Still not safe!",
+  "emoji": "🙈"
+ },
+ "digital-twins-and-simulation-m1-l1": {
+  "title": "Should a Spreadsheet Control a Real Water Pump?",
+  "top": "Can a sheet",
+  "bottom": "Run this pump?",
+  "emoji": "💧"
+ },
+ "multilingual-voice-ai-m1-l1": {
+  "title": "“Copy This Pastor’s Voice for a Joke.” Would You?",
+  "top": "Copy his voice?",
+  "bottom": "Just a joke?",
+  "emoji": "🎙️"
  }
 }

@@ -1,4 +1,4 @@
-Seven covers (AI automation, business and grants, app building, scam and phone security, ethical hacking, cloud computing, importing from China) use Fluent Emoji artwork: https://github.com/microsoft/fluentui-emoji. All other pictures here were supplied by the site owner. The licence below covers the Fluent Emoji artwork only.
+Seven covers (AI automation, business and grants, app building, scam and phone security, ethical hacking, cloud computing, importing from China) use Fluent Emoji artwork: https://github.com/microsoft/fluentui-emoji. All other pictures here, including the ten Mabrig Technologies covers for the Hidden Digital Skills courses, were supplied by the site owner. The licence below covers the Fluent Emoji artwork only.
 
     MIT License
 

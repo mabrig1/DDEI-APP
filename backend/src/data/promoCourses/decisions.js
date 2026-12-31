@@ -1,4 +1,4 @@
-// The "What would you do?" decision in each lesson, from decisions1.js … 5.js.
+// The "What would you do?" decision in each lesson, from decisions1.js … 7.js.
 //
 //   # course id      ### Lesson title, exactly as in the course text
 //   % the situation
@@ -8,7 +8,8 @@
 // lesson and the learner gets feedback at once, even on a poor connection.
 const crypto = require('crypto');
 
-const SOURCES = [require('./decisions1'), require('./decisions2'), require('./decisions3'), require('./decisions4'), require('./decisions5')];
+const SOURCES = [require('./decisions1'), require('./decisions2'), require('./decisions3'), require('./decisions4'), require('./decisions5'),
+  require('./decisions6'), require('./decisions7')];
 
 const hash = (text) => crypto.createHash('sha256').update(text).digest('hex');
 
