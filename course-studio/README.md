@@ -6,7 +6,9 @@ For each video it picks a lesson, opens the site, scrolls to the course, opens i
 
 Every sentence comes from the course itself. The studio does not promise income or quote prices.
 
-You get, for each video: `video.mp4` with word-by-word captions, `captions.srt`, `thumbnail.jpg`, a title and description for YouTube, and a post caption with hashtags for TikTok, Instagram, Facebook and WhatsApp.
+You get, for each video: `video.mp4` with big word-by-word captions, background music and sound effects, `captions.srt`, `thumbnail.jpg`, a title and description for YouTube, and a post caption with hashtags for TikTok, Instagram, Facebook and WhatsApp.
+
+The music and effects are made by the app itself, so there is no song for YouTube or TikTok to claim. Each course has its own tune. Change the volume with `MUSIC` and `EFFECTS` in `settings.env` (0 = off).
 
 | Shape | Size | For |
 | --- | --- | --- |

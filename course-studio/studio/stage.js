@@ -7,20 +7,30 @@
   const easeInOut = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
   // Steady scrolling with a soft start and stop, so people can read along.
   const glide = (x) => { const e = 0.12; const v = 1 / (1 - e); if (x < e) return (v * x * x) / (2 * e); if (x > 1 - e) return 1 - (v * (1 - x) ** 2) / (2 * e); return v * (x - e / 2); };
+  // Goes a little too far and settles, so things seem to pop in.
+  const spring = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2);
+  const chance = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
   const mix = (a, b, x) => a + (b - a) * x;
   const round = (value, digits = 2) => Number(value.toFixed(digits));
   // Straight quotes become curly ones; the heading font draws a straight opening quote like a closing one.
   const curl = (text) => String(text).replace(/(^|[\s(\[])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '’');
   const esc = (text) => curl(text).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  // The last word of a title in yellow.
+  const lit = (text) => esc(text).replace(/(\S+)\s*$/, '<em>$1</em>');
+  // Big captions look cleaner without commas, full stops and quotes at the ends of words.
+  const bare = (word) => word.replace(/^[“‘"'(\[]+|[”’"')\],.;:]+$/g, '') || word;
+  const COLOURS = ['#ffe14d', '#5dffa0', '#6fe3ff'];
+  const PARTY = ['#ffe14d', '#ff4fa3', '#5b3df5', '#21c97a', '#29b6ff', '#ff8a3d'];
+  const STICKERS = { hook: '🤔', find: '👇', course: '📚', outline: '📋', teach: '💡', answer: '🧠', best: '🎉', close: '🚀' };
   const instant = (el, top) => el.scrollTo({ top, behavior: 'instant' });
 
   const CSS = `
     :host { all: initial; position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     .root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #14103d; -webkit-font-smoothing: antialiased; }
-    .board { position: absolute; inset: 0; padding: 44px 56px 132px; display: flex; visibility: hidden;
+    .board { position: absolute; inset: 0; padding: 44px 56px 158px; display: flex; visibility: hidden;
       background: radial-gradient(60% 70% at 0% 0%, #a6e9ff 0, transparent 70%), radial-gradient(60% 70% at 100% 0%, #ffb9e4 0, transparent 70%),
-        radial-gradient(70% 80% at 100% 100%, #b9f5e0 0, transparent 70%), radial-gradient(70% 70% at 0% 100%, #cdb8ff 0, transparent 70%), #ece4ff; }
+        radial-gradient(70% 80% at 100% 100%, #b9f5e0 0, transparent 70%), radial-gradient(70% 70% at 0% 100%, #cdb8ff 0, transparent 70%) #ece4ff; background-size: 150% 150%; }
     .board.veil { background: rgba(20, 16, 61, .62); align-items: center; justify-content: center; }
     .panel { background: rgba(255,255,255,.86); border: 2px solid #fff; border-radius: 28px; box-shadow: 0 24px 60px rgba(35,20,90,.16); }
     h1, h2 { font-family: 'Space Grotesk', Inter, sans-serif; letter-spacing: -.02em; line-height: 1.12; font-weight: 700; text-wrap: balance; }
@@ -30,6 +40,7 @@
     .ask { width: 860px; padding: 44px 52px; }
     .ask h1 { font-size: 46px; }
 
+    .points li, .choices li { border: 4px solid #fff; } .points .live { border-color: #5b3df5; background: #fff; }
     .teach { gap: 48px; align-items: center; }
     .teach .side { width: 400px; flex: none; display: grid; gap: 20px; }
     .teach h2 { font-size: 40px; }
@@ -62,15 +73,24 @@
     .touch .cursor svg { display: none; }
     .ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 5px solid #5b3df5; }
 
-    .caption { position: absolute; left: 50%; bottom: 30px; max-width: 1100px; width: max-content; padding: 10px 26px 12px; border-radius: 18px;
-      background: #14103d; color: #fff; font-size: 42px; line-height: 1.15; font-weight: 800; word-spacing: .1em; text-align: center; text-wrap: balance; }
+    .caption { position: absolute; left: 50%; bottom: 22px; width: max-content; white-space: nowrap; font: 400 96px/1.2 Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .015em; word-spacing: .14em;
+      color: #fff; -webkit-text-stroke: .17em #0b0824; paint-order: stroke fill; filter: drop-shadow(0 6px 0 rgba(11,8,36,.55)); }
+    .count { position: absolute; left: 50%; bottom: 22px; width: 124px; height: 124px; margin-left: -62px; border-radius: 50%; display: grid; place-items: center; background: #ff2f7e; border: 8px solid #fff;
+      box-shadow: 0 10px 30px rgba(35,20,90,.4); color: #fff; font: 400 74px/1 Anton, Impact, sans-serif; }
+    .sticker { position: absolute; right: 44px; bottom: 26px; font-size: 96px; line-height: 1.1; filter: drop-shadow(0 6px 8px rgba(20,16,61,.3)); }
+    .bar { position: absolute; left: 0; top: 0; height: 8px; width: 100%; transform-origin: 0 0; background: #ffd21f; }
+    .swipe { position: absolute; top: -10%; left: -50%; width: 200%; height: 120%; display: grid; place-items: center; background: linear-gradient(100deg, #5b3df5, #a3157f);
+      box-shadow: 50px 0 #ffd21f, 100px 0 #ff2f7e, -50px 0 #ffd21f, -100px 0 #ff2f7e; }
+    .swipe p { transform: skewX(12deg) rotate(-4deg); font: 400 150px/1.1 Anton, Impact, sans-serif; text-transform: uppercase; color: #fff; -webkit-text-stroke: .1em #0b0824; paint-order: stroke fill; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    em { font-style: normal; color: #ffd21f; }
 
     .headline { display: none; }
-    .caption span { display: inline-block; } .caption .now { color: #ffd84d; }
+    .caption span { display: inline-block; }
     /* Phone shape: 432 x 768. A title strip stays on top for the whole video. The lowest fifth stays clear for the buttons and title that Shorts draws there. */
-    .tall .board { flex-direction: column; justify-content: center; align-items: stretch; gap: 16px; padding: 142px 20px 236px; }
+    .tall .board { flex-direction: column; justify-content: center; align-items: stretch; gap: 16px; padding: 142px 20px 262px; }
     .tall .headline { position: absolute; inset: 0 0 auto; height: 124px; padding: 12px 22px; background: #000; color: #fff; display: grid; place-items: center; text-align: center; }
-    .tall .headline p { font: 700 38px/1.14 'Space Grotesk', Inter, sans-serif; letter-spacing: -.01em; max-height: 100px; width: 100%; text-wrap: balance; }
+    .tall .headline p { font: 400 44px/1.13 Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .01em; max-height: 100px; width: 100%; text-wrap: balance; }
     .tall .board.veil { align-items: center; }
     .tall .panel { border-radius: 20px; }
     .tall .cover { border-width: 4px; border-radius: 18px; }
@@ -84,11 +104,14 @@
     .tall .close .side { width: 100%; } .tall .close .cover { width: 66%; } .tall .close .text { flex: none; gap: 14px; } .tall .close h2 { font-size: 27px; } .tall .close ul { font-size: 18px; gap: 6px; }
     .tall .close .where { font-size: 17px; }
     .tall .link { font-size: 28px; padding: 14px 26px; }
-    .tall .caption { bottom: 164px; max-width: 412px; font-size: 33px; padding: 8px 18px 10px; border-radius: 15px; }
+    .tall .caption { bottom: 158px; font-size: 80px; }
+    .tall .count { bottom: 156px; width: 104px; height: 104px; margin-left: -52px; font-size: 60px; }
+    .tall .sticker { right: auto; left: 0; width: 100%; text-align: center; bottom: 34px; font-size: 88px; }
+    .tall .bar { top: 124px; height: 6px; } .tall .swipe p { font-size: 76px; }
 
     /* Thumbnail, wide only */
     .thumb { align-items: center; gap: 40px; padding: 48px; color: #fff; background: radial-gradient(70% 90% at 100% 0%, #5b3df5 0, transparent 70%), radial-gradient(60% 80% at 0% 100%, #a3157f 0, transparent 70%), #14103d; }
-    .thumb h1 { font-size: 92px; line-height: 1.02; } .thumb .text { flex: 1; display: grid; gap: 26px; } .thumb .side { width: 520px; flex: none; }
+    .thumb h1 { font: 400 124px/1.08 Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .005em; } .thumb .text { flex: 1; display: grid; gap: 26px; } .thumb .side { width: 520px; flex: none; }
     .thumb .link { font-size: 36px; padding: 14px 30px; background: #fff; color: #14103d; }`;
 
   const stage = {
@@ -96,20 +119,15 @@
       this.show = show;
       const { lesson, course, format } = show;
       const mark = (name) => show.lines.find((line) => line.mark === name)?.start;
-      const scene = (name) => show.lines.filter((line) => line.scene === name);
-      const starts = Object.fromEntries(['hook', 'find', 'course', 'outline', 'teach', 'answer', 'close'].map((name) => [name, scene(name).length ? scene(name)[0].start - 0.35 : Infinity]));
-      starts.end = Math.min(starts.teach, starts.close); // when the course window has been read
+      const starts = show.at;
       const puzzle = lesson.challenge;
-      this.at = { ...starts, open: mark('open'), click: mark('open') + 1.1, best: mark('best') };
+      this.at = starts;
 
       const cover = course.cover ? `<img class="cover" src="${esc(course.cover)}" alt="">` : '';
       const reveal = (time, html, tag = 'div', cls = '') => `<${tag} class="${cls}" data-at="${time}">${html}</${tag}>`;
       const modules = course.moduleTitles.map((title) => title.replace(/^Module \d+:\s*/i, ''));
       const most = format === 'tall' ? 9 : 12;
       const place = `${esc(course.short)}<br>Module ${lesson.module}`;
-      const gains = course.is2027
-        ? ['A worked example in every lesson', 'Step-by-step instructions and a task', 'An AI guide that gives you feedback', 'A final project and a certificate']
-        : [`${course.lessonCount} lessons at your own pace`, 'A quiz in every module', ...(course.certified ? ['A certificate'] : [])];
 
       const host = document.createElement('div');
       host.id = 'ddei-course-studio';
@@ -126,14 +144,18 @@
           <ol class="choices">${puzzle.choices.map((text, i) => { const row = (sign) => `<b>${sign}</b><span>${esc(text)}</span>`;
             return reveal(mark(`choice${i}`) ?? 0, row('ABCDEF'[i]) + (i === puzzle.best ? `<div class="good" data-best>${row('✓')}</div>` : ''), 'li', `panel${i === puzzle.best ? '' : ' other'}`); }).join('')}</ol></section>
         <section class="board close" data-board="close"><div class="side">${cover || `<p class="where">Destiny Skills Bridge</p><h2>${esc(course.short)}</h2>`}</div>
-          <div class="text">${cover ? `<h2>${esc(course.short)}</h2>` : ''}<ul>${gains.map((text, i) => reveal(starts.close + 0.5 + i * 1.4, esc(text), 'li')).join('')}</ul>${reveal(mark('link'), 'ddei.online', 'div', 'link')}${show.presentedBy ? reveal(mark('credit'), `Presented by ${esc(show.presentedBy)}`, 'p', 'where') : ''}</div></section>
-        <section class="board thumb" data-board="thumb"><div class="text"><h1 data-fit="430">${esc(lesson.title)}</h1><div class="link">ddei.online</div></div>${cover ? `<div class="side">${cover}</div>` : ''}</section>
-        <div class="headline"><p data-fit="100">${esc(lesson.title)}</p></div><div class="caption"></div></div>`;
+          <div class="text">${cover ? `<h2>${esc(course.short)}</h2>` : ''}<ul>${show.gains.map((text, i) => reveal(starts.close + 0.5 + i * 1.4, esc(text), 'li')).join('')}</ul>${reveal(mark('link'), 'ddei.online', 'div', 'link')}${show.presentedBy ? reveal(mark('credit'), `Presented by ${esc(show.presentedBy)}`, 'p', 'where') : ''}</div></section>
+        <section class="board thumb" data-board="thumb"><div class="text"><h1 data-fit="430">${lit(lesson.title)}</h1><div class="link">ddei.online</div></div>${cover ? `<div class="side">${cover}</div>` : ''}</section>
+        <canvas></canvas><div class="sticker"></div><div class="swipe"><p></p></div>
+        <div class="headline"><p data-fit="100">${lit(lesson.title)}</p></div><div class="bar"></div><div class="count"></div><div class="caption"></div></div>`;
       document.body.append(host);
       host.showPopover();
       const $ = (selector) => shadow.querySelector(selector);
       this.host = host;
-      this.parts = { ring: $('.ring'), ripple: $('.ripple'), cursor: $('.cursor'), caption: $('.caption') };
+      this.parts = { ring: $('.ring'), ripple: $('.ripple'), cursor: $('.cursor'), caption: $('.caption'), count: $('.count'), sticker: $('.sticker'), bar: $('.bar'), swipe: $('.swipe'), canvas: $('canvas') };
+      this.points = [...shadow.querySelectorAll('.points li')];
+      this.parts.canvas.width = window.innerWidth * 1.5;
+      this.parts.canvas.height = window.innerHeight * 1.5;
       this.boards = [...shadow.querySelectorAll('.board')].map((el) => ({ el, name: el.dataset.board, reveals: [...el.querySelectorAll('[data-at]')].map((item) => ({ el: item, at: Number(item.dataset.at) })) }));
       this.good = $('[data-best]');
       this.others = [...shadow.querySelectorAll('.choices .other')];
@@ -199,21 +221,36 @@
       const caption = show.captions.findIndex((item) => t >= item.start && t < item.end + 0.18);
       const live = !board || board === 'hook';
       const open = this.dialogPath && t >= at.click;
+      const swipe = show.swipes.findIndex((item) => Math.abs(t - item.at) < 0.45);
+      const count = show.countdown.findLastIndex((start) => t >= start && t < start + 0.8);
+      const scene = ['close', 'best', 'answer', 'teach', 'outline', 'course', 'find', 'hook'].find((name) => t >= at[name]) || 'hook';
+      const party = [at.best, at.link].find((start) => t >= start && t < start + 2.6);
+      const beat = Math.floor(t * 15) / 15; // gentle movement needs fewer pictures
       return {
+        beat,
+        scene,
+        enter: round(part(t, scene === 'hook' ? -1 : at[scene], 0.4)),
+        swipe,
+        slide: swipe < 0 ? 0 : round((t - show.swipes[swipe].at) / 0.45, 3),
+        count,
+        tick: count < 0 ? 0 : round(part(t, show.countdown[count], 0.8)),
+        party: party === undefined ? -1 : round(t - party),
+        live: board === 'teach' ? this.boards.find((b) => b.name === 'teach').reveals.findLastIndex((r) => t >= r.at) : -1,
+        punch: round(part(t, 0, 0.5)),
         board,
         scroll: live ? round(mix(0, plan.scroll, easeInOut(part(t, at.find + 0.5, at.open - at.find - 1.1))) * devicePixelRatio, 0) / devicePixelRatio : null,
         open,
-        fade: open ? round(easeOut(part(t, at.click, 0.35))) : 1,
+        fade: open ? round(part(t, at.click, 0.4)) : 1,
         inner: open && !board ? round(plan.dialog * glide(part(t, at.course + 1.6, at.end - at.course - 2.4)) * devicePixelRatio, 0) / devicePixelRatio : 0,
         ring: board ? 0 : round(part(t, at.open - 0.5, 0.3) * (this.dialogPath ? 1 - part(t, at.click, 0.2) : 1)),
         cursor: board || t < at.open - 1.6 || t > at.click + 0.7 ? null
           : [round(mix(window.innerWidth * 0.86, target[0], move), 1), round(mix(window.innerHeight * 1.02, target[1], move), 1)],
         ripple: !board && t >= at.click && t < at.click + 0.5 ? round(part(t, at.click, 0.5)) : null,
-        best: board === 'answer' ? round(easeOut(part(t, at.best + 0.9, 0.4))) : 0,
-        reveals: board ? this.boards.find((b) => b.name === board).reveals.map((r) => round(easeOut(part(t, r.at, 0.45)))) : [],
+        best: board === 'answer' ? round(part(t, at.best, 0.45)) : 0,
+        reveals: board ? this.boards.find((b) => b.name === board).reveals.map((r) => round(part(t, r.at, 0.45))) : [],
         caption,
         word: caption < 0 ? -1 : show.captions[caption].words.findLastIndex(([, start]) => t >= start - 0.04),
-        pop: caption < 0 ? 0 : round(easeOut(part(t, show.captions[caption].start, 0.14))),
+        pop: caption < 0 ? 0 : round(part(t, show.captions[caption].start, 0.18)),
       };
     },
 
@@ -242,8 +279,8 @@
       }
       if (s.scroll !== null) instant(window, s.scroll);
       if (s.open) {
-        dialog.style.opacity = s.fade;
-        dialog.style.transform = `translateY(${(1 - s.fade) * 24}px)`;
+        dialog.style.opacity = Math.min(1, s.fade * 3);
+        dialog.style.transform = s.fade < 1 ? `scale(${mix(0.7, 1, spring(s.fade))})` : 'none';
         instant(dialog.querySelector('.overflow-y-auto'), s.inner);
       }
       const [x, y, w, h] = this.plan.box;
@@ -255,22 +292,73 @@
       for (const board of this.boards) {
         const on = board.name === s.board;
         board.el.style.visibility = on ? 'visible' : 'hidden';
-        if (on) board.reveals.forEach((item, i) => { item.el.style.opacity = s.reveals[i]; item.el.style.transform = `translateY(${(1 - s.reveals[i]) * 16}px)`; });
+        if (on) board.reveals.forEach((item, i) => { item.el.style.opacity = Math.min(1, s.reveals[i] * 3); item.el.style.transform = `translateX(${(1 - spring(s.reveals[i])) * -60}px) scale(${mix(0.8, 1, spring(s.reveals[i]))})`; });
+        if (on && board.name !== 'hook') board.el.style.backgroundPosition = `${50 + 50 * Math.sin(s.beat * 0.7)}% ${50 + 50 * Math.cos(s.beat * 0.55)}%`;
+        if (on && board.name === 'hook') board.reveals[0].el.style.transform = `scale(${mix(1.25, 1, easeOut(s.punch))}) rotate(${round(Math.sin(s.beat * 2) * 1.2)}deg)`;
       }
-      if (this.good) this.good.style.opacity = s.best;
+      if (this.good) {
+        this.good.style.opacity = Math.min(1, s.best * 4);
+        if (s.board === 'answer' && s.best) this.good.parentElement.style.transform = `scale(${1 + 0.07 * Math.sin(Math.PI * s.best)})`;
+      }
+      this.points.forEach((el, i) => el.classList.toggle('live', i === s.live));
+      this.decorate(s);
       if (s.board === 'answer') this.others.forEach((el) => { el.style.filter = `opacity(${1 - s.best * 0.55})`; });
       if (caption.dataset.shown !== String(s.caption)) {
         caption.dataset.shown = s.caption;
-        caption.innerHTML = s.caption < 0 ? '' : this.show.captions[s.caption].words.map(([word]) => `<span>${esc(word)}</span>`).join(' ');
+        caption.innerHTML = s.caption < 0 ? '' : this.show.captions[s.caption].words.map(([word]) => `<span>${bare(esc(word))}</span>`).join(' ');
+        // As big as the screen allows.
+        caption.style.fontSize = '';
+        const room = window.innerWidth * (this.show.format === 'tall' ? 0.9 : 0.72);
+        if (caption.offsetWidth > room) caption.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(caption).fontSize) * room / caption.offsetWidth)}px`;
       }
-      [...caption.children].forEach((el, i) => { el.className = i === s.word ? 'now' : ''; });
-      caption.style.transform = `translateX(-50%) scale(${round(mix(0.86, 1, s.pop), 3)})`;
-      caption.style.visibility = s.caption < 0 ? 'hidden' : 'visible';
+      const colour = COLOURS[Math.max(0, s.caption) % COLOURS.length];
+      [...caption.children].forEach((el, i) => { el.style.color = i === s.word ? colour : ''; el.style.transform = i === s.word ? 'translateY(-4%) scale(1.08)' : ''; });
+      caption.style.transform = `translateX(-50%) rotate(${[-2, 1.5, 0][Math.max(0, s.caption) % 3]}deg) scale(${round(mix(0.55, 1, spring(s.pop)), 3)})`;
+      caption.style.visibility = s.caption < 0 || s.count >= 0 ? 'hidden' : 'visible';
+    },
+
+    // The playful parts: progress bar, sticker, swipe, countdown and confetti.
+    decorate(s) {
+      const { count, sticker, bar, swipe, canvas } = this.parts;
+      bar.style.transform = `scaleX(${round(s.beat / this.show.duration, 4)})`;
+      sticker.textContent = STICKERS[s.scene];
+      sticker.style.transform = `translateY(${round(Math.sin(s.beat * 4) * 7)}px) rotate(${round(Math.sin(s.beat * 2.6) * 9)}deg) scale(${round(spring(s.enter), 3)})`;
+      sticker.style.visibility = 'visible';
+      swipe.style.visibility = s.swipe < 0 ? 'hidden' : 'visible';
+      if (s.swipe >= 0) {
+        // Rushes in, almost stops while it covers the screen, and rushes out.
+        const way = s.swipe % 2 ? 1 : -1;
+        swipe.style.transform = `translateX(${round(way * Math.sign(s.slide) * Math.abs(s.slide) ** 2.4 * window.innerWidth * 2.2, 1)}px) skewX(-12deg)`;
+        swipe.firstElementChild.textContent = this.show.swipes[s.swipe].label;
+      }
+      count.style.visibility = s.count < 0 ? 'hidden' : 'visible';
+      if (s.count >= 0) { count.textContent = 3 - s.count; count.style.transform = `scale(${round(mix(0.4, 1, spring(clamp(s.tick * 3))) * (1 - 0.15 * s.tick), 3)})`; }
+      const pen = canvas.getContext('2d');
+      const { width, height } = canvas;
+      pen.clearRect(0, 0, width, height);
+      if (s.party < 0) return;
+      const unit = Math.min(width, height) / 648;
+      for (let i = 0; i < 130; i += 1) {
+        const side = i % 2 ? 1 : -1; // two cannons, one on each side
+        const speed = (500 + 900 * chance(i)) * unit;
+        const angle = -Math.PI / 2 - side * (0.15 + 0.75 * chance(i + 500));
+        const drag = (1 - Math.exp(-1.6 * s.party)) / 1.6;
+        const x = width * (side > 0 ? 1.02 : -0.02) + Math.cos(angle) * speed * drag * (width / height > 1 ? 1.5 : 0.8);
+        const y = height * 0.72 + Math.sin(angle) * speed * drag * 1.5 + 330 * unit * s.party ** 2;
+        const size = (9 + 11 * chance(i + 900)) * unit;
+        pen.save();
+        pen.globalAlpha = clamp((2.6 - s.party) / 0.6);
+        pen.translate(x, y);
+        pen.rotate(chance(i + 77) * 6 + s.party * (3 + 6 * chance(i + 33)) * side);
+        pen.fillStyle = PARTY[i % PARTY.length];
+        pen.fillRect(-size / 2, -size / 4, size, (size / 2) * (0.35 + Math.abs(Math.cos(s.party * 7 + i))));
+        pen.restore();
+      }
     },
 
     thumbnail() {
       for (const board of this.boards) board.el.style.visibility = board.name === 'thumb' ? 'visible' : 'hidden';
-      this.parts.caption.style.visibility = 'hidden';
+      for (const name of ['caption', 'count', 'sticker', 'bar', 'swipe', 'canvas']) this.parts[name].style.visibility = 'hidden';
       this.parts.cursor.style.opacity = this.parts.ring.style.opacity = 0;
     },
   };

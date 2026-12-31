@@ -8,7 +8,7 @@ quote a price. Scenes:
   course   what the course is for
   outline  scroll the list of lessons
   teach    the lesson, one takeaway for each paragraph
-  answer   the choices, then the best one and why
+  answer   the choices, a 3-2-1 countdown, then the best one and why
   close    what the full course adds, and where to find it
 
 A short promo leaves out `teach` and `answer`.
@@ -47,6 +47,7 @@ QUIZ_HOOKS = ("Can you answer this one?", "Quick question before we start.",
 
 
 LONGEST_OPENING = 180
+COUNTDOWN = 2.6  # seconds
 
 
 def write(course, lesson, presented_by="", promo=False):
@@ -92,7 +93,9 @@ def write(course, lesson, presented_by="", promo=False):
     say("answer", "Back to our question.", mark="choices")
     for index, choice in enumerate(puzzle["choices"]):
         lines.append({"scene": "answer", "text": _end(f"{'ABCDEF'[index]}: {choice}"), "mark": f"choice{index}"})
-    say("answer", f"The best answer is {'ABCDEF'[puzzle['best']]}.", mark="best")
+    say("answer", "You have three seconds. Choose now!", mark="think")
+    # `wait` leaves a silence before the line, here for the 3-2-1 countdown.
+    say("answer", f"The best answer is {'ABCDEF'[puzzle['best']]}.", mark="best", wait=COUNTDOWN)
     if puzzle["why"]:
         say("answer", _end(puzzle["why"]), mark="best")
 

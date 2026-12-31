@@ -39,6 +39,8 @@ class Settings:
     fps: int
     workers: int
     show_prices: bool
+    music: float
+    effects: float
     publish: str
     privacy: str
     port: int
@@ -72,6 +74,8 @@ def load(path=ROOT / "settings.env"):
         fps=int(get("FPS", "30")),
         workers=int(get("WORKERS", str(max(1, min(4, (os.cpu_count() or 2) - 1))))),
         show_prices=get("SHOW_PRICES", "no").lower() in ("yes", "true", "1"),
+        music=float(get("MUSIC", "1")),
+        effects=float(get("EFFECTS", "1")),
         publish=_choice("PUBLISH", get("PUBLISH", "review"), ("review", "auto")),
         privacy=_choice("PRIVACY", get("PRIVACY", "public"), ("public", "unlisted", "private")),
         port=int(get("PORT", "8027")),

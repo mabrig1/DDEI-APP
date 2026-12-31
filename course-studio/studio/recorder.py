@@ -23,15 +23,17 @@ SHAPES = {
 }
 FONTS = (("Inter", "inter-latin-ext-wght-normal.woff2", "U+100-2AF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20C0"),
          ("Inter", "inter-latin-wght-normal.woff2", "U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212"),
-         ("Space Grotesk", "space-grotesk-latin-wght-normal.woff2", "U+0-FF,U+2000-206F"))
+         ("Space Grotesk", "space-grotesk-latin-wght-normal.woff2", "U+0-FF,U+2000-206F"),
+         ("Anton", "anton-latin-ext-400-normal.woff2", "U+100-2AF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20C0"),
+         ("Anton", "anton-latin-400-normal.woff2", "U+0-FF,U+2000-206F,U+20AC,U+2122"))
 # Chat buttons would sit on top of the course cards.
 HIDDEN = "#helpBotToggleBtn, a[title='Chat with us on WhatsApp'], #phoneBar { display: none !important; }"
 HEADLINE = 124  # height of the title strip on phone-shaped videos, as in stage.js
 # Leave room for the captions under the course window, and make its text easy to read on a phone.
 WINDOW = {
-    "wide": "#master2027Dialog { zoom: 1.25; margin-top: 14px !important; } #master2027Dialog > div { max-height: calc((100dvh - 128px) / 1.25) !important; }",
+    "wide": "#master2027Dialog { zoom: 1.25; margin-top: 14px !important; } #master2027Dialog > div { max-height: calc((100dvh - 158px) / 1.25) !important; }",
     "tall": f"body {{ padding-top: {HEADLINE}px !important; }} #master2027Dialog {{ margin-top: {HEADLINE + 12}px !important; }} "
-            f"#master2027Dialog > div {{ max-height: calc(100dvh - {HEADLINE + 242}px) !important; }}",
+            f"#master2027Dialog > div {{ max-height: calc(100dvh - {HEADLINE + 272}px) !important; }}",
 }
 # A price or an end date in a video cannot be corrected later.
 HIDDEN_PRICES = "#master2027HeroPrice, #master2027Dialog .divide-y { display: none !important; }"
@@ -76,7 +78,7 @@ def _open_page(browser, settings, show):
 
     page.add_style_tag(content=_page_css(settings.show_prices, show["format"]))
     page.evaluate("""async () => {
-        await Promise.all(['600 20px Inter', '600 20px "Space Grotesk"'].map((font) => document.fonts.load(font, 'Aa₦')));
+        await Promise.all(['600 20px Inter', '600 20px "Space Grotesk"', '20px Anton'].map((font) => document.fonts.load(font, 'Aa₦')));
         document.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
         await Promise.race([Promise.all([...document.images].map((img) => img.decode().catch(() => {}))), new Promise((done) => setTimeout(done, 20000))]);
     }""")

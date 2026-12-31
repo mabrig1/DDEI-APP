@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from studio import catalog, config, produce, script, voice, web, youtube  # noqa: E402
+from studio import catalog, config, produce, script, sound, voice, web, youtube  # noqa: E402
 from studio.recorder import CourseChanged, SiteUnavailable  # noqa: E402
 from studio.runner import MAX_ATTEMPTS, Runner  # noqa: E402
 
@@ -17,7 +17,7 @@ from studio.runner import MAX_ATTEMPTS, Runner  # noqa: E402
 @pytest.fixture
 def settings(tmp_path):
     return replace(config.load(tmp_path / "none.env"), data_dir=tmp_path, formats=["wide", "tall"], courses="all", publish="review",
-                   max_waiting=3, every_hours=4, target_seconds=90, port=8027, voice="af_heart", presented_by="Mabrig Research System", promos=True)
+                   max_waiting=3, every_hours=4, target_seconds=120, port=8027, voice="af_heart", presented_by="Mabrig Research System", promos=True)
 
 
 def quiet_voice(text):
@@ -55,7 +55,7 @@ def test_every_lesson_makes_a_complete_show(settings):
         assert sum(len(tag) + 3 for tag in text["tags"]) < 500
         (short if episode.promo else long).append(show["duration"])
     assert len(long) > 900 and len(short) == 90
-    assert 85 < np.median(long) < 98 and max(short) < 60, (np.median(long), max(short))
+    assert 112 < np.median(long) < 126 and max(short) < 60, (np.median(long), max(short))
 
 
 def test_ids_are_unique_and_neighbours_differ(settings):
@@ -79,6 +79,22 @@ def test_captions_keep_the_words_and_the_time():
     spoken_late = voice.captions([{**line, "beats": [(0, 0.0), (0.07, 0.4), (0.07, 3.0), (1, 5.0)]}], 34)
     assert spoken_late[0]["words"][0][1] < 2.1 and spoken_late[0]["words"][1][1] > 4.9  # "Stop:" then a long pause
     assert voice.srt(items).startswith("1\n00:00:02,000 --> ")
+
+
+def test_music_and_effects_stay_under_the_voice(settings):
+    episode = catalog.episodes(settings)[0]
+    timed, audio = voice.narrate(script.write(episode.course, episode.lesson, "", episode.promo), quiet_voice, 120)
+    show = produce.build_show(episode, timed, len(audio) / voice.RATE)
+    assert len(show["swipes"]) >= 4 and len(show["countdown"]) == 3
+    best = next(line for line in timed if line.get("mark") == "best")
+    assert show["countdown"][-1] + 0.7 < best["start"]  # the countdown ends before the answer is said
+    alone = sound.mix(audio, voice.RATE, show, 0, 0)
+    music = sound.mix(audio, voice.RATE, show, 1, 0) - alone
+    line = max(timed, key=lambda item: item["end"] - item["start"])
+    during = slice(int((line["start"] + 0.5) * sound.RATE), int((line["end"] - 0.5) * sound.RATE))
+    level = lambda signal: 20 * np.log10(np.sqrt(np.mean(signal[during] ** 2)))
+    assert -24 < level(music) - level(alone) < -10
+    assert np.abs(sound.mix(audio, voice.RATE, show)).max() <= 1
 
 
 # ------------------------------------------------------------- the 24/7 loop

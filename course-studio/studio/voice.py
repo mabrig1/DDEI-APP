@@ -17,7 +17,7 @@ from .script import spoken
 
 RATE = 24000
 LINE_GAP = 0.26
-SCENE_GAP = 0.55
+SCENE_GAP = 0.7  # room for the swipe between scenes
 MODEL_BASE = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231"
 MODEL_SHA256 = "8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb"
 
@@ -124,7 +124,7 @@ def narrate(lines, speak, target_seconds):
             if room > 0:
                 likely.append(i)
         speak.prepare([words(i) for i in (*sorted(chosen), *likely)])
-    total = sum(seconds(i) for i in sorted(chosen)) + scenes * SCENE_GAP + 1.2
+    total = sum(seconds(i) for i in sorted(chosen)) + scenes * SCENE_GAP + 1.2 + sum(line.get("wait", 0) for line in lines)
     closed = set()  # a paragraph stops at the first sentence that does not fit
     for i in sorted((i for i, line in enumerate(lines) if "order" in line), key=lambda i: lines[i]["order"]):
         mark = lines[i]["mark"]
@@ -149,7 +149,7 @@ def narrate(lines, speak, target_seconds):
     for i in sorted(chosen):
         line = lines[i]
         if scene is not None:
-            pause(SCENE_GAP if line["scene"] != scene else LINE_GAP)
+            pause((SCENE_GAP if line["scene"] != scene else LINE_GAP) + line.get("wait", 0))
         scene = line["scene"]
         start = clock
         pieces.append(clips[i])
@@ -180,7 +180,7 @@ def _chunks(text, width):
             length += len(word) + (n > 1)
             if length > width and n > 1 and best is not None:
                 break
-            score = abs(length - ideal) - (12 if word[-1] in ";:—.?!" else 5 if word[-1] == "," else 0) + (15 if 0 < left - length < 14 else 0)
+            score = abs(length - ideal) - (12 if word[-1] in ";:—.?!" else 5 if word[-1] == "," else 0) + (min(15, width) if 0 < left - length < width * 0.4 else 0) + (6 if length < 4 else 0)
             if best is None or score < best:
                 best, cut = score, n
         chunks.append(" ".join(words[:cut]))

@@ -5,7 +5,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from . import recorder, script, voice
+from . import recorder, script, sound, voice
 from .catalog import COLLECTION_2027, short_title
 
 CHAPTERS = {"hook": "The question", "find": "Finding the course", "course": "What the course covers",
@@ -66,13 +66,35 @@ def youtube_text(episode, timed, site_url, settings):
             for key, value in clean.items()}
 
 
+def _times(timed, is_2027):
+    """When things happen on screen. stage.js draws from these, and sound.py plays from them."""
+    scenes, marks = {}, {}
+    for line in timed:
+        scenes.setdefault(line["scene"], line["start"])
+        marks.setdefault(line.get("mark"), line)
+    never = 1e9
+    at = {scene: round(scenes[scene] - 0.35, 3) if scene in scenes else never for scene in ("hook", "find", "course", "outline", "teach", "answer", "close")}
+    at |= {"open": marks["open"]["start"], "click": marks["open"]["start"] + 1.1, "best": marks["best"]["start"] + 0.9 if "best" in marks else never,
+           "link": marks["link"]["start"], "end": min(at["teach"], at["close"])}
+    # The 2027 courses show their outline in the course window, so there is no cut before it.
+    labels = {"find": "Let’s go!", **({} if is_2027 else {"outline": "What’s inside?"}), "teach": "Lesson time!", "answer": "Quiz time!", "close": "Your turn!"}
+    swipes = [{"at": at[scene], "label": label} for scene, label in labels.items() if at[scene] < never]
+    thinking = [line["end"] for line in timed if line.get("mark") == "think"]
+    countdown = [round(thinking[-1] + 0.2 + n * 0.8, 3) for n in range(3)] if thinking else []
+    return at, swipes, countdown
+
+
 def build_show(episode, timed, duration, presented_by=""):
     """Everything the page needs to draw the video."""
     course = episode.course
     is_2027 = course["collection"] == COLLECTION_2027
+    at, swipes, countdown = _times(timed, is_2027)
+    gains = (["A worked example in every lesson", "Step-by-step instructions and a task", "An AI guide that gives you feedback", "A final project and a certificate"] if is_2027
+             else [f"{course['lessonCount']} lessons at your own pace", "A quiz in every module", *(["A certificate"] if course["certified"] else [])])
     return {
+        "at": at, "swipes": swipes, "countdown": countdown, "gains": gains,
         "format": episode.format, "duration": duration, "lines": [{k: v for k, v in line.items() if k != "beats"} for line in timed],
-        "captions": voice.captions(timed, 30 if episode.format == "wide" else 19),
+        "captions": voice.captions(timed, 22 if episode.format == "wide" else 14),
         "poster": next(line["start"] for line in timed if line.get("mark") == "question") + 0.6,
         "lesson": {**episode.lesson, "title": short_title(course)} if episode.promo else episode.lesson, "presentedBy": presented_by,
         "course": {**{k: v for k, v in course.items() if k != "lessons"}, "short": short_title(course), "is2027": is_2027,
@@ -93,14 +115,14 @@ def produce(settings, episode, speak, progress=lambda step, share: None):
     # Work beside the final folder and move it at the end, so a folder that exists is always complete.
     work = Path(tempfile.mkdtemp(prefix=".making-", dir=settings.videos_dir))
     try:
-        voice.save_wav(audio, work / "voice.wav")
+        sound.save(sound.mix(audio, voice.RATE, show, settings.music, settings.effects), work / "sound.wav")
         progress("Recording the screen", 0)
         parts = recorder.record(settings, show, work, lambda share: progress("Recording the screen", share))
-        progress("Joining picture and voice", 1)
-        recorder.assemble(parts, work / "voice.wav", work / "video.mp4", work)
+        progress("Joining picture and sound", 1)
+        recorder.assemble(parts, work / "sound.wav", work / "video.mp4", work)
         (work / "captions.srt").write_text(voice.srt(voice.captions(timed)), encoding="utf-8")
         (work / "details.json").write_text(json.dumps(details, indent=2, ensure_ascii=False), encoding="utf-8")
-        for spare in (*parts, work / "parts.txt", work / "voice.wav"):
+        for spare in (*parts, work / "parts.txt", work / "sound.wav"):
             spare.unlink()
         final = settings.videos_dir / episode.id
         if final.exists():
