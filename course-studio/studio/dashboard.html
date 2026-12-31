@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDEI Course Studio</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #14103d; --soft: #57528a; --line: #dcd6f5; --brand: #5b3df5; --paper: #fff; --ground: #f3f0fd; --good: #0c7a4d; --bad: #b3261e; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 16px/1.5 Inter, system-ui, sans-serif; color: var(--ink); background: var(--ground); padding: 28px 20px 80px; }
+  main { max-width: 1080px; margin: 0 auto; display: grid; gap: 36px; }
+  h1 { font-size: 28px; letter-spacing: -.02em; line-height: 1.2; } h2 { font-size: 20px; margin-bottom: 14px; } h3 { font-size: 17px; line-height: 1.3; }
+  p { max-width: 68ch; } .soft { color: var(--soft); font-size: 15px; }
+  button, .button { font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.3; min-height: 44px; padding: 11px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; }
+  button.main { background: var(--brand); border-color: var(--brand); color: #fff; } button:hover, .button:hover { border-color: var(--brand); }
+  button:disabled { opacity: .5; cursor: default; } :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .now { background: var(--ink); color: #fff; border-radius: 16px; padding: 24px 26px; display: grid; gap: 14px; }
+  .now .soft { color: #c9c3f0; } .top { display: flex; gap: 20px; justify-content: space-between; align-items: start; flex-wrap: wrap; }
+  progress { width: 100%; height: 10px; accent-color: #a998ff; }
+  form { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 12px; align-items: end; } label { display: grid; gap: 5px; font-weight: 600; font-size: 14px; min-width: 0; }
+  select { font-family: inherit; font-size: 16px; min-height: 44px; padding: 8px 10px; border: 1px solid #a9a1d6; border-radius: 10px; background: #fff; color: inherit; width: 100%; }
+  .videos { display: grid; gap: 22px; } article { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; grid-template-columns: 340px 1fr; gap: 22px; }
+  video { width: 100%; max-height: 420px; background: #000; border-radius: 10px; display: block; }
+  .text { display: grid; gap: 12px; align-content: start; min-width: 0; } .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  details pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 14px; padding-top: 8px; } summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+  ul { list-style: none; padding: 0; } li { padding: 10px 0; border-top: 1px solid var(--line); } a { color: var(--brand); } .note { color: var(--bad); font-weight: 600; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 14px 20px; border-radius: 10px; max-width: min(90vw, 560px); }
+  @media (max-width: 760px) { form, article { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="now" aria-live="polite">
+    <div class="top"><div><h1 id="headline">Starting…</h1><p class="soft" id="detail"></p></div><button id="pause" type="button">Pause</button></div>
+    <progress id="bar" max="1" hidden></progress>
+  </section>
+  <section>
+    <h2>Make a video now</h2>
+    <form id="make">
+      <label>Course <select id="course"></select></label>
+      <label>Lesson <select id="lesson"></select></label>
+      <label>Shape <select id="shape"></select></label>
+      <button class="main">Make video</button>
+    </form>
+  </section>
+  <section><h2 id="readyTitle">Waiting for you</h2><p class="soft" id="readyNone">Finished videos appear here. Watch each one before you publish it.</p><div class="videos" id="ready"></div></section>
+  <section id="problems" hidden><h2>Need attention</h2><ul id="failed"></ul></section>
+  <section id="done" hidden><h2>On YouTube</h2><ul id="published"></ul></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const make = (tag, props = {}, ...children) => { const el = Object.assign(document.createElement(tag), props); el.append(...children); return el; };
+const shapes = { wide: 'Wide, for YouTube', tall: 'Tall, for Shorts, Reels and TikTok' };
+let toastTimer, lessons = [], shown = '';
+
+function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000); }
+async function send(path, body = {}) {
+  try {
+    const reply = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Studio': '1' }, body: JSON.stringify(body) });
+    if (!reply.ok) { toast((await reply.json().catch(() => ({}))).message || 'That did not work. Look in studio.log.'); return false; }
+    return true;
+  } catch { toast('The studio is not running. Start it again.'); return false; } finally { refresh(); }
+}
+const copy = async (text, name) => { try { await navigator.clipboard.writeText(text); toast(`${name} copied.`); } catch { toast('Your browser did not allow copying. Select the text instead.'); } };
+const button = (text, action, main) => make('button', { type: 'button', textContent: text, className: main ? 'main' : '', onclick: action });
+
+function card(video, state) {
+  const files = `/files/${encodeURIComponent(video.id)}`;
+  const busy = video.status === 'publishing';
+  const publish = button(busy ? 'Publishing…' : 'Publish to YouTube', async (event) => {
+    event.target.disabled = true;
+    if (await send(`/api/videos/${video.id}/publish`)) toast('Uploading. This can take a few minutes.'); else event.target.disabled = false;
+  }, true);
+  publish.disabled = busy;
+  const discard = button('Discard', () => { if (confirm('Delete this video? The lesson is not recorded again unless you ask for it.')) send(`/api/videos/${video.id}/discard`); });
+  discard.disabled = busy;
+  return make('article', {},
+    make('video', { src: `${files}/video.mp4?v=${Math.round(video.updated)}`, poster: `${files}/thumbnail.jpg?v=${Math.round(video.updated)}`, controls: true, preload: 'none' }),
+    make('div', { className: 'text' }, make('h3', { textContent: video.title || video.lesson }),
+      make('p', { className: 'soft', textContent: `${video.course}. ${shapes[video.format]}. ${Math.round(video.seconds || 0)} seconds. Goes out as ${state.privacy}.` }),
+      ...(video.note ? [make('p', { className: 'note', textContent: video.note })] : []),
+      make('div', { className: 'row' }, publish, make('a', { className: 'button', href: `${files}/video.mp4?download`, textContent: 'Download' }), discard),
+      make('div', { className: 'row' }, button('Copy title', () => copy(video.title, 'Title')), button('Copy description', () => copy(video.description, 'Description')),
+        make('a', { className: 'button', href: `${files}/captions.srt?download`, textContent: 'Captions' })),
+      make('details', {}, make('summary', { textContent: 'Description' }), make('pre', { textContent: video.description || '' }))));
+}
+
+function draw(state) {
+  const { now, next } = state;
+  const count = state.videos.filter((v) => v.status !== 'retry' && v.status !== 'failed').length;
+  $('headline').textContent = now ? `Making “${now.lesson}”` : state.paused ? 'Paused' : state.message || 'Starting the next video';
+  $('detail').textContent = now ? `${now.step}. ${state.requested ? `${state.requested} more asked for.` : ''}`
+    : next ? `Next: “${next.lesson}”, from ${next.course}${!state.paused && next.due * 1000 > Date.now() ? `, at ${new Date(next.due * 1000).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}. ${count} of ${state.total} made.` : `${count} of ${state.total} made.`;
+  $('bar').hidden = !now; if (now) $('bar').value = now.share;
+  $('pause').textContent = state.paused ? 'Resume' : 'Pause';
+  $('pause').onclick = () => send('/api/pause', { paused: !state.paused });
+
+  // Redraw the lists only when they change, so a playing video is not interrupted.
+  const key = JSON.stringify(state.videos.map((v) => [v.id, v.status, v.updated, v.note]));
+  if (key === shown) return;
+  shown = key;
+  const pick = (...status) => state.videos.filter((v) => status.includes(v.status));
+  const ready = pick('ready', 'publishing'), failed = pick('failed', 'retry'), published = pick('published');
+  $('readyTitle').textContent = ready.length ? `Waiting for you (${ready.length})` : 'Waiting for you';
+  $('readyNone').hidden = ready.length > 0;
+  $('ready').replaceChildren(...ready.map((v) => card(v, state)));
+  $('problems').hidden = !failed.length;
+  $('failed').replaceChildren(...failed.map((v) => make('li', {}, make('h3', { textContent: `${v.lesson} (${v.format})` }), make('p', { className: 'soft', textContent: `${v.note}${v.status === 'retry' ? ' It will be tried again.' : ''}` }),
+    ...(v.status === 'failed' ? [make('div', { className: 'row' }, button('Try again', () => send('/api/make', { id: v.id })))] : []))));
+  $('done').hidden = !published.length;
+  $('published').replaceChildren(...published.map((v) => make('li', {}, make('a', { href: `https://youtu.be/${encodeURIComponent(v.youtube_id)}`, target: '_blank', rel: 'noopener', textContent: v.title || v.lesson }), ...(v.note ? [make('p', { className: 'soft', textContent: v.note })] : []))));
+}
+async function refresh() {
+  try { draw(await (await fetch('/api/state')).json()); } catch { $('headline').textContent = 'The studio is not running'; $('detail').textContent = 'Start it again, and this page will reconnect.'; $('bar').hidden = true; }
+}
+const options = (select, items) => select.replaceChildren(...items.map(([value, text]) => make('option', { value, textContent: text })));
+const pickCourse = () => { options($('lesson'), Object.keys(lessons[$('course').value].lessons).map((title) => [title, title])); pickLesson(); };
+const pickLesson = () => options($('shape'), Object.entries(lessons[$('course').value].lessons[$('lesson').value]).map(([shape, id]) => [id, shapes[shape]]));
+$('course').onchange = pickCourse; $('lesson').onchange = pickLesson;
+$('make').onsubmit = async (event) => { event.preventDefault(); if (await send('/api/make', { id: $('shape').value })) toast('Added. It is made next.'); };
+fetch('/api/lessons').then((reply) => reply.json()).then((list) => { lessons = list; options($('course'), list.map((course, i) => [i, course.title])); pickCourse(); });
+refresh(); setInterval(refresh, 2500);
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+"""Run from the course-studio folder:  python -m pytest tests"""
+import json
+import sys
+import time
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from studio import catalog, config, produce, script, voice, web, youtube  # noqa: E402
+from studio.recorder import CourseChanged, SiteUnavailable  # noqa: E402
+from studio.runner import MAX_ATTEMPTS, Runner  # noqa: E402
+
+
+@pytest.fixture
+def settings(tmp_path):
+    return replace(config.load(tmp_path / "none.env"), data_dir=tmp_path, formats=["wide", "tall"], courses="all", publish="review",
+                   max_waiting=3, every_hours=4, target_seconds=90, port=8027, voice="af_heart", presented_by="Mabrig Research System")
+
+
+def quiet_voice(text):
+    return np.full(int(voice.RATE * max(0.5, len(text) / 15)), 0.1, dtype=np.float32)
+
+
+def fake_produce(settings, episode, speak, progress):
+    folder = settings.videos_dir / episode.id
+    folder.mkdir(parents=True)
+    (folder / "video.mp4").write_bytes(b"0123456789")
+    (folder / "thumbnail.jpg").write_bytes(b"jpg")
+    (folder / "details.json").write_text(json.dumps({"title": "T", "description": "D", "tags": ["a"], "format": episode.format, "seconds": 90}))
+
+
+def make_runner(settings, produce=fake_produce, **extra):
+    return Runner(settings, produce=produce, open_voice=lambda s: quiet_voice, **extra)
+
+
+# ---------------------------------------------------------------- the words
+
+def test_every_lesson_makes_a_complete_show(settings):
+    long = []
+    for episode in catalog.episodes(settings):
+        lines = script.write(episode.course, episode.lesson, settings.presented_by)
+        timed, audio = voice.narrate(lines, quiet_voice, settings.target_seconds)
+        show = produce.build_show(episode, timed, len(audio) / voice.RATE, settings.presented_by)
+        assert {line["scene"] for line in timed} == {"hook", "find", "course", "outline", "teach", "answer", "close"}
+        assert all(a["end"] <= b["start"] for a, b in zip(timed, timed[1:]))
+        assert " ".join(c["text"] for c in show["captions"]) == " ".join(" ".join(line["text"].split()) for line in timed)
+        assert not any(sign in script.spoken(line["text"]) for line in timed for sign in "₦$%&=→×")
+        text = produce.youtube_text(episode, timed, "https://ddei.online", settings)
+        assert len(text["title"]) <= 100 and len(text["description"]) <= 4900 and not set("<>") & set(text["title"] + text["description"])
+        assert sum(len(tag) + 3 for tag in text["tags"]) < 500
+        long.append(show["duration"])
+    assert len(long) > 900 and np.median(long) < 100, (np.median(long), max(long))
+
+
+def test_ids_are_unique_and_neighbours_differ(settings):
+    queue = catalog.episodes(settings)
+    assert len({e.id for e in queue}) == len(queue)
+    assert queue[0].course["id"] == queue[1].course["id"] != queue[2].course["id"]
+
+
+def test_pronunciation():
+    assert script.spoken("Pay ₦10,000 in Aba at ddei.online.") == "Pay 10,000 nyrah in Ahba at D D E I dot online."
+    assert script.spoken("Pay ₦10,000 in Aba.", respell=False) == "Pay 10,000 naira in Aba."
+    assert script.spoken("5–10% of $20") == "5 to 10 percent of 20 dollars"
+
+
+def test_captions_keep_the_words_and_the_time():
+    line = {"text": "Stop: no real bank, employer or relative is harmed by a ten-minute delay.", "start": 2.0, "end": 7.0}
+    items = voice.captions([line], 34)
+    assert " ".join(item["text"] for item in items) == line["text"]
+    assert items[0]["start"] == 2.0 and abs(items[-1]["end"] - 7.0) < 0.01 and all(len(item["text"]) <= 34 for item in items)
+    assert voice.srt(items).startswith("1\n00:00:02,000 --> ")
+
+
+# ------------------------------------------------------------- the 24/7 loop
+
+def test_makes_one_then_waits_and_never_repeats(settings):
+    runner = make_runner(settings)
+    first = runner.next_episode()
+    assert runner.step() == 0 and runner.store.get(first.id)["status"] == "ready"
+    assert runner.step() > 0 and runner.message == "Waiting for the next video."
+    assert 3.9 * 3600 < runner.next_due - time.time() <= 4 * 3600
+    again = make_runner(settings)  # after a restart
+    assert again.next_episode().id == runner.queue[1].id and again.step() > 0
+
+
+def test_stops_when_enough_videos_wait(settings):
+    runner = make_runner(replace(settings, every_hours=0))
+    for _ in range(3):
+        assert runner.step() == 0
+    assert runner.step() > 0 and "3 videos are waiting" in runner.message
+    runner.discard(runner.queue[0].id)
+    assert not runner.folder(runner.queue[0].id).exists()
+    assert runner.step() == 0 and runner.store.get(runner.queue[3].id)["status"] == "ready"
+
+
+def test_site_down_costs_no_attempt(settings):
+    def down(*_):
+        raise SiteUnavailable("down")
+    runner = make_runner(settings, produce=down)
+    waits = []
+    for _ in range(8):
+        runner.store.remember("next_due", 0)
+        runner.step()
+        waits.append(round((runner.next_due - time.time()) / 60))
+    assert waits == [2, 4, 8, 16, 32, 60, 60, 60] and runner.store.all() == {}
+
+
+def test_a_bad_lesson_is_retried_then_left(settings):
+    def broken(*_):
+        raise RuntimeError("boom")
+    runner = make_runner(settings, produce=broken)
+    first = runner.next_episode().id
+    for n in range(MAX_ATTEMPTS):
+        assert runner.next_episode().id == first
+        runner.store.remember("next_due", 0)
+        runner.step()
+    assert runner.store.get(first)["status"] == "failed" and runner.next_episode().id != first
+
+
+def test_changed_course_is_reported(settings):
+    def changed(*_):
+        raise CourseChanged("title differs")
+    runner = make_runner(settings, produce=changed)
+    first = runner.next_episode().id
+    runner.step()
+    assert runner.store.get(first)["status"] == "failed" and runner.store.get(first)["note"] == "title differs"
+
+
+def test_restart_cleans_up_and_never_uploads_twice(settings):
+    runner = make_runner(settings)
+    runner.step()
+    video = runner.queue[0].id
+    runner.store.claim(video, "ready", "publishing")
+    (settings.videos_dir / ".making-x").mkdir()
+    again = make_runner(settings)
+    assert not (settings.videos_dir / ".making-x").exists()
+    assert again.store.get(video)["status"] == "ready" and "Check your channel" in again.store.get(video)["note"]
+
+
+def test_auto_publish(settings):
+    sent = []
+    runner = make_runner(replace(settings, publish="auto"), upload=lambda s, folder: (sent.append(folder.name), ("yt1", ""))[1])
+    runner.step()
+    assert sent == [runner.queue[0].id] and runner.store.get(sent[0])["youtube_id"] == "yt1"
+    with pytest.raises(ValueError):
+        runner.publish(sent[0])
+
+
+def test_failed_upload_keeps_the_video(settings):
+    def refuse(*_):
+        raise RuntimeError("quota")
+    runner = make_runner(settings, upload=refuse)
+    runner.step()
+    assert runner.publish(runner.queue[0].id) is False
+    row = runner.store.get(runner.queue[0].id)
+    assert row["status"] == "ready" and "quota" in row["note"] and runner.folder(row["id"]).exists()
+
+
+# ------------------------------------------------------------------- YouTube
+
+def test_youtube_request(settings, tmp_path):
+    from googleapiclient.discovery import build
+    from googleapiclient.http import HttpMockSequence
+    episode = catalog.episodes(settings)[0]
+    fake_produce(settings, episode, None, None)
+    folder = settings.videos_dir / episode.id
+    details = json.loads((folder / "details.json").read_text()) | {"copied_voice": True}
+    (folder / "details.json").write_text(json.dumps(details))
+    http = HttpMockSequence([({"status": "200", "location": "https://upload.example/1"}, ""), ({"status": "200"}, '{"id": "abc"}'), ({"status": "403"}, "{}")])
+    service = build("youtube", "v3", http=http, developerKey="x", static_discovery=True)
+    video_id, note = youtube.upload(replace(settings, privacy="unlisted"), folder, service)
+    body = json.loads(http.request_sequence[0][2])
+    assert video_id == "abc" and "thumbnail" in note
+    assert body["status"] == {"privacyStatus": "unlisted", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
+    assert body["snippet"]["categoryId"] == "27"
+
+
+# ------------------------------------------------------------- control panel
+
+def test_control_panel(settings):
+    runner = make_runner(settings)
+    client = web.create_app(runner).test_client()
+    here, press = {"base_url": "http://localhost:8027"}, {"X-Studio": "1"}
+    assert client.get("/", **here).status_code == 200
+    course = client.get("/api/lessons", **here).json[0]
+    assert list(course["lessons"]) == [lesson["title"] for lesson in runner.queue[0].course["lessons"]]
+    video = runner.queue[5].id
+    assert client.post("/api/make", json={"id": video}, headers=press, **here).status_code == 200
+    runner.step()
+    state = client.get("/api/state", **here).json
+    assert state["videos"][0]["id"] == video and state["videos"][0]["title"] == "T"
+    part = client.get(f"/files/{video}/video.mp4", headers={"Range": "bytes=2-4"}, **here)
+    assert part.status_code == 206 and part.data == b"234"
+    assert "not connected" in client.post(f"/api/videos/{video}/publish", json={}, headers=press, **here).json["message"]
+    assert client.post("/api/make", json={"id": "nope"}, headers=press, **here).status_code == 409
+
+
+def test_other_websites_cannot_use_the_panel(settings):
+    client = web.create_app(make_runner(settings)).test_client()
+    assert client.get("/api/state", base_url="http://evil.example").status_code == 403
+    assert client.post("/api/pause", json={"paused": True}, base_url="http://localhost:8027").status_code == 403
+    for path in ("/files/../studio.db/video.mp4", "/files/x/video.mp4", "/files/x/details.json"):
+        assert client.get(path, base_url="http://localhost:8027").status_code == 404
